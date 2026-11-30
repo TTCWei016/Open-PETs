@@ -76,6 +76,21 @@ export const findDatasetColumnsNotConfigured = (configuredFieldNamesList: readon
 };
 
 /**
+ * 函數名稱: excludeColumnsDroppedByPreprocess
+ * 函數功能: 去掉已在「資料預先處理」設為「刪除整欄」的欄位。這些欄位不會出現在處理後的資料，
+ *           所以差分隱私「尚未設定、原樣輸出」的提醒不該把它們列進去（否則使用者會以為被刪的欄位仍會輸出）。
+ */
+export const excludeColumnsDroppedByPreprocess = (
+    columnNamesList: readonly string[],
+    preprocessingRules: Readonly<Record<string, ReadonlyArray<{ action: string }>>> | null | undefined
+): string[] =>
+    columnNamesList.filter((columnName) =>
+    {
+        const stepList = preprocessingRules ? (preprocessingRules[columnName] ?? preprocessingRules[normalizeDatasetColumnName(columnName)]) : undefined;
+        return !(Array.isArray(stepList) && stepList.some((stepItem) => stepItem.action === 'drop_column'));
+    });
+
+/**
  * 函數名稱: describeFieldsNotInDatasetError
  * 函數功能: 產生「設定欄位不存在於資料中」之統一錯誤訊息 (Step2 頁面與 validateProgression 共用)。
  */

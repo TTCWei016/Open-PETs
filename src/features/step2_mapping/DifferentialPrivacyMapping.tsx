@@ -35,7 +35,7 @@ import { detectConfigPrivacyMode } from '../../utils/configModeDetect';
 import { importPreprocessFromConfig } from '../../utils/preprocessConfigImport';
 import { applyPreprocessImportToWorkspace, applyRiskImportToWorkspace } from './preprocessImportMessages';
 import { importRiskFromConfig } from '../../utils/riskConfigImport';
-import { buildDatasetColumnNameSet, isFieldNameInDataset, findFieldsNotInDataset, findDatasetColumnsNotConfigured, describeFieldsNotInDatasetError, normalizeDatasetColumnName } from '../../utils/datasetFieldConsistency';
+import { buildDatasetColumnNameSet, isFieldNameInDataset, findFieldsNotInDataset, findDatasetColumnsNotConfigured, excludeColumnsDroppedByPreprocess, describeFieldsNotInDatasetError, normalizeDatasetColumnName } from '../../utils/datasetFieldConsistency';
 
 import { scaleFontSize } from '../../utils/fontScale';
 /**
@@ -96,6 +96,7 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 		setDatasetColumnNumericValuesMap: state.setDatasetColumnNumericValuesMap
 	})));
 	const datasetProfileSnapshot = useWorkspaceStore((state) => state.datasetProfile);
+	const preprocessingRulesMap = useWorkspaceStore((state) => state.preprocessingRules);
 	
 	const updateFieldLocal = <AttributeKey extends keyof DPField>(targetFieldIdStr: string, attributeKeyName: AttributeKey, newAttributeValueData: DPField[AttributeKey]): void => 
 	{
@@ -284,9 +285,13 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 		() => findFieldsNotInDataset(currentDpFieldsList.map((fieldItemRecord) => fieldItemRecord.fieldName), datasetColumnsList),
 		[currentDpFieldsList, datasetColumnsList]
 	);
+	// ★ 2026-11-30：已在資料預先處理設為「刪除整欄」的欄位不會輸出，不算「尚未設定、原樣輸出」
 	const datasetColumnsNotConfiguredList = useMemo(
-		() => findDatasetColumnsNotConfigured(currentDpFieldsList.map((fieldItemRecord) => fieldItemRecord.fieldName), datasetColumnsList),
-		[currentDpFieldsList, datasetColumnsList]
+		() => excludeColumnsDroppedByPreprocess(
+			findDatasetColumnsNotConfigured(currentDpFieldsList.map((fieldItemRecord) => fieldItemRecord.fieldName), datasetColumnsList),
+			preprocessingRulesMap
+		),
+		[currentDpFieldsList, datasetColumnsList, preprocessingRulesMap]
 	);
 
 	/**
