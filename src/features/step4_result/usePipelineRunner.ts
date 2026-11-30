@@ -678,7 +678,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 if (currentPrivacyModeTypeStr === 'differential-privacy' && finalCsvBlobData && finalApiReportData) {
                     appendStepLog(translate('step4.log.step_dp_utility', '計算各欄位資料變化中…'));
                     try {
-                        const dpBudgetsForUtility = ((configObject as { differential_privacy?: { column_budgets?: Record<string, { clipping_bounds?: [number, number] }> } }).differential_privacy?.column_budgets) ?? {};
+                        const dpBudgetsForUtility = ((configObject as { differential_privacy?: { column_budgets?: Record<string, { clipping_bounds?: [number, number]; acceptable_error_percent?: number }> } }).differential_privacy?.column_budgets) ?? {};
                         generatedDpUtility = await computeDpUtilityFromBlobs({
                             originalCsvBlob: safeDataFile,
                             processedCsvBlob: finalCsvBlobData,
@@ -687,7 +687,9 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                                 type: columnDetail.type,
                                 epsilon: columnDetail.epsilon,
                                 lowerBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[0] ?? null,
-                                upperBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[1] ?? null
+                                upperBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[1] ?? null,
+                                // Step3 設的「可接受誤差」：超過才標紅（沒設用系統預設）
+                                acceptablePercent: dpBudgetsForUtility[columnDetail.column]?.acceptable_error_percent ?? null
                             }))
                         });
                     } catch (dpUtilityErrorPayload) {

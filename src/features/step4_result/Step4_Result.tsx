@@ -36,6 +36,7 @@ import { buildComplianceReportSnapshot, formatEpsilonForDisplay, isCapEvaluated,
 import { useAuthStore } from '../../store/useAuthStore';
 import { RiskSummaryCard, UtilitySummaryCard, type RiskQuestionRow, type PlainCardColors } from '../../components/PlainResultSummary';
 import { DpUtilityCard } from '../../components/DpUtilityCard';
+import { DpDeviationReminder } from '../../components/DpDeviationReminder';
 import { classifyKAnonymityFidelity, resolveColumnTreatment, resolveReleaseDecision, pickExampleValue } from '../../utils/plainResultSummary';
 import { computeOverallRiskLevel } from '../../utils/riskLevel';
 import { useAuditStore } from '../../store/useAuditStore';
@@ -816,6 +817,8 @@ export default function Step4_Result(): React.ReactElement
                                             )}
                                         </div>
                                         <div style={{ marginTop: 4 }}>{releaseDecision.adviceText}</div>
+                                        {/* ★ 2026-11-30：差分隱私有欄位資料變化偏大時，在結論頂部提醒一句（細節在下方「各欄位資料變化」） */}
+                                        {currentPrivacyModeTypeStr === 'differential-privacy' && <DpDeviationReminder result={dpUtilityData} color={token.colorWarning} />}
                                         {/* ★ 專家回饋 P-01／P-02：結論只適用已設定去識別化處理的欄位；原樣輸出的欄位請使用者自行確認 */}
                                         {(complianceReportEntry?.reportSnapshot?.outputScope?.rawColumns?.length ?? 0) > 0 && (
                                             <div data-testid="output-scope-note" style={{ marginTop: 4, color: token.colorTextSecondary }}>
