@@ -25,7 +25,9 @@ test.describe('Privacy Toolkit 全流程端到端測試 (E2E Workflow Test)', ()
 
     // ------------------------------------------------------------------
     // Step 2: 上傳 CSV 測資檔 (Upload Test CSV)
+    // ★ 登入後先到首頁（儀表板），要按「新增去識別化任務」才會進到上傳頁
     // ------------------------------------------------------------------
+    await page.getByRole('button', { name: /新增去識別化任務/ }).click();
     const csvFilePath = path.resolve('e2e/fixtures/mock_privacy_data.csv');
     const fileInput = page.locator('input[type="file"]');
     await fileInput.setInputFiles(csvFilePath);

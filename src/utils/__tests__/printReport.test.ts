@@ -32,6 +32,11 @@ describe('printReportElement', () =>
         expect(PRINT_REPORT_STYLE_TEXT).toContain('break-inside: avoid');
     });
 
+    it('列印樣式：章節標題後不換頁（避免標題留在頁尾、表格卻從下一頁開始）', () =>
+    {
+        expect(PRINT_REPORT_STYLE_TEXT).toMatch(/h4[^{]*\{[^}]*break-after: avoid/);
+    });
+
     it('複製報告進隱藏頁框；標題暫時改為建議檔名，列印結束後還原並移除頁框', () =>
     {
         document.title = '隱私強化工具包';

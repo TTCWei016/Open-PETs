@@ -4,6 +4,33 @@ import { test, expect } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 
+/**
+ * 沒指定 E2E_CSV 時自己產生一份夠大的合成資料（固定亂數，每次相同）。
+ * 內建的 mock_privacy_data.csv 只有 5 列，K 預設 5 必定不達標、下載鈕會被停用，跑不到下載與報告。
+ * 欄位與手冊範例相同（姓名、身分證號、年齡、地區、生日、疾病、薪資、職業、婚姻狀況、就醫次數）。
+ */
+const writeSyntheticCsv = (target: string, rowCount = 20_000): string => {
+  let seed = 20261130;
+  const random = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const pick = <T,>(items: T[]): T => items[Math.floor(random() * items.length)];
+  const rows = ['姓名,身分證號,年齡,地區,生日,疾病,薪資,職業,婚姻狀況,就醫次數'];
+  for (let index = 0; index < rowCount; index += 1) {
+    const age = 18 + Math.floor(random() * 72);
+    const birthday = `${2026 - age}-${String(1 + Math.floor(random() * 12)).padStart(2, '0')}-${String(1 + Math.floor(random() * 28)).padStart(2, '0')}`;
+    rows.push([
+      `${pick(['陳', '林', '黃', '張', '李', '王'])}${pick(['小明', '美麗', '大華', '雅婷', '志豪'])}`,
+      `${pick(['A', 'B', 'C', 'D', 'E'])}${100000000 + index}`,
+      age, pick(['中正區', '大安區', '板橋區', '苓雅區', '信義區', '三民區']), birthday,
+      pick(['感冒', '過敏', '高血壓', '糖尿病', '心臟病', '氣喘']),
+      (2 + Math.floor(random() * 28)) * 10000, pick(['工程師', '教師', '醫師', '公務員', '自由業', '學生']),
+      pick(['單身', '已婚', '離婚', '喪偶']), Math.floor(random() * 21)
+    ].join(','));
+  }
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.writeFileSync(target, '\uFEFF' + rows.join('\n') + '\n', 'utf8');
+  return target;
+};
+
 test('Docker 版：登入、上傳、K-匿名化並下載結果', async ({ page }) => {
   test.setTimeout(180_000);
   const username = process.env.E2E_USERNAME ?? '';
@@ -20,7 +47,7 @@ test('Docker 版：登入、上傳、K-匿名化並下載結果', async ({ page 
   await shot('01-dashboard');
 
   await page.getByRole('button', { name: /新增去識別化任務/ }).click();
-  await page.locator('input[type="file"]').setInputFiles(path.resolve(process.env.E2E_CSV ?? 'e2e/fixtures/mock_privacy_data.csv'));
+  await page.locator('input[type="file"]').setInputFiles(process.env.E2E_CSV ? path.resolve(process.env.E2E_CSV) : writeSyntheticCsv(path.resolve('test-results-docker', 'synthetic_input.csv')));
   await expect(page.getByText(/解析成功|筆資料/).first()).toBeVisible({ timeout: 60_000 });
   await shot('02-uploaded');
 
@@ -80,6 +107,7 @@ test('Docker 版：登入、上傳、K-匿名化並下載結果', async ({ page 
   console.log('console errors:', JSON.stringify(consoleErrors));
   expect(printedHtml, '應呼叫列印並送出報告').toBeTruthy();
   expect(printedHtml!).toContain('隱私');
+  fs.writeFileSync(path.resolve('test-results-docker', 'dl-report.html'), printedHtml!, 'utf8'); // 留一份送去列印的 HTML，方便調列印樣式
   const printPage = await page.context().newPage();
   await printPage.setContent(printedHtml!);
   const pdfPath = path.resolve('test-results-docker', 'dl-report.pdf');
@@ -91,4 +119,14 @@ test('Docker 版：登入、上傳、K-匿名化並下載結果', async ({ page 
   const pdfText = pdfBytes.toString('latin1');
   expect(pdfText).toMatch(/\/Type\s*\/Font\b/);
   expect(pdfText).not.toMatch(/\/Subtype\s*\/Image/);
+
+  // 專家回饋 P-16：重新開始要有反應——關掉報告視窗後按「重新開始」並確認，應回到第一步並出現成功訊息
+  // （列印用的隱藏頁框拿走了焦點，Escape 關不掉報告視窗，直接按視窗的關閉鈕）
+  await page.locator('.ant-modal-wrap:visible .ant-modal-close').first().click();
+  await expect(page.locator('.ant-modal-wrap:visible')).toHaveCount(0);
+  await page.getByRole('button', { name: /重新開始/ }).click();
+  await page.locator('.ant-popover:visible .ant-btn-primary, .ant-popconfirm:visible .ant-btn-primary').first().click();
+  await expect(page.getByText('已清空工作區，回到第一步')).toBeVisible({ timeout: 10_000 });
+  await expect(page).toHaveURL(/step=1/);
+  await shot('09-after-restart');
 });
