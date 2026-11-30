@@ -38,7 +38,7 @@ weight: 1
 ## 使用需求
 
 - 使用者：Chrome、Edge 或 Firefox 的最新版本。
-- 單次上傳上限 1 GB，最多 50 個欄位。
+- 單次上傳上限 1 GB，最多 50 個欄位。本機 Docker 實測可處理 500 萬筆（記憶體建議 10 GB 以上）；經公開通道連線時單一請求有約 100 秒限制，建議 100 萬筆以內。
 - 安裝主機：Windows 10／11＋Docker Desktop，或 Linux＋Docker Engine。
 
 ## 資料存放在哪裡
