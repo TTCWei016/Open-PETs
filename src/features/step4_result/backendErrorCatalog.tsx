@@ -77,7 +77,7 @@ export const GENERIC_HTTP_STATUS_FALLBACK_MESSAGE: Record<number, string> = {
     502: '連線通道無法連到後端服務。',
     503: '後端服務暫時無法使用。',
     504: '後端處理超過等待時間，連線已中斷。',
-    524: '後端處理超過 120 秒，連線通道已中斷（Cloudflare 524）。',
+    524: '後端處理超過約 100 秒，連線通道已中斷（Cloudflare 524）。',
     530: '連線通道目前無法使用（Cloudflare 530）。'
 };
 

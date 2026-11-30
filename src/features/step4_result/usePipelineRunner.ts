@@ -852,7 +852,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 // 逾時：請求超過 pipelineRequestOptions.timeoutMs（依資料量放大，見 resolveApiTimeoutMs）仍未完成
                 if (isApiRequestTimeout(error)) {
                     const timeoutMinutesNumber = Math.round((pipelineRequestOptions.timeoutMs ?? DEFAULT_API_TIMEOUT_MS) / 60000);
-                    const timeoutMessageText = translate('step4.msg.timeout_detail', '後端超過 {{minutes}} 分鐘沒有回應，已停止等待。可能是資料量太大、容器（Docker）可用記憶體不足、後端服務異常，或透過 cloudflared 等通道連線時被中斷；建議調高 Docker 記憶體（500 萬列建議 16 GB 以上）、改用命令列（CLI）執行，或縮小資料量後重新運算。', { minutes: timeoutMinutesNumber });
+                    const timeoutMessageText = translate('step4.msg.timeout_detail', '後端超過 {{minutes}} 分鐘沒有回應，已停止等待。可能是資料量太大、容器（Docker）可用記憶體不足、後端服務異常，或透過 cloudflared 等通道連線時被中斷；建議調高 Docker 記憶體（500 萬列實測峰值約 7 GB，建議 10 GB 以上）、改用命令列（CLI）執行，或縮小資料量後重新運算；經 cloudflared 等通道時單一請求超過約 100 秒就會被中斷，大資料請改在本機直接連線。', { minutes: timeoutMinutesNumber });
                     appendStepLog(`請求逾時（${timeoutMinutesNumber} 分鐘）`);
                     messageApi.error(translate('step4.msg.timeout', '後端回應逾時'));
                     setPipelineFailedMessage(timeoutMessageText);
