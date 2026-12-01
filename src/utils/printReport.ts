@@ -17,6 +17,8 @@ html, body { margin: 0; padding: 0; background: #ffffff; }
 * { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-sizing: border-box; }
 [data-testid="compliance-report-document"] { overflow: visible !important; border-radius: 0 !important; }
 tr, .pdf-page-break { break-inside: avoid; page-break-inside: avoid; }
+/* 章節標題不要孤伶伶留在頁尾、表格卻從下一頁開始 */
+h1, h2, h3, h4, h5, h6 { break-after: avoid; page-break-after: avoid; }
 `;
 
 /** 檔名不能有的字元換成底線（瀏覽器會拿頁面標題當作「另存為 PDF」的建議檔名） */
