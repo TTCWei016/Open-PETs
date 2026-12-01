@@ -23,8 +23,11 @@ jobs:
       - name: Install Dependencies
         run: npm ci
 
-      - name: Type Check & Lint
+      - name: Type Check & Build
         run: npm run build
+
+      - name: Lint
+        run: npm run lint
 
       - name: Run Unit Tests
         run: npx vitest run --passWithNoTests

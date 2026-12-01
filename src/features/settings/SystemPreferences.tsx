@@ -302,6 +302,7 @@ export default function SystemPreferences(): React.ReactElement
 
 	useEffect(() =>
 	{
+		// eslint-disable-next-line react-hooks/set-state-in-effect -- 切到日誌分頁或期間改變時載入日誌，載入結果寫回狀態
 		if (isSystemLogTabActive) void reloadSystemLogs();
 	}, [isSystemLogTabActive, reloadSystemLogs]);
 

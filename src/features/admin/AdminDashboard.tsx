@@ -98,6 +98,7 @@ export default function AdminDashboard(): React.ReactElement
 		const healthTimerId = window.setInterval(probeAndStore, BACKEND_HEALTH_RECHECK_INTERVAL_MS);
 		const statsTimerId = window.setInterval(() => { setStatsNowMs(Date.now()); refreshStatsSources(); }, STATS_REFRESH_INTERVAL_MS);
 		return () => { isUnmounted = true; window.clearInterval(healthTimerId); window.clearInterval(statsTimerId); };
+	// eslint-disable-next-line react-hooks/exhaustive-deps -- translate 只用來組失敗來源名稱；列入依賴會在切換語言時重建計時器並重新抓資料
 	}, [loadSystemLogsAction]);
 
 	const apiCallStats = useMemo(() => computeApiCallStats(systemLogEntriesList, statsNowMs), [systemLogEntriesList, statsNowMs]);
