@@ -68,11 +68,22 @@ export const DEFAULT_ASYNC_CHUNK_BYTES = 32 * MB;
 const DEFAULT_TIMEOUT_MS = 15 * 60 * 1000;
 const POLL_FIRST_INTERVAL_MS = 1500;
 const POLL_MAX_INTERVAL_MS = 5000;
-/** 輪詢時連續幾次網路錯誤（沒有回應）才放棄 */
-const POLL_NETWORK_ERROR_LIMIT = 5;
-/** 單塊上傳／單段下載失敗時最多重試幾次 */
-const SEGMENT_RETRY_LIMIT = 3;
-const SEGMENT_RETRY_BASE_DELAY_MS = 1000;
+/**
+ * 網路中斷的容忍時間：從「連續第一次失敗」算起，超過才放棄。
+ * 依據 2026-12-01 的 500 萬筆實測：運算已完成、結果下載到一半時本機網路中斷數分鐘，舊版只重試約 6 秒就放棄，
+ * 但後端結果仍留在記憶體（保留期限 10 分鐘、下載中滑動延長）。這些請求（上傳塊、輪詢、Range 下載）都可安全重送。
+ */
+export const OUTAGE_TOLERANCE_MS = 5 * 60_000;
+/** 連續失敗時的等待時間（毫秒）：逐步拉長到 30 秒，之後固定 */
+const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
+const retryDelayMs = (failureIndex: number): number => RETRY_DELAYS_MS[Math.min(failureIndex, RETRY_DELAYS_MS.length - 1)];
+
+/** 沒有回應（網路中斷、DNS 失敗、連線被重設）或 5xx（含通道的 502／530）才值得重試；有回應的 4xx 是確定的答案 */
+const isRetryableFailure = (error: unknown): boolean => {
+  if (axios.isCancel(error) || (error as { name?: string }).name === 'CanceledError') return false;
+  const status = (error as AxiosError).response?.status;
+  return !(typeof status === 'number' && status < 500);
+};
 
 export interface AsyncJobCapability {
   enabled: boolean;
@@ -163,22 +174,26 @@ const normalizeHeaders = (headers: unknown): Record<string, unknown> => {
   return normalized;
 };
 
-const withRetries = async <T>(task: () => Promise<T>, signal?: AbortSignal): Promise<T> => {
-  let lastError: unknown;
-  for (let attempt = 0; attempt <= SEGMENT_RETRY_LIMIT; attempt += 1) {
+/**
+ * 重送一個可安全重複的請求（上傳塊、完成上傳、提交、Range 下載）：網路錯誤與 5xx 以退避重試，
+ * 從第一次失敗起撐過 OUTAGE_TOLERANCE_MS（或整體期限）才放棄；有回應的 4xx 與取消立刻丟出。
+ */
+const withRetries = async <T>(task: () => Promise<T>, signal?: AbortSignal, deadline?: number): Promise<T> => {
+  let firstFailureAt: number | null = null;
+  for (let failures = 0; ; failures += 1) {
     throwIfAborted(signal);
     try {
       return await task();
     } catch (error) {
-      lastError = error;
-      if (axios.isCancel(error) || (error as { name?: string }).name === 'CanceledError') throw error;
-      const status = (error as AxiosError).response?.status;
-      // 有回應的 4xx（驗證、額度、參數）重試沒有用，直接丟出；網路錯誤與 5xx 才重試
-      if (typeof status === 'number' && status < 500) throw error;
-      if (attempt < SEGMENT_RETRY_LIMIT) await sleep(SEGMENT_RETRY_BASE_DELAY_MS * (attempt + 1), signal);
+      if (!isRetryableFailure(error)) throw error;
+      const now = Date.now();
+      firstFailureAt ??= now;
+      const outageExpired = now - firstFailureAt >= OUTAGE_TOLERANCE_MS;
+      const pastDeadline = deadline !== undefined && now >= deadline;
+      if (outageExpired || pastDeadline) throw error;
+      await sleep(retryDelayMs(failures), signal);
     }
   }
-  throw lastError;
 };
 
 // ============================================================================
@@ -267,9 +282,9 @@ const runAsyncJob = async <T>(
     }
     formData.append('config', config, config.name);
 
-    // ② 提交（任務編號＝X-Client-Run-Id；同一個編號重送不會重複建立）
+    // ② 提交（任務編號＝X-Client-Run-Id；後端對同一個編號重送是冪等的，所以網路中斷時可以安全重送）
     const directTotal = directBytes.reduce((sum, size) => sum + size, 0);
-    const submitted = await axios.post<{ job_id: string; state: JobStatusBody['state'] }>(
+    const submitted = await withRetries(() => axios.post<{ job_id: string; state: JobStatusBody['state'] }>(
       `/api/v1/jobs/${kind}`, formData,
       {
         signal, timeout: Math.min(timeLeft(), 10 * 60_000),
@@ -278,28 +293,31 @@ const runAsyncJob = async <T>(
           if (directTotal > 0) reportUpload(uploadedBase + Math.min(progressEvent.loaded, directTotal));
         },
       }
-    );
+    ), signal, deadline);
     const submittedJobId = submitted.data.job_id || jobId;
 
     // ③ 輪詢
     let intervalMs = POLL_FIRST_INTERVAL_MS;
-    let networkErrors = 0;
+    let consecutiveFailures = 0;
+    let outageStartedAt = 0;
     let status: JobStatusBody | null = null;
     for (;;) {
       throwIfAborted(signal);
       if (Date.now() > deadline) throw buildTimeoutError(timeoutMs);
       try {
         const polled = await axios.get<JobStatusBody>(`/api/v1/jobs/${submittedJobId}`, { signal, timeout: 30_000 });
-        networkErrors = 0;
+        consecutiveFailures = 0;
         status = polled.data;
       } catch (error) {
         if (axios.isCancel(error) || (error as { name?: string }).name === 'CanceledError') throw error;
         const httpStatus = (error as AxiosError).response?.status;
         if (httpStatus === 404) throw buildJobHttpError(404, { error_code: 'ERR_JOB_NOT_FOUND', message: JOB_LOST_MESSAGE }, JOB_LOST_MESSAGE);
-        if (typeof httpStatus === 'number' && httpStatus < 500) throw error;
-        networkErrors += 1;
-        if (networkErrors >= POLL_NETWORK_ERROR_LIMIT) throw error;
-        await sleep(intervalMs, signal);
+        if (!isRetryableFailure(error)) throw error;
+        if (consecutiveFailures === 0) outageStartedAt = Date.now();
+        // 連續失敗（網路中斷、502／530）：以退避等待，撐過 OUTAGE_TOLERANCE_MS 才放棄
+        if (Date.now() - outageStartedAt >= OUTAGE_TOLERANCE_MS) throw error;
+        await sleep(retryDelayMs(consecutiveFailures), signal);
+        consecutiveFailures += 1;
         continue;
       }
       if (status.state === 'done') break;
@@ -329,7 +347,7 @@ const runAsyncJob = async <T>(
       const rangeEnd = rangeStart + chunkBytes - 1;
       const part: AxiosResponse<Blob> = await withRetries(() => axios.get<Blob>(`/api/v1/jobs/${submittedJobId}/result`, {
         signal, timeout: 5 * 60_000, responseType: 'blob', headers: { Range: `bytes=${rangeStart}-${rangeEnd}` },
-      }), signal);
+      }), signal, deadline);
       if (rangeStart === 0) resultHeaders = normalizeHeaders(part.headers);
       segments.push(part.data);
       downloaded += part.data.size;

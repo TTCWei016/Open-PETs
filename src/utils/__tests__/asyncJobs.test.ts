@@ -8,7 +8,7 @@ import axios, { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveAsyncJobsMode } from '../../config/featureFlags';
 import {
-  getAsyncJobCapability, resetAsyncJobCapabilityCache, runLongRequest, type JobProgressInfo, type LongResponse,
+  getAsyncJobCapability, OUTAGE_TOLERANCE_MS, resetAsyncJobCapabilityCache, runLongRequest, type JobProgressInfo, type LongResponse,
 } from '../../api/asyncJobs';
 import { isApiRequestCanceled, isApiRequestTimeout, runDifferentialPrivacy } from '../../api/apiService';
 
@@ -265,8 +265,92 @@ describe('非同步流程', () => {
     installAxios(happyHandlers('結果', { 'get /api/v1/jobs/:id': () => { throw networkError(); } }));
     const failing = runLongRequest(baseArgs());
     const assertion = expect(failing).rejects.toMatchObject({ code: 'ERR_NETWORK' });
-    await flush(120_000);
+    await flush(OUTAGE_TOLERANCE_MS + 60_000);
     await assertion;
+  });
+
+  describe('網路中斷的容忍（2026-12-01 的 500 萬筆實測：運算完成後下載途中本機網路斷數分鐘）', () => {
+    /** 從現在起 downMs 毫秒內呼叫都失敗（沒有回應），之後恢復 */
+    const outageFor = (downMs: number, then: Handler): Handler => {
+      const recoverAt = Date.now() + downMs;
+      return (call) => { if (Date.now() < recoverAt) throw networkError(); return then(call); };
+    };
+
+    it('輪詢中斷 2 分鐘後恢復：繼續輪詢並取回結果', async () => {
+      installAxios(happyHandlers('結果', {
+        'get /api/v1/jobs/:id': outageFor(120_000, () => ({ data: { state: 'done', result_size: new Blob(['結果']).size } })),
+      }));
+      const pending = runLongRequest(baseArgs());
+      await flush(OUTAGE_TOLERANCE_MS);
+      const response = await pending;
+      expect(await (response.data as Blob).text()).toBe('結果');
+    });
+
+    it('結果下載中斷 2 分鐘後恢復：只重抓該段，不重新計算', async () => {
+      let resultCalls = 0;
+      const calls = installAxios(happyHandlers('結果', {
+        'get /api/v1/jobs/:id': () => ({ data: { state: 'done', result_size: new Blob(['結果']).size } }),
+        'get /api/v1/jobs/:id/result': outageFor(120_000, () => { resultCalls += 1; return blobResponse('結果', 206, { 'Content-Type': 'text/csv' }); }),
+      }));
+      const pending = runLongRequest(baseArgs());
+      await flush(OUTAGE_TOLERANCE_MS);
+      await pending;
+      expect(resultCalls).toBe(1);
+      expect(calls.filter((call) => call.method === 'post' && call.url.includes('/jobs/')).length).toBe(1);
+    });
+
+    it('分塊上傳中斷 2 分鐘後恢復：從失敗的那一塊繼續', async () => {
+      let delivered = 0;
+      installAxios(happyHandlers('結果', {
+        'post /api/v1/uploads': () => ({ data: { upload_id: UPLOAD_ID, chunk_bytes: 100 } }),
+        'put /api/v1/uploads/:id/chunks/:n': outageFor(120_000, () => { delivered += 1; return { status: 204 }; }),
+        'post /api/v1/uploads/:id/complete': () => ({ data: { size: 100 } }),
+      }));
+      const pending = runLongRequest(baseArgs({ files: [{ field: 'file', file: new File(['x'.repeat(100)], 'a.csv'), filename: 'a.csv' }] }));
+      await flush(OUTAGE_TOLERANCE_MS);
+      await pending;
+      expect(delivered).toBe(1);
+    });
+
+    it('提交遇到 502 重試：用同一個任務編號重送（後端冪等），最後只有一個任務', async () => {
+      let submits = 0;
+      const ids: string[] = [];
+      installAxios(happyHandlers('結果', {
+        'post /api/v1/jobs/dp': (call) => {
+          submits += 1;
+          ids.push(String((call.config?.headers as Record<string, string>)['X-Client-Run-Id']));
+          if (submits === 1) throw httpError(502, null);
+          return { data: { job_id: JOB_ID, state: 'queued' } };
+        },
+      }));
+      const pending = runLongRequest(baseArgs());
+      await flush();
+      await pending;
+      expect(submits).toBe(2);
+      expect(new Set(ids)).toEqual(new Set([JOB_ID]));
+    });
+
+    it('下載一直失敗：撐過容忍時間才放棄，丟出原本的網路錯誤', async () => {
+      installAxios(happyHandlers('結果', {
+        'get /api/v1/jobs/:id': () => ({ data: { state: 'done', result_size: 6 } }),
+        'get /api/v1/jobs/:id/result': () => { throw networkError(); },
+      }));
+      const failing = runLongRequest(baseArgs());
+      const assertion = expect(failing).rejects.toMatchObject({ code: 'ERR_NETWORK' });
+      await flush(OUTAGE_TOLERANCE_MS + 60_000);
+      await assertion;
+    });
+
+    it('取消時立刻停止等待重試', async () => {
+      installAxios(happyHandlers('結果', { 'get /api/v1/jobs/:id': () => { throw networkError(); } }));
+      const controller = new AbortController();
+      const failing = runLongRequest(baseArgs({ options: { clientRunId: JOB_ID, signal: controller.signal } }));
+      const assertion = expect(failing).rejects.toSatisfy(isApiRequestCanceled);
+      await flush(5_000);
+      controller.abort();
+      await flush(1_000);
+      await assertion;
+    });
   });
 
   it('取消：中止輪詢、丟出可被 isApiRequestCanceled 辨識的錯誤，並盡力釋放後端任務', async () => {
