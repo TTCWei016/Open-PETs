@@ -313,7 +313,7 @@ export const RESERVED_COLUMN_NAMES: ReadonlySet<string> = new Set([
 
 // 不可見字元：控制字元（含 NUL）、零寬字元、BOM、雙向控制字元
 // eslint-disable-next-line no-control-regex
-const INVISIBLE_CHAR_PATTERN = /[\u0000-\u001F\u007F​-‏‪-‮⁠-⁤﻿]/;
+const INVISIBLE_CHAR_PATTERN = /[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/;
 
 export type HeaderProblemKind = 'reserved_name' | 'empty_name' | 'duplicate_name' | 'invisible_or_space';
 
@@ -329,7 +329,7 @@ export interface HeaderProblem {
 export const toVisibleColumnLabel = (columnName: string): string =>
     columnName
         // eslint-disable-next-line no-control-regex
-        .replace(/[\u0000-\u001F\u007F​-‏‪-‮⁠-⁤﻿]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
+        .replace(/[\u0000-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2064\uFEFF]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
         .replace(/^ +| +$/g, (spaces) => '␣'.repeat(spaces.length));
 
 /**
@@ -438,7 +438,6 @@ export const findHeaderLineEndIndex = (csvTextContent: string): number => {
 export const cleanColumnHeaderName = (rawName: string): string =>
     rawName
         .replace(/[\r\n\t]+/g, ' ')
-        // eslint-disable-next-line no-control-regex
         .replace(new RegExp(INVISIBLE_CHAR_PATTERN.source, 'g'), '')
         .trim();
 

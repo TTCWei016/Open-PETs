@@ -107,7 +107,7 @@ export const buildKAnonymityConfig = (input: KAnonymityConfigInput): Record<stri
             const mappings = (h as Record<string, unknown>).mappings;
             return Array.isArray(mappings) && mappings.some((row) => Array.isArray(row) && typeof row[0] === 'string' && row[0].trim() !== '');
         })
-        .map((h) => String((h as Record<string, unknown>).fieldName || '').replace(/^[﻿​]+/, '').trim()));
+        .map((h) => String((h as Record<string, unknown>).fieldName || '').replace(/^[\uFEFF\u200B]+/, '').trim()));
 
     actualProcessedColumnsList.forEach((colName) => {
         const cleanName = colName.replace(/^[\uFEFF\u200B]+/, '').trim();
