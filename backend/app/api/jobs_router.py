@@ -271,6 +271,7 @@ async def job_result(job_id: str, request: Request):
             raise PetsError("ERR_JOB_NOT_READY", "運算還沒完成，請稍後再取結果。")
         raise PetsError("ERR_JOB_NOT_FOUND", "這個任務沒有可下載的結果（已失敗、被取消或已釋放）。")
 
+    registry.touch(job)  # 滑動期限：下載進行中不會因固定保留期限而被清掉
     result = job.result
     total = len(result)
     media_type = job.result_headers.get("content-type", "application/octet-stream")

@@ -448,6 +448,18 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                     setUploadProgressText(uploadPercentNumber >= 100
                         ? `已上傳 ${toMegabytesText(totalBytes)} MB，等待後端回應…`
                         : `上傳中 ${toMegabytesText(loadedBytes)} / ${toMegabytesText(totalBytes)} MB（${uploadPercentNumber}%）`);
+                },
+                // ★ 2026-12-01：後端支援非同步任務時（api/asyncJobs.ts），排隊、運算、下載各階段也顯示進度（上傳沿用上面的文字）
+                onJobProgress: (jobProgressInfo) => {
+                    const toMegabytesText = (byteCount: number) => (byteCount / 1024 / 1024).toFixed(1);
+                    if (jobProgressInfo.phase === 'queued') {
+                        setUploadProgressText(translate('step4.progress.queued', '排隊中（第 {{position}} 位），前面的運算完成後會自動開始…', { position: jobProgressInfo.queuePosition ?? '?' }));
+                    } else if (jobProgressInfo.phase === 'running') {
+                        const elapsedSecondsNumber = Math.round(jobProgressInfo.elapsedSeconds ?? 0);
+                        setUploadProgressText(translate('step4.progress.running', '後端運算中（已 {{minutes}} 分 {{seconds}} 秒）…', { minutes: Math.floor(elapsedSecondsNumber / 60), seconds: elapsedSecondsNumber % 60 }));
+                    } else if (jobProgressInfo.phase === 'downloading') {
+                        setUploadProgressText(translate('step4.progress.downloading', '下載結果中 {{loaded}} / {{total}} MB', { loaded: toMegabytesText(jobProgressInfo.loadedBytes ?? 0), total: toMegabytesText(jobProgressInfo.totalBytes ?? 0) }));
+                    }
                 }
             };
             setApiReport(null);

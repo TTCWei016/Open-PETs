@@ -15,7 +15,25 @@ export interface RuntimeConfig
 	// local＝本機（一台電腦）；lan＝內網（同一個內網的多台電腦）；offline 是 local 的舊名稱，仍接受。
 	// 線上（online）模式已移除：容器設成 online 會拒絕啟動，前端不會再收到這個值。
 	mode?: 'local' | 'offline' | 'lan';
+	// ★ 2026-12-01：長請求的非同步任務模式（見 api/asyncJobs.ts）。auto（預設）＝後端回報支援才使用；on＝不查詢直接使用；off＝一律同步。
+	asyncJobs?: 'auto' | 'on' | 'off';
 }
+
+export type AsyncJobsMode = 'auto' | 'on' | 'off';
+
+/**
+ * 非同步任務模式：執行期設定（window.__OPEN_PETS_CONFIG__.asyncJobs）優先，其次建置旗標 VITE_ASYNC_JOBS，
+ * 都沒有或值不認得時為 auto。純函式，方便單元測試。
+ */
+export const resolveAsyncJobsMode = (runtimeValue: string | undefined, envValue: string | undefined): AsyncJobsMode =>
+{
+	const normalize = (value: string | undefined): AsyncJobsMode | null =>
+	{
+		const lowered = (value ?? '').trim().toLowerCase();
+		return lowered === 'auto' || lowered === 'on' || lowered === 'off' ? lowered : null;
+	};
+	return normalize(runtimeValue) ?? normalize(envValue) ?? 'auto';
+};
 
 export interface ResolvedFlags
 {

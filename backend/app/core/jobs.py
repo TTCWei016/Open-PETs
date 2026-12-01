@@ -114,6 +114,7 @@ class Job:
     run_id: str | None = None
     discard_when_done: bool = False
     expires_at: float | None = None
+    fully_downloaded: bool = False
     task: asyncio.Task | None = None
 
 
@@ -284,10 +285,18 @@ class JobRegistry:
             if job.discard_when_done:
                 self._drop(job)
 
+    def touch(self, job: Job) -> None:
+        """每次有人下載結果就把保留期限往後延（滑動期限）：慢速連線下載大結果可能花很久（例如 1 GiB 在 6 Mbps 約 23 分鐘），
+        不能因為「完成後 10 分鐘」這個固定期限在下載到一半時被清掉。已完整下載的任務不再延長。"""
+        if job.fully_downloaded:
+            return
+        job.expires_at = max(job.expires_at or 0.0, time.monotonic() + get_retention_seconds())
+
     def mark_downloaded(self, job: Job) -> None:
         """最後一段已送出：稍後釋放（保留一小段時間讓最後一段可重抓）。"""
         deadline = time.monotonic() + RELEASE_AFTER_DOWNLOAD_SECONDS
-        job.expires_at = min(job.expires_at or deadline, deadline)
+        job.fully_downloaded = True
+        job.expires_at = deadline
 
     def _drop(self, job: Job) -> None:
         with self._lock:

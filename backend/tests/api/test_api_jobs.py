@@ -405,3 +405,30 @@ def test_expired_jobs_are_swept(sample_csv_bytes, kanon_bundle, monkeypatch):
 def test_settings_advertise_async_capability(client):
     body = client.get("/api/v1/settings").json()
     assert body["async_jobs"] is True and body["async_chunk_mb"] >= 1
+
+
+def test_retention_slides_while_downloading_and_is_short_after_full_download(sample_csv_bytes, kanon_bundle, monkeypatch):
+    """慢速下載大結果時，保留期限隨每次下載往後延；最後一段送出後才改為短期限釋放。"""
+    async def scenario():
+        async with _client() as http:
+            job_id = (await http.post(
+                "/api/v1/jobs/k-anonymity",
+                files={"file": ("data.csv", sample_csv_bytes, "text/csv"), "config": _config(kanon_bundle)},
+            )).json()["job_id"]
+            done = await _wait_state(http, job_id, {"done"})
+            registry = jobs_module.get_registry()
+            job = registry.jobs[job_id]
+            # 假裝快到期了：下載一段應把期限延長到「現在＋保留期限」
+            job.expires_at = time.monotonic() + 1
+            first = await http.get(f"/api/v1/jobs/{job_id}/result", headers={"Range": "bytes=0-9"})
+            extended = job.expires_at - time.monotonic()
+            assert first.status_code == 206 and not job.fully_downloaded
+            # 最後一段送出：標記為已完整下載，期限縮短為釋放緩衝
+            last = await http.get(f"/api/v1/jobs/{job_id}/result", headers={"Range": f"bytes=10-{done['result_size'] - 1}"})
+            shortened = job.expires_at - time.monotonic()
+            return extended, last.status_code, job.fully_downloaded, shortened
+
+    extended, last_status, fully, shortened = _run(scenario())
+    assert extended > jobs_module.get_retention_seconds() - 5
+    assert last_status == 206 and fully is True
+    assert shortened <= jobs_module.RELEASE_AFTER_DOWNLOAD_SECONDS + 1
