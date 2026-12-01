@@ -23,7 +23,7 @@ export interface DeclaredTypeConflict extends DeclaredTypedColumn {
 }
 
 const MAX_CONFLICT_EXAMPLES = 3;
-const cleanColumnName = (rawName: string): string => rawName.replace(/^[﻿​]+/, '').trim();
+const cleanColumnName = (rawName: string): string => rawName.replace(/^[\uFEFF\u200B]+/, '').trim();
 
 /**
  * 函數名稱: findDeclaredTypeConflicts

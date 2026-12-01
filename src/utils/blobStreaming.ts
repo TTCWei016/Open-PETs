@@ -47,7 +47,7 @@ export const forEachDecodedChunk = async (
     if (tail) await onText(tail);
 };
 
-// UTF-8 的 BOM（EF BB BF）與零寬空白（E2 80 8B）；原本以 /^[﻿​]+/ 去除
+// UTF-8 的 BOM（EF BB BF）與零寬空白（E2 80 8B）；原本以 /^[\uFEFF\u200B]+/ 去除
 const LEADING_MARKS: number[][] = [[0xEF, 0xBB, 0xBF], [0xE2, 0x80, 0x8B]];
 
 /** 去掉檔頭的 BOM／零寬空白，只讀前 64 個 byte 判斷，不讀整個檔案 */
