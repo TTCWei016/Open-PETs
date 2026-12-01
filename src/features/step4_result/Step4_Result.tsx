@@ -479,7 +479,8 @@ export default function Step4_Result(): React.ReactElement
     const isCellSuppressionUnitStatus = kReport?.suppression_unit === 'cell';
     // ★ 2026-10-14 使用者決定：差分隱私不顯示可用性等級（只用 ε 合計判斷不準，後端也沒有可用性指標）。
     // ★ 2026-10-15 使用者決定「以指引為主」：K-匿名實用性改依《合成資料技術指引 v1.5》保真度三項指標
-    //   （欄位分布相似度、欄位間相關性保留、整體品質綜合分數，各 ≥ 0.75 為達標），不再以保留筆數 95%／80% 判斷。
+    //   （原三項：欄位分布、欄位間相關性、整體綜合，各 ≥ 0.75 為達標），不再以保留筆數 95%／80% 判斷。
+    // ★ 2026-11-30（專家回饋 P-11 最終處置）：只剩「欄位分布相似度」（≥ 0.75 達標），且只計處理後仍保留的欄位。
     //   計算見 utils/kAnonymityFidelity.ts；無法計算（例如配對失敗）時不顯示等級。
     // ★ 2026-10-16 使用者要求：抑制（刪除／遮蔽）比例由小數三位改為四捨五入到小數一位（100.000% → 100.0%）。
     //   進位後若與「超過／未超過上限」的判斷矛盾（例如實際 14.04% 超過上限 14%，四捨五入卻顯示 14.0%），
@@ -532,33 +533,34 @@ export default function Step4_Result(): React.ReactElement
     //   「欄位分布／欄位間關聯」改白話，「變化較大」的項目移到問號說明。合規報告仍用指引正式名稱與小數分數。
     const utilityFidelityRow = currentPrivacyModeTypeStr === 'k-anonymity' && kAnonymityFidelityData
         ? (() => {
+            // ★ 2026-11-30（專家回饋 P-11 最終處置）：只剩欄位分布相似度，只計處理後仍保留的欄位；已移除的欄位不納入並列出。
+            //   畫面列出「處理後資料沒有的欄位」；前處理刪除整欄的欄位另在報告的「資料預先處理」與完整已移除清單中列出。
+            const removedFidelityColumns = kAnonymityFidelityData.excludedColumns;
+            const weakestColumnItems = kAnonymityFidelityData.belowThresholdItems.slice(0, 3);
             return {
                 question: translate('step4.utility.q_fidelity', '與原始資料的相似度'),
-                // ★ 2026-10-29：原說明「達到 75% 就算達標」會讓人以為只看綜合分數；改寫清楚三項都要達標
-                tooltip: translate('step4.utility.q_fidelity_tooltip_v2', '實用性是參照「保真度」來評判：比較處理後的資料和原始資料有多像。欄位分布、欄位搭配、兩者平均（上方大字）三項都要達到 75%，任一項不到就是未達標。'),
-                answer: formatFidelityPercent(kAnonymityFidelityData.overall),
-                // ★ 2026-10-29：未達 75% 的項目標紅並註明；未達標時列出分數最低的欄位搭配，讓使用者知道該調哪些欄位
-                detail: (() => {
-                    const renderFidelityItem = (itemLabel: string, itemScore: number): ReactNode => (
-                        itemScore < FIDELITY_PASS_THRESHOLD
-                            ? <span style={{ color: '#dc2626', fontWeight: 600 }} data-testid="fidelity-item-failed">{itemLabel} {formatFidelityPercent(itemScore)}{translate('step4.utility.fidelity_below_mark', '（未達 75%）')}</span>
-                            : <span>{itemLabel} {formatFidelityPercent(itemScore)}</span>
-                    );
-                    const weakestPairItems = kAnonymityFidelityData.belowThresholdItems.filter((fidelityItem) => fidelityItem.label.includes(' × ')).slice(0, 3);
-                    return (
-                        <>
-                            <div>
-                                {renderFidelityItem(translate('step4.utility.fidelity_shapes', '欄位分布'), kAnonymityFidelityData.columnShapes)}
-                                {kAnonymityFidelityData.columnPairTrends !== null && <>・{renderFidelityItem(translate('step4.utility.fidelity_pairs', '欄位搭配'), kAnonymityFidelityData.columnPairTrends)}</>}
+                tooltip: translate('step4.utility.q_fidelity_tooltip_v3', '實用性是參照「保真度」來評判：比較處理後仍保留的欄位，和原始資料有多像（只看各欄位的值分布，不評估欄位之間的關聯）。達到 75% 才算達標。已移除的欄位不會產生失真數值，不納入計算。'),
+                answer: formatFidelityPercent(kAnonymityFidelityData.columnShapes),
+                detail: (
+                    <>
+                        <div>
+                            {kAnonymityFidelityData.columnShapes < FIDELITY_PASS_THRESHOLD
+                                ? <span style={{ color: '#dc2626', fontWeight: 600 }} data-testid="fidelity-item-failed">{translate('step4.utility.fidelity_shapes', '欄位分布')} {formatFidelityPercent(kAnonymityFidelityData.columnShapes)}{translate('step4.utility.fidelity_below_mark', '（未達 75%）')}</span>
+                                : <span>{translate('step4.utility.fidelity_shapes', '欄位分布')} {formatFidelityPercent(kAnonymityFidelityData.columnShapes)}</span>}
+                            <span>{translate('step4.utility.fidelity_scope', '（計算 {{count}} 個保留欄位）', { count: kAnonymityFidelityData.evaluatedColumns.length })}</span>
+                        </div>
+                        {!kAnonymityFidelityData.isPassed && weakestColumnItems.length > 0 && (
+                            <div style={{ marginTop: 2 }} data-testid="fidelity-weakest-columns">
+                                {translate('step4.utility.fidelity_weakest_columns', '變化最大的欄位：{{columns}}', { columns: weakestColumnItems.map((fidelityItem) => `${fidelityItem.label} ${formatFidelityPercent(fidelityItem.score)}`).join('、') })}
                             </div>
-                            {!kAnonymityFidelityData.isPassed && weakestPairItems.length > 0 && (
-                                <div style={{ marginTop: 2 }} data-testid="fidelity-weakest-pairs">
-                                    {translate('step4.utility.fidelity_weakest_pairs', '變化最大的欄位搭配：{{pairs}}', { pairs: weakestPairItems.map((fidelityItem) => `${fidelityItem.label} ${formatFidelityPercent(fidelityItem.score)}`).join('、') })}
-                                </div>
-                            )}
-                        </>
-                    );
-                })()
+                        )}
+                        {removedFidelityColumns.length > 0 && (
+                            <div style={{ marginTop: 2 }} data-testid="fidelity-removed-columns">
+                                {translate('step4.utility.fidelity_removed_columns', '已移除、不納入計算的欄位：{{columns}}', { columns: removedFidelityColumns.join('、') })}
+                            </div>
+                        )}
+                    </>
+                )
             };
         })()
         : currentPrivacyModeTypeStr === 'k-anonymity' && datasetRowStatsData

@@ -350,17 +350,38 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
                             <div style={keyValueRowStyle}>
                                 <span>{translate('step4.report.total_cols', '實際去識別數 / 總欄位數：')}</span><span>{utility.deidentifiedColumnsCount} / {utility.totalColumnsCount}</span>
                             </div>
-                            {isKAnonymity && utility.fidelity && (
-                                // ★ 2026-10-15：K-匿名資料實用性（《合成資料技術指引 v1.5》保真度三項指標，各 ≥ 0.75 為達標）
+                            {isKAnonymity && utility.fidelity && utility.fidelity.columnPairTrends === undefined && (
+                                // ★ 2026-11-30（專家回饋 P-11 最終處置）：只剩「欄位分布相似度」，且只計處理後仍保留的欄位；
+                                //   註明計算範圍並列出已移除（未納入）的欄位。
                                 <>
                                     <div style={keyValueRowStyle}>
                                         <span>{translate('step4.report.fidelity_shapes', '欄位分布相似度：')}</span><span>{formatFidelityScore(utility.fidelity.columnShapes)}</span>
                                     </div>
                                     <div style={keyValueRowStyle}>
-                                        <span>{translate('step4.report.fidelity_pairs', '欄位間相關性保留：')}</span><span>{utility.fidelity.columnPairTrends === null ? '—' : formatFidelityScore(utility.fidelity.columnPairTrends)}</span>
+                                        <span>{translate('step4.report.fidelity_verdict_single', '資料實用性判定（≥ 0.75）：')}</span><span>{utility.fidelity.isPassed ? translate('step4.report.fidelity_pass', '達標') : translate('step4.report.fidelity_fail', '未達標')}</span>
+                                    </div>
+                                    <div style={mutedTextStyle}>{translate('step4.report.fidelity_scope_note', '註：資料實用性比較處理前後各欄位的值分布（欄位分布相似度），只計處理後資料仍保留的欄位；不評估欄位之間的關聯。已移除的欄位不會產生失真數值，不納入計算。')}</div>
+                                    <div style={keyValueRowStyle} data-testid="fidelity-evaluated-columns">
+                                        <span>{translate('step4.report.fidelity_evaluated_columns', '計算範圍（保留欄位）：')}</span>
+                                        <span>{(utility.fidelity.evaluatedColumns ?? []).length > 0 ? (utility.fidelity.evaluatedColumns ?? []).join('、') : translate('step4.report.none', '無')}</span>
+                                    </div>
+                                    <div style={keyValueRowStyle} data-testid="fidelity-removed-columns">
+                                        <span>{translate('step4.report.fidelity_removed_columns', '已移除、未納入計算的欄位：')}</span>
+                                        <span>{(utility.fidelity.removedColumns ?? []).length > 0 ? (utility.fidelity.removedColumns ?? []).join('、') : translate('step4.report.none', '無')}</span>
+                                    </div>
+                                </>
+                            )}
+                            {isKAnonymity && utility.fidelity && utility.fidelity.columnPairTrends !== undefined && (
+                                // 2026-11-30 之前的舊紀錄：當時為保真度三項指標（《合成資料技術指引 v1.5》，各 ≥ 0.75 為達標），維持原樣呈現，不重新判定
+                                <>
+                                    <div style={keyValueRowStyle}>
+                                        <span>{translate('step4.report.fidelity_shapes', '欄位分布相似度：')}</span><span>{formatFidelityScore(utility.fidelity.columnShapes)}</span>
                                     </div>
                                     <div style={keyValueRowStyle}>
-                                        <span>{translate('step4.report.fidelity_overall', '整體品質綜合分數：')}</span><span>{formatFidelityScore(utility.fidelity.overall)}</span>
+                                        <span>{translate('step4.report.fidelity_pairs', '欄位間相關性保留：')}</span><span>{utility.fidelity.columnPairTrends === null || utility.fidelity.columnPairTrends === undefined ? '—' : formatFidelityScore(utility.fidelity.columnPairTrends)}</span>
+                                    </div>
+                                    <div style={keyValueRowStyle}>
+                                        <span>{translate('step4.report.fidelity_overall', '整體品質綜合分數：')}</span><span>{typeof utility.fidelity.overall === 'number' ? formatFidelityScore(utility.fidelity.overall) : '—'}</span>
                                     </div>
                                     <div style={keyValueRowStyle}>
                                         <span>{translate('step4.report.fidelity_verdict', '資料實用性判定（各 ≥ 0.75）：')}</span><span>{utility.fidelity.isPassed ? translate('step4.report.fidelity_pass', '達標') : translate('step4.report.fidelity_fail', '未達標')}</span>

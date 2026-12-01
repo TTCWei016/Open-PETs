@@ -651,7 +651,9 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 ensurePipelineStillActive();
                 setDatasetRowStatsData(generatedDatasetRowStatsObject);
 
-                // ★ 2026-10-15：K-匿名資料實用性＝指引保真度三項指標（欄位分布、欄位間關聯、綜合分數，各 ≥ 0.75），以處理前後資料計算
+                // ★ 2026-10-15：K-匿名資料實用性，以處理前後資料計算。
+                //   ★ 2026-11-30（專家回饋 P-11 最終處置）：只剩「欄位分布相似度」（≥ 0.75 達標），且只計處理後仍保留的欄位；
+                //   已移除的欄位（直接移除的識別欄位、前處理刪除整欄）不納入，由報告註明並列出。
                 let generatedKAnonymityFidelity: KAnonymityFidelityResult | null = null;
                 if (currentPrivacyModeTypeStr === 'k-anonymity' && finalCsvBlobData) {
                     appendStepLog(translate('step4.log.step_utility', '計算資料實用性中…'));
@@ -659,12 +661,10 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                         generatedKAnonymityFidelity = await computeKAnonymityFidelityInWorker({
                             originalCsvBlob: safeDataFile,
                             processedCsvBlob: finalCsvBlobData,
-                            // ★ 專家回饋 P-11：識別欄位預設不評估（雜湊／遮蔽後的值已不能與原值比對），但選「刪除」的識別欄位要評估（視同整欄遮蔽）；
-                            //   文字欄相異值超過 100（例如姓名、身分證號）本來就不會被評估，不影響這類欄位。
+                            // ★ 專家回饋 P-11：識別欄位預設不評估（雜湊／遮蔽後的值已不能與原值比對）；選「刪除（直接移除）」的識別欄位
+                            //   仍列入候選，但處理後資料沒有它，會被排除並記在 excludedColumns（不納入相似度，報告列出）。
                             evaluatedColumns: effectiveColumnsList.filter((columnName) => { const roleInfo = getCalculatedRole(columnName); return roleInfo.role !== 'Identifier' || roleInfo.maskStrategy === 'remove'; }),
                             anchorColumns: effectiveColumnsList.filter((columnName) => ['Sensitive', 'Non-sensitive', 'Retained'].includes(getCalculatedRole(columnName).role)),
-                            // ★ 2026-10-16：數值 × 數值欄位對改用相關係數相似度（指引第貳章二之（五））
-                            numericColumns: effectiveColumnsList.filter((columnName) => currentColumnTypesMapDict[columnName] === '數值'),
                             // ★ 2026-10-16：有列被刪除時，依泛化設定輔助處理前後配對（避免常數欄位導致整串錯位）
                             kAnonymityConfig: (configObject as { k_anonymity?: Record<string, unknown> }).k_anonymity ?? null
                         });
@@ -806,6 +806,13 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                         deidentifiedColumnsCount: deidentifiedColumnsCount ?? 0,
                         totalColumnsCount: actualProcessedColumnsList.length,
                         fidelity: generatedKAnonymityFidelity,
+                        // ★ 2026-11-30（P-11）：已移除、未納入相似度的欄位＝處理後資料沒有的欄位＋前處理「刪除整欄」的欄位
+                        fidelityRemovedColumns: generatedKAnonymityFidelity
+                            ? Array.from(new Set([
+                                ...actualProcessedColumnsList.filter((columnName) => isColumnDroppedByPreprocess(columnName)),
+                                ...generatedKAnonymityFidelity.excludedColumns
+                            ]))
+                            : undefined,
                         // ★ 2026-10-28：合規報告補充資訊（l／t、雜湊演算法、本次消耗 δ、資料預先處理、風險評估對象、DP 各欄 ε、後端說明）
                         ...buildReportSupplements()
                     })

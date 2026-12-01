@@ -3,16 +3,16 @@ import { computeKAnonymityFidelity, formatFidelityScore, formatFidelityPercent, 
 
 const toCsv = (header: string[], rows: Array<Array<string | number>>): string => [header.join(','), ...rows.map((row) => row.join(','))].join('\n');
 
-describe('computeKAnonymityFidelity（指引保真度三項指標）', () => {
+describe('computeKAnonymityFidelity（欄位分布相似度；2026-11-30 起不再計算欄位間相關性）', () => {
     const header = ['年齡', '疾病', '職業'];
     const original = toCsv(header, [[31, '感冒', 'A'], [35, '感冒', 'A'], [42, '糖尿病', 'B'], [48, '糖尿病', 'B']]);
 
-    it('處理前後完全相同 → 三項皆 1，達標', () => {
+    it('處理前後完全相同 → 相似度 1，達標', () => {
         const result = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: original, evaluatedColumns: header, anchorColumns: ['疾病', '職業'] })!;
         expect(result.columnShapes).toBeCloseTo(1);
-        expect(result.columnPairTrends).toBeCloseTo(1);
         expect(result.isPassed).toBe(true);
         expect(result.belowThresholdItems).toHaveLength(0);
+        expect(result.excludedColumns).toEqual([]);
     });
 
     it('泛化值平均攤回涵蓋的原始值：30-39 攤回 31、35，分布不變', () => {
@@ -22,11 +22,17 @@ describe('computeKAnonymityFidelity（指引保真度三項指標）', () => {
         expect(result.isPassed).toBe(true);
     });
 
-    it('全部遮成「*」→ 年齡與疾病的關聯消失，該欄位對低於 0.75', () => {
-        const processed = toCsv(header, [['*', '感冒', 'A'], ['*', '感冒', 'A'], ['*', '糖尿病', 'B'], ['*', '糖尿病', 'B']]);
-        const result = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: processed, evaluatedColumns: header, anchorColumns: ['疾病', '職業'] })!;
-        expect(result.belowThresholdItems.map((item) => item.label)).toContain('年齡 × 疾病');
+    it('全部遮成「*」→ 該欄分布相似度大幅下降，列在未達 75% 的欄位裡；欄位間關聯不再評估', () => {
+        // 年齡分布偏斜（31 歲佔大多數）：全部遮成「*」後被攤成均勻分布，與原始分布差很多
+        const skewedRows: Array<[number, string, string]> = [[31, '感冒', 'A'], [31, '感冒', 'A'], [31, '感冒', 'A'], [31, '感冒', 'A'], [31, '感冒', 'A'], [48, '糖尿病', 'B'], [42, '糖尿病', 'B']];
+        const skewed = toCsv(header, skewedRows);
+        const processed = toCsv(header, skewedRows.map(([, disease, job]) => ['*', disease, job]));
+        const result = computeKAnonymityFidelity({ originalCsvText: skewed, processedCsvText: processed, evaluatedColumns: header, anchorColumns: ['疾病', '職業'] })!;
+        expect(result.belowThresholdItems.map((item) => item.label)).toEqual(['年齡']);
         expect(result.belowThresholdItems.every((item) => item.score < FIDELITY_PASS_THRESHOLD)).toBe(true);
+        expect(result.belowThresholdItems.every((item) => !item.label.includes(' × '))).toBe(true);
+        expect(Object.keys(result)).not.toContain('columnPairTrends');
+        expect(Object.keys(result)).not.toContain('overall');
     });
 
     it('有列被刪除時以未處理欄位配對；刪除造成分布偏移會扣分', () => {
@@ -39,15 +45,6 @@ describe('computeKAnonymityFidelity（指引保真度三項指標）', () => {
     it('配對失敗回傳 null', () => {
         const processed = toCsv(header, [['30-39', '不存在', 'Z']]);
         expect(computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: processed, evaluatedColumns: header, anchorColumns: ['疾病', '職業'] })).toBeNull();
-    });
-
-    it('兩欄皆為數值時改用相關係數相似度：1 − |r原始 − r處理後| ÷ 2，泛化值以區間中點代表', () => {
-        const numericHeader = ['年齡', '薪資', '疾病'];
-        const numericOriginal = toCsv(numericHeader, [[31, 10, 'a'], [35, 20, 'a'], [42, 30, 'b'], [48, 40, 'b']]);
-        const numericProcessed = toCsv(numericHeader, [['30-39', 10, 'a'], ['30-39', 20, 'a'], ['40-49', 30, 'b'], ['40-49', 40, 'b']]);
-        const result = computeKAnonymityFidelity({ originalCsvText: numericOriginal, processedCsvText: numericProcessed, evaluatedColumns: ['年齡', '薪資'], anchorColumns: ['疾病'], numericColumns: ['年齡', '薪資'] })!;
-        // numpy：r原始 0.99469、r處理後（年齡 33,33,45,45）0.89443 → 0.94987
-        expect(result.columnPairTrends).toBeCloseTo(0.94987, 4);
     });
 
     it('未處理欄位都是常數時，依泛化設定配對，不會在刪除列之後整串錯位', () => {
@@ -99,42 +96,43 @@ describe('computeKAnonymityFidelity（指引保真度三項指標）', () => {
     });
 });
 
-// ── 專家回饋 P-11：被刪除的欄位納入相似度，刪欄位不會讓相似度變高；欄位搭配指標保留 ─────────────
-describe('被刪除的欄位納入相似度（專家回饋 P-11）', () => {
+// ── 專家回饋 P-11（2026-11-30 最終處置）：相似度僅計保留欄位，已移除的欄位不納入並列出 ─────────────
+describe('已移除的欄位不納入相似度（專家回饋 P-11）', () => {
     const header = ['年齡', '疾病', '職業'];
-    // 疾病與職業完全對應：刪掉職業會讓「疾病 × 職業」的關聯消失
     const original = toCsv(header, [[31, '感冒', 'A'], [35, '感冒', 'A'], [42, '糖尿病', 'B'], [48, '糖尿病', 'B'], [50, '糖尿病', 'B'], [29, '感冒', 'A']]);
     const withoutOccupation = toCsv(['年齡', '疾病'], [[31, '感冒'], [35, '感冒'], [42, '糖尿病'], [48, '糖尿病'], [50, '糖尿病'], [29, '感冒']]);
     const input = { evaluatedColumns: header, anchorColumns: ['疾病'] };
 
-    it('輸出少了一欄：該欄仍被評估，列在評估欄位裡', () => {
+    it('輸出少了一欄：該欄不評估，改列在 excludedColumns', () => {
         const result = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: withoutOccupation, ...input })!;
-        expect(result.evaluatedColumns).toContain('職業');
+        expect(result.evaluatedColumns).not.toContain('職業');
+        expect(result.excludedColumns).toEqual(['職業']);
     });
 
-    it('刪掉欄位後相似度低於完整保留，不會反而偏高', () => {
+    it('移除欄位不會拉低相似度：與保留欄位本身完整保留時相同', () => {
         const kept = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: original, ...input })!;
         const removed = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: withoutOccupation, ...input })!;
-        expect(removed.overall).toBeLessThan(kept.overall);
-        expect(removed.columnPairTrends!).toBeLessThan(kept.columnPairTrends!);
+        expect(removed.columnShapes).toBeCloseTo(kept.columnShapes, 6);
+        expect(removed.isPassed).toBe(true);
     });
 
-    it('刪除等同整欄遮蔽：兩者算出的相似度一樣', () => {
-        const masked = toCsv(header, [[31, '感冒', '*'], [35, '感冒', '*'], [42, '糖尿病', '*'], [48, '糖尿病', '*'], [50, '糖尿病', '*'], [29, '感冒', '*']]);
-        const removed = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: withoutOccupation, ...input })!;
-        const allMasked = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: masked, ...input })!;
-        expect(removed.overall).toBeCloseTo(allMasked.overall, 6);
-        expect(removed.columnShapes).toBeCloseTo(allMasked.columnShapes, 6);
+    it('只有保留欄位被泛化失真時才扣分，與是否有欄位被移除無關', () => {
+        const skewedRows: Array<[number, string, string]> = [[31, '感冒', 'A'], [31, '感冒', 'A'], [31, '感冒', 'A'], [31, '感冒', 'A'], [31, '感冒', 'A'], [48, '糖尿病', 'B'], [42, '糖尿病', 'B']];
+        const skewed = toCsv(header, skewedRows);
+        const masked = toCsv(['年齡', '疾病'], skewedRows.map(([, disease]) => ['*', disease]));
+        const result = computeKAnonymityFidelity({ originalCsvText: skewed, processedCsvText: masked, ...input })!;
+        expect(result.excludedColumns).toEqual(['職業']);
+        expect(result.belowThresholdItems.map((item) => item.label)).toEqual(['年齡']);
     });
 
-    it('欄位搭配指標仍保留（刪除欄位不會讓它消失）', () => {
-        const removed = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: withoutOccupation, ...input })!;
-        expect(removed.columnPairTrends).not.toBeNull();
-        expect(removed.belowThresholdItems.map((item) => item.label).some((label) => label.includes('職業'))).toBe(true);
-    });
-
-    it('原始資料本來就沒有的欄位仍略過', () => {
+    it('原始資料本來就沒有的欄位仍略過，也不算「已移除」', () => {
         const result = computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: original, evaluatedColumns: [...header, '不存在的欄位'], anchorColumns: ['疾病'] })!;
         expect(result.evaluatedColumns).not.toContain('不存在的欄位');
+        expect(result.excludedColumns).not.toContain('不存在的欄位');
+    });
+
+    it('所有候選欄位都被移除時沒有可計算的欄位 → null（畫面顯示「無法計算」）', () => {
+        const onlyDisease = toCsv(['疾病'], [['感冒'], ['感冒'], ['糖尿病'], ['糖尿病'], ['糖尿病'], ['感冒']]);
+        expect(computeKAnonymityFidelity({ originalCsvText: original, processedCsvText: onlyDisease, evaluatedColumns: ['年齡', '職業'], anchorColumns: ['疾病'] })).toBeNull();
     });
 });
