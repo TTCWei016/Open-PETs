@@ -92,6 +92,7 @@ export default function AuditLogHub(): React.ReactElement
 		setIsAuditLogsLoading(false);
 	}, [isAdminViewer, loadAuditLogsAction]);
 
+	// eslint-disable-next-line react-hooks/set-state-in-effect -- 進入畫面或身分改變時載入紀錄，載入結果寫回狀態
 	useEffect(() => { void reloadAuditLogs(); }, [reloadAuditLogs]);
 
 	const auditLogsList = useMemo(

@@ -32,7 +32,7 @@ const toTypeLabel = (declaredType: string): string => DECLARED_TYPE_LABEL_MAP[de
 
 const normalizeColumnName = (name: string): string =>
     // eslint-disable-next-line no-control-regex
-    name.normalize('NFKC').replace(/[\u0000-\u001F\u007F​-‏⁠﻿]/g, '').trim();
+    name.normalize('NFKC').replace(/[\u0000-\u001F\u007F\u200B-\u200F\u2060\uFEFF]/g, '').trim();
 
 /** 從資料集統計取出某欄位無法轉成數值／日期的實際值與筆數（規則與後端一致，見 backendValueRules.ts） */
 const describeConflictValues = (columnName: string, kind: 'numeric' | 'date'): string => {
@@ -55,7 +55,7 @@ const findLookAlikeColumn = (missingColumnName: string): string | undefined => {
 
 const visible = (name: string): string =>
     // eslint-disable-next-line no-control-regex
-    name.replace(/[\u0000-\u001F\u007F​-‏⁠﻿]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
+    name.replace(/[\u0000-\u001F\u007F\u200B-\u200F\u2060\uFEFF]/g, (ch) => `\\u${ch.charCodeAt(0).toString(16).toUpperCase().padStart(4, '0')}`)
         .replace(/^ +| +$/g, (spaces) => '␣'.repeat(spaces.length));
 
 type Explainer = (rawMessage: string) => ExplainedBackendError | null;
