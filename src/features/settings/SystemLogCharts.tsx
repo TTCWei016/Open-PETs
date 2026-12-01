@@ -13,7 +13,7 @@ import {
 	buildApiEndpointStats, buildLevelTrend, filterLogsByRange, formatBucketLabel, type SystemLogRangeKey,
 } from '../../utils/systemLogStats';
 
-export const SYSTEM_LOG_LEVEL_COLORS: Record<SystemLogLevel, string> = { INFO: '#52c41a', WARN: '#faad14', ERROR: '#ff4d4f' };
+const SYSTEM_LOG_LEVEL_COLORS: Record<SystemLogLevel, string> = { INFO: '#52c41a', WARN: '#faad14', ERROR: '#ff4d4f' };
 
 /** 點圖後交給表格的篩選條件 */
 export interface SystemLogChartSelection
