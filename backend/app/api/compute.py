@@ -35,6 +35,17 @@ CLIENT_RUN_ID_HEADER = "X-Client-Run-Id"
 _HANDLE_PATTERN = re.compile(r"^[0-9a-fA-F-]{32,36}$")
 
 _compute_slot = asyncio.Semaphore(1)
+# 非同步任務（api/jobs_router）要知道「何時從排隊變成開算」：handle → 取得運算名額後呼叫的函式
+_start_hooks: dict[str, Callable[[], None]] = {}
+
+
+def register_start_hook(handle: str, hook: Callable[[], None]) -> None:
+    _start_hooks[handle] = hook
+
+
+def unregister_start_hook(handle: str) -> None:
+    _start_hooks.pop(handle, None)
+
 # 進行中（含排隊中）的運算：handle → (帳號, 取消旗標)
 _active_runs: dict[str, tuple[str | None, threading.Event]] = {}
 
@@ -91,6 +102,9 @@ async def run_compute(request: Request, fn: Callable[..., T], *args, **kwargs) -
         async with _compute_slot:
             if event.is_set():
                 raise PetsError("ERR_CANCELLED", f"{CANCELLED_MESSAGE}（尚未開始運算）")
+            hook = _start_hooks.get(handle) if handle else None
+            if hook is not None:
+                hook()
             return await run_in_threadpool(run_with_cancel_event, event, fn, *args, **kwargs)
     finally:
         watcher.cancel()
