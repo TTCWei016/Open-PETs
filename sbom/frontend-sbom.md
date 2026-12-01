@@ -1,6 +1,6 @@
 # Open-PETs 前端軟體物料清單（SBOM）摘要
 
-- 產生時間：2026-11-27T07:18:10Z
+- 產生時間：2026-12-01T10:06:32Z
 - 格式：CycloneDX 1.5（JSON），完整清單見 `frontend-sbom.cdx.json`
 - 主元件：open-pets-frontend 2.0.0（MIT）
 - 範圍：正式執行相依（package.json 的 dependencies 及其傳遞相依）；建置與測試工具（devDependencies）不隨產品交付，不列入
@@ -14,21 +14,21 @@
 | 套件 | 版本 | 授權 |
 |---|---|---|
 | @ant-design/icons | 6.3.4 | MIT |
-| antd | 6.7.0 | MIT |
+| antd | 6.7.2 | MIT |
 | axios | 1.21.1 | MIT |
 | crypto-js | 4.2.0 | MIT |
 | echarts | 6.1.0 | Apache-2.0 |
-| echarts-for-react | 3.0.6 | MIT |
+| echarts-for-react | 3.1.0 | MIT |
 | i18next | 26.7.2 | MIT |
-| lucide-react | 1.73.0 | ISC |
+| lucide-react | 1.79.0 | ISC |
 | papaparse | 5.7.1 | MIT |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |
 | react-i18next | 17.1.13 | MIT |
-| react-router-dom | 7.18.5 | MIT |
-| swagger-ui-dist | 5.35.0 | Apache-2.0 |
+| react-router-dom | 7.18.6 | MIT |
+| swagger-ui-dist | 5.36.0 | Apache-2.0 |
 | tslib | 2.3.0 | 0BSD |
-| tslib | 2.8.1 | 0BSD |
+| tslib | 2.9.1 | 0BSD |
 | tslib | 2.3.0 | 0BSD |
 | xlsx | 0.20.3 | Apache-2.0 |
 | yaml | 2.9.1 | ISC |
