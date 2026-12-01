@@ -65,8 +65,20 @@ export interface ComplianceReportSnapshot {
         consumedEpsilon: number | null;        // 差分隱私本次消耗 ε
         deidentifiedColumnsCount: number;      // 實際去識別欄位數
         totalColumnsCount: number;             // 總欄位數
-        /** K-匿名資料實用性：指引保真度三項指標（2026-10-15 起；舊紀錄無此欄位） */
-        fidelity?: { columnShapes: number; columnPairTrends: number | null; overall: number; isPassed: boolean } | null;
+        /**
+         * K-匿名資料實用性（2026-10-15 起；舊紀錄無此欄位）。
+         * ★ 2026-11-30（專家回饋 P-11 最終處置）：只剩「欄位分布相似度」，且只計處理後仍保留的欄位；
+         *   evaluatedColumns＝實際納入計算的欄位、removedColumns＝已移除而未納入的欄位（報告註明範圍）。
+         *   columnPairTrends／overall 只存在於 2026-11-30 之前的舊紀錄（當時為三項指標），顯示時沿用舊版呈現，不重新判定。
+         */
+        fidelity?: {
+            columnShapes: number;
+            isPassed: boolean;
+            evaluatedColumns?: string[];
+            removedColumns?: string[];
+            columnPairTrends?: number | null;
+            overall?: number;
+        } | null;
         /** ★ 2026-10-28：差分隱私本次消耗 δ */
         consumedDelta?: number | null;
     };
@@ -109,7 +121,9 @@ export interface BuildComplianceReportSnapshotInput {
     consumedEpsilon: number | null | undefined;
     deidentifiedColumnsCount: number;
     totalColumnsCount: number;
-    fidelity?: Pick<KAnonymityFidelityResult, 'columnShapes' | 'columnPairTrends' | 'overall' | 'isPassed'> | null;
+    fidelity?: Pick<KAnonymityFidelityResult, 'columnShapes' | 'isPassed' | 'evaluatedColumns' | 'excludedColumns'> | null;
+    /** ★ 2026-11-30（P-11）：已移除、未納入相似度的欄位（處理後資料沒有的欄位＋前處理刪除整欄的欄位）；未給時只用 fidelity.excludedColumns */
+    fidelityRemovedColumns?: string[];
     /** ★ 2026-10-28 補充資訊（皆選填） */
     lValue?: number | null;
     tValue?: number | null;
@@ -179,7 +193,12 @@ export const buildComplianceReportSnapshot = (input: BuildComplianceReportSnapsh
             deidentifiedColumnsCount: input.deidentifiedColumnsCount,
             totalColumnsCount: input.totalColumnsCount,
             fidelity: isKAnonymity && input.fidelity
-                ? { columnShapes: input.fidelity.columnShapes, columnPairTrends: input.fidelity.columnPairTrends, overall: input.fidelity.overall, isPassed: input.fidelity.isPassed }
+                ? {
+                    columnShapes: input.fidelity.columnShapes,
+                    isPassed: input.fidelity.isPassed,
+                    evaluatedColumns: [...input.fidelity.evaluatedColumns],
+                    removedColumns: [...(input.fidelityRemovedColumns ?? input.fidelity.excludedColumns)]
+                }
                 : null,
             consumedDelta: isKAnonymity ? null : toFiniteOrNull(input.consumedDelta)
         },
