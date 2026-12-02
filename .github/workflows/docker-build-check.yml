@@ -9,7 +9,7 @@ name: Docker image build check
 # 沒觸發的 PR（例如只改文件）會因為缺少這項檢查而無法合併。
 on:
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, 'release/**' ]
     paths:
       - 'docker/**'
       - 'backend/**'

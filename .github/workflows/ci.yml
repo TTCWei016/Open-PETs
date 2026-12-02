@@ -1,10 +1,11 @@
 name: CI/CD Quality Check
 
+# 2026-12-02：專家回饋修正版放在 release/** 分支（main 才是交付版），這些分支的 push 與 PR 先前完全沒有 CI。
 on:
   push:
-    branches: [ main, master ]
+    branches: [ main, master, 'release/**' ]
   pull_request:
-    branches: [ main, master ]
+    branches: [ main, master, 'release/**' ]
 
 jobs:
   build-and-test:
