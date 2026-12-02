@@ -312,6 +312,80 @@ describe('非同步流程', () => {
       expect(delivered).toBe(1);
     });
 
+    describe('慢網路：嘗試本身很久、中途斷線（2026-12-02 的 500 萬筆複測，上行 1～4 Mbps）', () => {
+      const MIB = 1024 * 1024;
+      const oneChunkFile = () => ({ files: [{ field: 'file', file: new File(['x'.repeat(100)], 'a.csv'), filename: 'a.csv' }] });
+      const uploadHandlers = (put: Handler) => ({
+        'post /api/v1/uploads': () => ({ data: { upload_id: UPLOAD_ID, chunk_bytes: 100 } }),
+        'put /api/v1/uploads/:id/chunks/:n': put,
+        'post /api/v1/uploads/:id/complete': () => ({ data: { size: 100 } }),
+      });
+      /** 一次嘗試：先回報已傳 uploadedBytes，過 durationMs 後失敗（網路層錯誤） */
+      const slowFailingAttempt = (durationMs: number, uploadedBytes: number): Handler => (call) => {
+        const onProgress = call.config?.onUploadProgress as ((event: { loaded: number }) => void) | undefined;
+        onProgress?.({ loaded: uploadedBytes });
+        return new Promise((_resolve, reject) => setTimeout(() => reject(new AxiosError('Network Error', 'ERR_NETWORK')), durationMs));
+      };
+
+      it('每次嘗試傳了一大段才斷線：容忍窗重新計算，累計超過 5 分鐘仍繼續，最後成功', async () => {
+        let attempts = 0;
+        installAxios(happyHandlers('結果', uploadHandlers((call) => {
+          attempts += 1;
+          if (attempts <= 3) return slowFailingAttempt(200_000, 2 * MIB)(call); // 3 次 × 200 秒＝ 10 分鐘 > 容忍窗 5 分鐘
+          return { status: 204 };
+        })));
+        const pending = runLongRequest(baseArgs(oneChunkFile()));
+        await flush(OUTAGE_TOLERANCE_MS * 3);
+        await pending;
+        expect(attempts).toBe(4);
+      });
+
+      it('嘗試很久而且完全沒傳出資料就斷線：照舊用容忍窗放棄（不因這次修正而永遠重試）', async () => {
+        let attempts = 0;
+        installAxios(happyHandlers('結果', uploadHandlers((call) => { attempts += 1; return slowFailingAttempt(200_000, 0)(call); })));
+        const failing = runLongRequest(baseArgs(oneChunkFile()));
+        const assertion = expect(failing).rejects.toMatchObject({ code: 'ERR_NETWORK' });
+        await flush(OUTAGE_TOLERANCE_MS * 3);
+        await assertion;
+        expect(attempts).toBeLessThanOrEqual(3); // 第 1 次失敗後起算 5 分鐘：第 2 次失敗（+200 秒）後再等，第 3 次失敗已超過
+      });
+
+      it('有進展的失敗連續太多次仍會放棄（上限 12 次），不會永遠重試', async () => {
+        let attempts = 0;
+        installAxios(happyHandlers('結果', uploadHandlers((call) => { attempts += 1; return slowFailingAttempt(10_000, 2 * MIB)(call); })));
+        const failing = runLongRequest(baseArgs(oneChunkFile()));
+        const assertion = expect(failing).rejects.toMatchObject({ code: 'ERR_NETWORK' });
+        await flush(30 * 60_000);
+        await assertion;
+        expect(attempts).toBe(12);
+      });
+
+      it('上傳塊的單次逾時依塊大小放大（32 MB 塊 ≥ 9 分鐘），小塊維持 5 分鐘', async () => {
+        const timeouts: number[] = [];
+        installAxios(happyHandlers('結果', {
+          'get /api/v1/settings': settings(true, 32),
+          'post /api/v1/uploads': () => ({ data: { upload_id: UPLOAD_ID, chunk_bytes: 32 * MIB } }),
+          'put /api/v1/uploads/:id/chunks/:n': (call) => { timeouts.push(Number(call.config?.timeout)); return { status: 204 }; },
+          'post /api/v1/uploads/:id/complete': () => ({ data: { size: 32 * MIB + 10 } }),
+        }));
+        const big = new File([new Uint8Array(32 * MIB + 10)], 'big.csv');
+        const pending = runLongRequest(baseArgs({ files: [{ field: 'file', file: big, filename: 'big.csv' }] }));
+        await flush();
+        await pending;
+        expect(timeouts[0]).toBeGreaterThanOrEqual(8.5 * 60_000);
+        expect(timeouts[0]).toBeLessThanOrEqual(15 * 60_000);
+        expect(timeouts[1]).toBe(5 * 60_000); // 最後一塊只有 10 位元組
+      });
+
+      it('整段期限從上傳完成後才起算：上傳比 timeoutMs 久也不會在上傳完成後立刻逾時', async () => {
+        installAxios(happyHandlers('結果', uploadHandlers(() => new Promise((resolve) => setTimeout(() => resolve({ status: 204 }), 60_000)))));
+        const pending = runLongRequest(baseArgs({ ...oneChunkFile(), options: { clientRunId: JOB_ID, timeoutMs: 20_000 } }));
+        await flush(120_000);
+        const response = await pending;
+        expect(await (response.data as Blob).text()).toBe('結果');
+      });
+    });
+
     it('提交遇到 502 重試：用同一個任務編號重送（後端冪等），最後只有一個任務', async () => {
       let submits = 0;
       const ids: string[] = [];
