@@ -77,6 +77,17 @@ export const OUTAGE_TOLERANCE_MS = 5 * 60_000;
 /** 連續失敗時的等待時間（毫秒）：逐步拉長到 30 秒，之後固定 */
 const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
 const retryDelayMs = (failureIndex: number): number => RETRY_DELAYS_MS[Math.min(failureIndex, RETRY_DELAYS_MS.length - 1)];
+/**
+ * 「有進展的失敗」（這次嘗試已經傳了 PROGRESS_MIN_BYTES 以上才中斷）會重新計算容忍窗，最多連續這麼多次。
+ * 依據 2026-12-02 的 500 萬筆經通道複測：上行只有 1～4 Mbps 時，32 MB 一塊要 1～4 分鐘，嘗試本身就會耗掉容忍窗，
+ * 連續兩次中途斷線（HTTP/2 protocol error）就放棄，但其實連線一直有在傳資料。
+ */
+const MAX_PROGRESS_RETRIES = 12;
+const PROGRESS_MIN_BYTES = MB;
+/** 單次傳輸（上傳塊、下載段）的逾時：以「至少 0.5 Mbps」估算，介於 5～15 分鐘；32 MB 約 9 分鐘 */
+const MIN_THROUGHPUT_BYTES_PER_SECOND = 62_500;
+const transferTimeoutMs = (bytes: number): number =>
+  Math.min(15 * 60_000, Math.max(5 * 60_000, Math.ceil(bytes / MIN_THROUGHPUT_BYTES_PER_SECOND) * 1000));
 
 /** 沒有回應（網路中斷、DNS 失敗、連線被重設）或 5xx（含通道的 502／530）才值得重試；有回應的 4xx 是確定的答案 */
 const isRetryableFailure = (error: unknown): boolean => {
@@ -174,24 +185,39 @@ const normalizeHeaders = (headers: unknown): Record<string, unknown> => {
   return normalized;
 };
 
+/** 傳給 task 的回報器：這次嘗試已經傳了一定量的資料時呼叫 markProgress（讓中途斷線不被當成「完全沒進展的中斷」） */
+interface RetryAttempt { markProgress: () => void }
+
 /**
  * 重送一個可安全重複的請求（上傳塊、完成上傳、提交、Range 下載）：網路錯誤與 5xx 以退避重試，
  * 從第一次失敗起撐過 OUTAGE_TOLERANCE_MS（或整體期限）才放棄；有回應的 4xx 與取消立刻丟出。
+ * 若失敗的那次嘗試已經有進展（markProgress），容忍窗從這次失敗重新計算，退避也從頭開始；
+ * 這樣的「有進展的失敗」連續超過 MAX_PROGRESS_RETRIES 次仍放棄，避免永遠重試。
  */
-const withRetries = async <T>(task: () => Promise<T>, signal?: AbortSignal, deadline?: number): Promise<T> => {
-  let firstFailureAt: number | null = null;
-  for (let failures = 0; ; failures += 1) {
+const withRetries = async <T>(task: (attempt: RetryAttempt) => Promise<T>, signal?: AbortSignal, deadline?: number): Promise<T> => {
+  let outageStartedAt: number | null = null;
+  let backoffIndex = 0;
+  let progressRetries = 0;
+  for (;;) {
     throwIfAborted(signal);
+    let progressed = false;
     try {
-      return await task();
+      return await task({ markProgress: () => { progressed = true; } });
     } catch (error) {
       if (!isRetryableFailure(error)) throw error;
       const now = Date.now();
-      firstFailureAt ??= now;
-      const outageExpired = now - firstFailureAt >= OUTAGE_TOLERANCE_MS;
+      if (progressed) {
+        outageStartedAt = now;
+        backoffIndex = 0;
+        progressRetries += 1;
+      } else {
+        outageStartedAt ??= now;
+      }
+      const outageExpired = now - outageStartedAt >= OUTAGE_TOLERANCE_MS;
       const pastDeadline = deadline !== undefined && now >= deadline;
-      if (outageExpired || pastDeadline) throw error;
-      await sleep(retryDelayMs(failures), signal);
+      if (outageExpired || pastDeadline || progressRetries >= MAX_PROGRESS_RETRIES) throw error;
+      await sleep(retryDelayMs(backoffIndex), signal);
+      backoffIndex += 1;
     }
   }
 };
@@ -216,11 +242,14 @@ const uploadInChunks = async (
   for (let index = 0; index < totalChunks; index += 1) {
     const start = index * effectiveChunkBytes;
     const piece = file.slice(start, Math.min(file.size, start + effectiveChunkBytes));
-    await withRetries(() => axios.put(`/api/v1/uploads/${uploadId}/chunks/${index}`, piece, {
+    await withRetries((attempt) => axios.put(`/api/v1/uploads/${uploadId}/chunks/${index}`, piece, {
       signal,
-      timeout: 5 * 60_000,
+      timeout: transferTimeoutMs(piece.size),
       headers: { 'Content-Type': 'application/octet-stream' },
-      onUploadProgress: (progressEvent: AxiosProgressEvent) => reportLoaded(start + progressEvent.loaded),
+      onUploadProgress: (progressEvent: AxiosProgressEvent) => {
+        if (progressEvent.loaded >= PROGRESS_MIN_BYTES) attempt.markProgress();
+        reportLoaded(start + progressEvent.loaded);
+      },
     }), signal);
     reportLoaded(start + piece.size);
   }
@@ -255,7 +284,9 @@ const runAsyncJob = async <T>(
   const signal = options?.signal;
   const jobId = options?.clientRunId ?? randomRunId();
   const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-  const deadline = Date.now() + timeoutMs;
+  // 期限涵蓋「提交→運算→下載」；上傳另有自己的重試規則與進展判斷，所以上傳完成後才重新起算。
+  // （2026-12-02 複測：上行 1～4 Mbps 時 396 MB 要上傳 20～30 分鐘，若連上傳一起算，上傳完就已經逾時）
+  let deadline = Date.now() + timeoutMs;
   const totalFileBytes = files.reduce((sum, item) => sum + item.file.size, 0);
   const reportUpload = (loadedBytes: number): void => {
     options?.onUploadProgress?.(loadedBytes, totalFileBytes);
@@ -281,6 +312,7 @@ const runAsyncJob = async <T>(
       }
     }
     formData.append('config', config, config.name);
+    deadline = Date.now() + timeoutMs;
 
     // ② 提交（任務編號＝X-Client-Run-Id；後端對同一個編號重送是冪等的，所以網路中斷時可以安全重送）
     const directTotal = directBytes.reduce((sum, size) => sum + size, 0);
@@ -345,8 +377,9 @@ const runAsyncJob = async <T>(
       throwIfAborted(signal);
       const rangeStart = downloaded;
       const rangeEnd = rangeStart + chunkBytes - 1;
-      const part: AxiosResponse<Blob> = await withRetries(() => axios.get<Blob>(`/api/v1/jobs/${submittedJobId}/result`, {
-        signal, timeout: 5 * 60_000, responseType: 'blob', headers: { Range: `bytes=${rangeStart}-${rangeEnd}` },
+      const part: AxiosResponse<Blob> = await withRetries((attempt) => axios.get<Blob>(`/api/v1/jobs/${submittedJobId}/result`, {
+        signal, timeout: transferTimeoutMs(chunkBytes), responseType: 'blob', headers: { Range: `bytes=${rangeStart}-${rangeEnd}` },
+        onDownloadProgress: (progressEvent: AxiosProgressEvent) => { if (progressEvent.loaded >= PROGRESS_MIN_BYTES) attempt.markProgress(); },
       }), signal, deadline);
       if (rangeStart === 0) resultHeaders = normalizeHeaders(part.headers);
       segments.push(part.data);
