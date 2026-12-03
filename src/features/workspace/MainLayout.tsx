@@ -191,7 +191,7 @@ export default function MainLayout(): React.ReactElement
                         {autoCandidateFieldNamesList.map((fieldNameText) => `「${fieldNameText}」`).join('、') || translate('workspace.dp_sensitive_confirm_none', '（無，三攻擊與 CAP 將無法執行）')}
                     </p>
                     <p style={{ margin: 0 }}>
-                        {translate('workspace.dp_sensitive_confirm_hint', '建議返回 Step2，在表格「敏感欄位」欄點選真正需要保護的欄位（例如疾病），結果較有意義，且點選幾個就只執行幾輪。')}
+                        {translate('workspace.dp_sensitive_confirm_hint', '建議返回 Step 2，於表格「敏感欄位」欄點選真正須保護之欄位（例如疾病），結果較具意義，且點選幾個欄位即執行幾輪。')}
                     </p>
                 </div>
             ),

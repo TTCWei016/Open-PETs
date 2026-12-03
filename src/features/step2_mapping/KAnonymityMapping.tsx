@@ -1582,7 +1582,7 @@ export default function KAnonymityMapping(): React.ReactElement
         // ★ 2026-10-08 使用者反映：先匯入設定檔（帶入 K、l／t、抑制設定）再套用推薦設定，Step3 仍停在匯入的值、
         //   「進階：敏感資料保護」也還開著。推薦設定應整組回到系統預設：Step3 一併還原為「標準（K=3）」、l／t 關閉、抑制預設值。
         useWorkspaceStore.setState({ ...DEFAULT_KANON_RULE_PARAMS, cellFillValuesByColumn: {} });
-        messageApi.success(translate('message.apply_recommend_success_with_step3', '已為所有欄位套用推薦設定；Step3 保護強度也已還原為「加強（預設）」。推薦僅供初始輸入，請依資料用途逐欄檢查並調整。'));
+        messageApi.success(translate('message.apply_recommend_success_with_step3', '已對所有欄位套用推薦設定，Step 3 保護強度並已還原為「加強（預設）」。推薦設定僅供初始輸入，請依資料用途逐欄複核並調整；敏感欄位須自行指定。'));
     };
 
     const handleFieldChange = (targetFieldIdStr: string, targetAttributeKeyName: keyof FieldDef, newAttributeValueData: string | number | null): void => {
@@ -2464,7 +2464,7 @@ export default function KAnonymityMapping(): React.ReactElement
                                             title={translate('step2.kanon_risk_sensitive_auto_title', '尚未指定敏感欄位')}
                                             description={translate('step2.kanon_risk_sensitive_auto_desc', {
                                                 count: kAnonAutoRotationCandidateCount,
-                                                defaultValue: `Step4 將輪流以 ${kAnonAutoRotationCandidateCount} 個類別型欄位為敏感欄位，各執行一輪三攻擊與 CAP，取風險最高的結果；執行時間約為指定 1 個敏感欄位時的 ${kAnonAutoRotationCandidateCount} 倍。建議把真正需要保護的欄位（例如疾病）設為「敏感」，結果較有意義，也比較快。`
+                                                defaultValue: `Step 4 將輪流以 ${kAnonAutoRotationCandidateCount} 個類別型欄位作為敏感欄位，各執行一輪三項攻擊與 CAP 評估，並取風險最高之結果；執行時間約為指定 1 個敏感欄位時之 ${kAnonAutoRotationCandidateCount} 倍。建議將真正須保護之欄位（例如疾病）設為「敏感」，結果較具意義，執行亦較快。`
                                             })}
                                         />
                                     )}
