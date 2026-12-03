@@ -11,8 +11,8 @@ import React, { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useNavigate, useLocation, useSearchParams, Outlet } from 'react-router-dom';
 import { 
     ConfigProvider, theme, Layout, Menu, Avatar, 
-    App as AntdApp, Dropdown, Tag, Spin 
-} from 'antd'; 
+    App as AntdApp, Dropdown, Tag, Spin, Button
+} from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import zhTW from 'antd/locale/zh_TW';
@@ -27,10 +27,11 @@ import {
     UserOutlined,
     LogoutOutlined,
     AuditOutlined,
-    DashboardOutlined
+    DashboardOutlined,
+    SwapOutlined
 } from '@ant-design/icons';
 
-import { useAuthStore, type UserRole } from './store/useAuthStore';
+import { useAuthStore, getAccountRole, type UserRole } from './store/useAuthStore';
 import { useUIStore, type FontSizeLevel } from './store/useUIStore';
 import { useWorkspaceStore } from './store/useWorkspaceStore';
 import { getRoleDisplayName } from './utils/roleLabel';
@@ -182,6 +183,7 @@ function InnerApp({ isDarkMode }: InnerAppProps): React.ReactElement {
 
     const currentUserSessionData = useAuthStore((state) => state.user);
     const executeLogoutAction = useAuthStore((state) => state.logout);
+    const switchWorkingRoleAction = useAuthStore((state) => state.switchWorkingRole);
 
     const currentFontSizeLevelValue = useUIStore((state) => state.fontSizeLevel);
     const siderExpandedWidthValue = SIDER_WIDTH_LEVEL_PX_MAP[currentFontSizeLevelValue];
@@ -261,6 +263,29 @@ function InnerApp({ isDarkMode }: InnerAppProps): React.ReactElement {
             onOk: () => {
                 executeLogoutAction(); // ★ 2026-10-29：清空工作區改由 logout() 統一處理（含閒置逾時、登入逾期）
                 globalMessageApi.success(translate('message.logout_success', '已成功登出'));
+            }
+        });
+    };
+
+    // ★ 2026-12-02（手冊測試回饋）：Admin 帳號可在「系統管理」與「User 作業」兩種身分間切換，單人使用不必另建 User 帳號。
+    //   只改畫面的作業身分，帳號角色與稽核紀錄的操作者帳號不變；切換會清空目前作業中的資料，因此先確認。
+    const isAdminAccountStatus = getAccountRole(currentUserSessionData) === 'admin';
+    const isActingAsDataOwnerStatus = isAdminAccountStatus && currentUserRoleNameString === 'data_owner';
+    const handleWorkingRoleSwitch = (): void => {
+        const targetRole: UserRole = isActingAsDataOwnerStatus ? 'admin' : 'data_owner';
+        globalModalApi.confirm({
+            title: targetRole === 'data_owner'
+                ? translate('modal.switch_to_user_title', '切換為 User 作業身分')
+                : translate('modal.switch_to_admin_title', '切換回系統管理身分'),
+            content: targetRole === 'data_owner'
+                ? translate('modal.switch_to_user_content', '切換後可處理資料；處理紀錄仍記在您的 Admin 帳號下。切換會清空目前作業中的資料，確定要切換嗎？')
+                : translate('modal.switch_to_admin_content', '切換後回到系統管理大廳。切換會清空目前作業中的資料（已完成的處理紀錄不受影響），確定要切換嗎？'),
+            okText: translate('modal.confirm_switch', '確認切換'),
+            cancelText: translate('modal.cancel', '取消'),
+            onOk: () => {
+                if (switchWorkingRoleAction(targetRole)) {
+                    executeNavigationAction('/', { replace: true });
+                }
             }
         });
     };
@@ -481,12 +506,21 @@ function InnerApp({ isDarkMode }: InnerAppProps): React.ReactElement {
                         
                         <div style={{ display: 'flex', alignItems: 'center', gap: '20px' }}>
 
+                            {isAdminAccountStatus && (
+                                <Button size="small" icon={<SwapOutlined />} onClick={handleWorkingRoleSwitch} data-testid="switch-working-role">
+                                    {isActingAsDataOwnerStatus
+                                        ? translate('header.switch_to_admin', '切換回系統管理')
+                                        : translate('header.switch_to_user', '切換為 User 作業')}
+                                </Button>
+                            )}
+
                             <Dropdown menu={userDropdownMenuConfiguration} placement="bottomRight" trigger={['click']}>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', padding: '4px 8px', borderRadius: '8px' }} className="user-profile-hover">
                                     <Avatar size="small" icon={<UserOutlined />} style={{ backgroundColor: '#3f51b5' }} />
                                     <span style={{ color: themeDynamicColorsConfiguration.textMain, fontSize: scaleFontSize(14), fontWeight: 500 }}>{currentUserSessionData?.name ?? ''}</span>
                                     <Tag color="purple" style={{ margin: 0, borderRadius: '10px', fontSize: scaleFontSize(11) }}>
                                         {getRoleDisplayName(currentUserRoleNameString)}
+                                        {isActingAsDataOwnerStatus ? translate('header.acting_suffix', '（Admin 帳號）') : ''}
                                     </Tag>
                                 </div>
                             </Dropdown>
