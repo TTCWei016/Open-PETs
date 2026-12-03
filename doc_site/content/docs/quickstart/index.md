@@ -44,11 +44,56 @@ flowchart TD
 
 ## 第 2 步：安裝 Docker Desktop
 
-1. 至 https://www.docker.com/products/docker-desktop/ 下載並安裝（安裝程式詢問是否使用 WSL 2 時，請選擇「是」）。
-2. 安裝完成後**重新開機**，再開啟 Docker Desktop。
-3. 等待視窗左下角顯示綠色的 **Engine running**（剛開機時可能需要一至兩分鐘）。
+### 2.1　確認下載版本
 
-也可用 Windows 內建的 winget 安裝（取代步驟 1），完成後同樣需要重新開機：
+Docker 官方下載頁依處理器架構提供不同版本。本系統目前僅提供 x86_64（AMD64）映像檔，安裝主機之處理器須為 AMD64（Intel 與 AMD 處理器均屬之）。
+
+**步驟一：確認處理器架構**
+
+| 作業系統 | 確認方式 | 結果 |
+| --- | --- | --- |
+| Windows | 於「設定 → 系統 → 關於」之「裝置規格」查看「系統類型」；或於 PowerShell 執行 `$env:PROCESSOR_ARCHITECTURE` | 顯示「x64 型處理器」或 `AMD64`：適用。顯示「ARM 型處理器」或 `ARM64`：不適用 |
+| Linux | 執行 `uname -m` | 顯示 `x86_64`：適用。顯示 `aarch64`：不適用 |
+
+**步驟二：選擇下載項目**
+
+| Docker 下載頁項目 | 適用情形 | 本系統 |
+| --- | --- | --- |
+| Download for Windows – AMD64 | Intel 或 AMD 處理器之 Windows 電腦 | 適用 |
+| Download for Windows – ARM64 | Snapdragon 等 ARM 處理器之 Windows 電腦 | 不適用 |
+| Download for Mac（Apple Silicon、Intel Chip） | Mac 電腦 | 不適用（安裝主機須為 Windows 或 Linux） |
+| Download for Linux | Linux 主機 | 處理器為 x86_64 者適用；Linux 主機建議安裝 Docker Engine，見本頁「Linux 環境補充」 |
+
+{{< callout type="warning" >}}
+**ARM 處理器之電腦**（例如 Windows on ARM）目前無對應之映像檔。此類電腦或可模擬執行 AMD64 映像，惟效能與穩定度未經驗證，不列入支援。建議改用 AMD64 主機，或洽貴單位資訊人員。
+{{< /callout >}}
+
+### 2.2　安裝並選擇組態
+
+至 https://www.docker.com/products/docker-desktop/ 下載安裝程式。安裝程式之 Configuration 畫面各選項說明如下：
+
+| 選項 | 說明 | 建議 |
+| --- | --- | --- |
+| Per-user installation | 僅為目前使用者安裝，無須系統管理員權限 | 採用（預設） |
+| All-users installation | 為所有使用者安裝，須輸入系統管理員密碼；亦可由安裝程式一併啟用 Windows 之「Virtual Machine Platform」功能 | 依 2.3 之情形選用 |
+| WSL 2 | 以 WSL 2 作為執行後端 | 採用 |
+| Hyper-V、Docker VMM (Beta) | 其他執行後端 | 不採用 |
+| Allow Windows Containers | 啟用 Windows 容器，須 All-users 安裝 | 不勾選（Open-PETs 使用 Linux 容器） |
+| Add shortcut to desktop | 建立桌面捷徑 | 依需要勾選 |
+
+### 2.3　安裝失敗：Virtual Machine Platform 未啟用
+
+安裝程式顯示「Installation failed. One prerequisite is not fulfilled」，且說明 Windows 功能「Virtual Machine Platform」未啟用時，擇一處理：
+
+1. 以系統管理員身分開啟 PowerShell，執行 `wsl --install`，重新開機後再次執行安裝程式。
+2. 重新執行安裝程式，選擇「All-users installation」（須系統管理員密碼），由安裝程式啟用該功能。
+
+### 2.4　完成安裝
+
+1. 安裝完成後須**重新開機**，再開啟 Docker Desktop。
+2. 等候視窗左下角顯示綠色之 **Engine running**（開機後約需一至兩分鐘）。
+
+亦可使用 Windows 內建之 winget 安裝（取代 2.2），完成後同樣須重新開機：
 
 ```powershell
 winget install -e --id Docker.DockerDesktop
@@ -101,23 +146,27 @@ chmod +x open-pets.sh
 {{< /tab >}}
 {{< /tabs >}}
 
-**出現「已停用指令碼執行，所以無法載入…」時：** 此為 Windows 安全設定。每個指令改以下列方式執行（僅對該次有效，不會變更系統設定）：
+**出現「已停用指令碼執行，所以無法載入…」時：** 此為 Windows 之 PowerShell 執行原則限制，可擇一處理。
+
+1. 每次以下列方式執行指令（僅對該次執行有效，不變更系統設定）：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\open-pets.ps1 setup
 ```
 
-**無網路環境：** 使用「離線交付包」，將整個資料夾複製至主機，於該資料夾開啟 PowerShell（在空白處按住 Shift 並按右鍵，選擇「在此處開啟 PowerShell 視窗」）。資料夾內已含安裝工具與映像檔，無須下載。也可在任一終端機切換到該資料夾（路徑依實際位置調整）：
+2. 於 Windows「設定 → 系統 → 進階」之 PowerShell 設定中，允許執行本機指令碼（選項名稱依 Windows 版本而異）。此為系統層級設定，變更前應確認符合貴單位之資訊安全規範。
 
-```powershell
-cd C:\open-pets-app
-```
-
-（路徑請依資料夾實際位置調整。）接著直接進行第 4 步。
+**無網路環境：** 使用「離線交付包」：將整個資料夾複製至主機，並於該資料夾開啟 PowerShell（方式見第 4 步）。資料夾內已含安裝工具與映像檔，無須下載，可直接進行第 4 步。
 
 ## 第 4 步：安裝
 
-於安裝資料夾的 PowerShell 執行：
+**於安裝資料夾開啟 PowerShell：** 擇一方式。
+
+- 以檔案總管開啟安裝資料夾，於網址列輸入 `powershell` 後按 Enter。
+- 於資料夾空白處按住 Shift 並按右鍵，選擇「在此處開啟 PowerShell 視窗」（Windows 11 為「在終端機中開啟」）。
+- 於任一 PowerShell 視窗以 `cd` 切換至該資料夾，例如 `cd C:\open-pets-app`。
+
+於安裝資料夾之 PowerShell 執行：
 
 ```powershell
 .\open-pets.ps1 setup
@@ -133,6 +182,7 @@ cd C:\open-pets-app
 | 要安裝哪一版（有提問時才需回答） | 輸入 `2.0.0` |
 | 要開始安裝嗎 | 輸入 `Y` |
 | 建立管理員：帳號、密碼 | 帳號建議使用 Email。密碼至少 12 個字元，須包含大寫、小寫、數字、符號（輸入時畫面不顯示字元，屬正常現象），並再輸入一次確認 |
+| 是否建立一般使用者 | 資料處理應使用一般使用者（User）帳號。按 Enter 即建立（密碼規則同上，帳號須與管理員不同）；輸入 `n` 則略過 |
 
 **預期結果：**
 
@@ -144,6 +194,10 @@ cd C:\open-pets-app
 ```
 
 以 Chrome 或 Edge 開啟 **http://localhost:8080**，使用剛建立的帳號登入。登入後的操作見[前端操作說明](../frontend/)。
+
+{{< callout type="info" >}}
+**以管理員登入時僅顯示「系統管理大廳」，此為預期行為**：管理員負責帳號與設定，不直接處理資料。處理資料應改以一般使用者（User）帳號登入；單人使用時，亦可於管理員畫面右上角選擇「**切換為 User 作業**」，處理紀錄仍記於 Admin 帳號下。
+{{< /callout >}}
 
 {{< callout type="info" >}}
 若工具顯示「8080 埠已被佔用，改用 8081」，網址請改為 `http://localhost:8081`。工具最後的「怎麼開啟」區段會列出正確網址。
@@ -224,6 +278,18 @@ New-NetFirewallRule -DisplayName "Open-PETs HTTPS 443" -Direction Inbound -Proto
 ```
 
 新舊 IP 均列入，切換回原網路時仍可使用。根憑證不會改變，使用者無須重新信任。
+
+## Linux 環境補充
+
+本手冊之指令以 Windows 為主，於 Linux 之差異如下。
+
+| 項目 | Linux 作法 |
+| --- | --- |
+| 安裝 Docker | 依 Docker 官方文件安裝 Docker Engine 與 Compose 外掛，以 `docker version`、`docker compose version` 確認。一般使用者須屬於 `docker` 群組（`sudo usermod -aG docker $USER`，重新登入後生效） |
+| 安裝工具 | 使用 `open-pets.sh`；首次須 `chmod +x open-pets.sh`。指令參數以 `--hosts` 取代 `-Hosts`（見第 3 步） |
+| 內網防火牆 | 以系統管理員權限開放 443 埠，例如 ufw：`sudo ufw allow 443/tcp`；firewalld：`sudo firewall-cmd --permanent --add-port=443/tcp` 後執行 `sudo firewall-cmd --reload` |
+| 查詢主機 IP | `hostname -I` |
+| 使用者端信任憑證 | 系統憑證庫：Debian／Ubuntu 將 `open-pets-ca.crt` 複製至 `/usr/local/share/ca-certificates/` 後執行 `sudo update-ca-certificates`；RHEL 系列複製至 `/etc/pki/ca-trust/source/anchors/` 後執行 `sudo update-ca-trust`。Chrome、Chromium 與 Firefox 另須於瀏覽器之憑證管理匯入該憑證 |
 
 ## 日常指令
 
