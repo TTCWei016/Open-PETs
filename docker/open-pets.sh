@@ -368,7 +368,7 @@ cmd_setup() {
 
     if [ "$NO_ADMIN" -eq 0 ] && [ "$YES" -eq 0 ]; then
         title '建立第一個管理員'
-        note '系統一開始沒有任何帳號，要先建立一個管理員才能登入。帳號建議用 Email；密碼至少 12 個字元，要有大寫、小寫、數字與符號。'
+        note '系統一開始沒有任何帳號，要先建立一個管理員才能登入。帳號建議用 Email；密碼至少 12 個字元，要有大寫、小寫、數字與符號。建立後將接著詢問是否建立一般使用者（User）；資料處理應使用 User 帳號。'
         docker exec -it "$container" python /opt/openpets/openpets_server.py create-admin || note '（如果顯示「已經有帳號了」，代表這個資料夾之前已經建立過，可以直接登入。）'
     fi
     title '全部完成'

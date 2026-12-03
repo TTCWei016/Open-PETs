@@ -5,63 +5,64 @@ weight: 7
 
 ## 使用時
 
-| 狀況 | 怎麼辦 |
+| 狀況 | 處理方式 |
 | --- | --- |
-| 忘記密碼，或帳號被鎖住 | 請管理員在「系統設定 → 帳號與權限管理」重設密碼，同時會解除鎖定。**管理員自己**忘記密碼，見下方「部署與連線」。 |
-| 登入失敗太多次 | 180 秒內失敗 5 次會鎖定 15 分鐘，期間密碼正確也無法登入。等時間過去，或請管理員重設密碼。 |
-| 操作到一半被登出 | 閒置超過管理員設定的時間會自動登出，重新登入即可。登出時會清除工作區與已上傳的檔案。 |
-| 上傳失敗 | 確認是 CSV 或 Excel、不超過 1 GB、最多 50 個欄位。CSV 中文亂碼時，系統會自動轉換 Big5 等編碼。 |
-| 按「下一步」沒反應 | 有必填設定沒完成，畫面右下角會說明原因。例如差分隱私的 ε 加總超過預算上限，或 K-匿名化的 l 設得比 K 大。 |
-| 重新整理頁面後資料不見了 | 重新整理（F5）會中斷運算並清空工作區，這是設計：資料只放在瀏覽器記憶體，不會存起來。請從 Step 1 重新上傳；通常仍維持登入，若被登出請重新登入。運算中或已上傳資料時，按 F5 或關閉分頁前瀏覽器會先詢問。 |
-| 運算很久或出現逾時 | ε 很小又用含 δ 的模式時會跑很久。後端一次只做一個運算，其他人的請求會排隊。請等幾分鐘再按，不要連續重按。資料量大也會變慢：100 萬筆 Step 4 約 1～3 分鐘，500 萬筆 K-匿名約 6 分鐘、差分隱私約 20 分鐘（本機實測，詳見下兩列）。 |
-| 畫面顯示「後端處理時間過長，連線已中斷」 | 這是經公開通道（例如 cloudflared 的臨時網址）連線時，單一請求等後端回應超過約 100 秒被通道中斷，不是資料出錯。新版網頁介面已改用「非同步任務」（上傳→排隊→運算→下載，每個請求都很短），一般不會再遇到；若仍出現，通常是後端為舊版或連線品質很差，後端多半仍會算完，請等幾分鐘再按「重新計算」。多人同時跑大資料會排隊，畫面會顯示「排隊中（第 N 位）」。 |
-| 500 萬筆資料要什麼環境 | 本機 Docker 直接連線，Docker 可用記憶體建議 10 GB 以上（實測峰值約 7 GiB，8 GB 餘裕有限），CPU 核心越多越快。實測（16 核）：K-匿名 Step 4 約 5.5 分鐘、差分隱私約 20 分鐘；差分隱私在 Step 2 只指定 1 個敏感欄位可省下約一半的風險評估時間。 |
+| 忘記密碼，或帳號被鎖住 | 由管理員於「系統設定 → 帳號與權限管理」重設密碼，鎖定一併解除。**管理員本人**忘記密碼時，見下方「部署與連線」。 |
+| 登入失敗次數過多 | 180 秒內失敗 5 次即鎖定 15 分鐘，期間密碼正確亦無法登入。可待鎖定期滿，或請管理員重設密碼。 |
+| 作業中途遭登出 | 閒置超過管理員設定之時間即自動登出，重新登入即可；登出時清除工作區與已上傳之檔案。 |
+| 以管理員登入後，未見「新增去識別化任務」 | 管理員負責帳號與設定，不直接處理資料。可於畫面右上角選擇「**切換為 User 作業**」處理資料，處理紀錄仍記於 Admin 帳號下。多人使用時，建議由管理員另建一般使用者（User）帳號。 |
+| 上傳失敗 | 確認檔案為 CSV 或 Excel，大小不超過 1 GB，欄位不超過 50 個。CSV 之中文內容亂碼時，系統自動轉換 Big5 等編碼。 |
+| 按「下一步」無反應 | 尚有必填設定未完成，畫面右下角將說明原因（例：差分隱私之 ε 加總超過預算上限，或 K-匿名化之 l 設得大於 K）。 |
+| 重新整理頁面後資料消失 | 重新整理（F5）將中斷運算並清空工作區，此為設計：資料僅存放於瀏覽器記憶體，不另行儲存。請由 Step 1 重新上傳；通常仍維持登入，若遭登出請重新登入。運算中或已上傳資料時，按 F5 或關閉分頁前，瀏覽器會先詢問。 |
+| 運算時間過長或出現逾時 | ε 值甚小且採用含 δ 之模式時，運算時間較長。後端一次僅執行一項運算，其他請求須排隊等候。請等候數分鐘後再操作，勿連續重複點按。資料量大時運算亦較久：100 萬筆之 Step 4 約需 1～3 分鐘，500 萬筆之 K-匿名化約 6 分鐘、差分隱私約 20 分鐘（本機實測，詳見下兩列）。 |
+| 畫面顯示「後端處理時間過長，連線已中斷」 | 經公開通道（例如 cloudflared 之臨時網址）連線時，單一請求等候後端回應逾約 100 秒即遭通道中斷，並非資料錯誤。新版網頁介面已改採「非同步任務」（上傳→排隊→運算→下載，各請求均甚短），一般不再發生；若仍出現，通常為後端版本較舊或連線品質不佳。後端多半仍會完成運算，請等候數分鐘後按「重新計算」。多人同時處理大型資料時須排隊，畫面將顯示「排隊中（第 N 位）」。 |
+| 500 萬筆資料所需環境 | 本機 Docker 直接連線時，Docker 可用記憶體建議 10 GB 以上（實測峰值約 7 GiB，8 GB 餘裕有限），CPU 核心數越多越快。實測（16 核）：K-匿名化 Step 4 約 5.5 分鐘、差分隱私約 20 分鐘；差分隱私於 Step 2 僅指定 1 個敏感欄位，可節省約一半之風險評估時間。 |
 
 ## 部署與連線
 
-遇到問題先執行 `.\open-pets.ps1 status`（Linux：`./open-pets.sh status`）。該指令會顯示目前的模式、容器是否正常，以及正確的網址。
+發生問題時，先執行 `.\open-pets.ps1 status`（Linux：`./open-pets.sh status`）。該指令顯示目前之模式、容器是否正常及正確之網址。
 
 ### 安裝與工具
 
 | 現象 | 原因與處理方式 |
 | --- | --- |
-| 「因為這個系統上已停用指令碼執行」 | Windows 預設不讓下載來的指令檔直接執行。改用 `powershell -ExecutionPolicy Bypass -File .\open-pets.ps1 setup`（只對這一次有效，不改系統設定）。 |
-| 「Docker 沒有在執行」，或 `error during connect`、`failed to connect to the docker API` | Docker Desktop 沒開，或剛開還沒就緒。開啟 Docker Desktop，等左下角顯示 Engine running，再執行 `docker version` 確認有 Server 版本後重試。 |
-| 工具說「這台電腦上已經有一個叫 open-pets 的容器…新的會改叫…」 | 不是錯誤。這台電腦之前已安裝過，工具已自動避開，不會動到先前的安裝。用 `status` 看新的網址與埠。 |
-| 工具說「8080 埠已經有別的程式在用，改用 8081」 | 不是錯誤。網址改用工具印出的新埠，例如 `http://localhost:8081`。手動安裝時，把 `.env` 的 `OPEN_PETS_PORT` 改成 8081 再 `docker compose up -d`（`port is already allocated` 也是這個原因；指令見[安裝教學：修改 `.env` 的指令](../deploy/#修改-env-的指令)）。 |
-| 登入頁沒有帳號可用 | 還沒建立管理員。執行 `.\open-pets.ps1 create-admin`（手動安裝：`docker exec -it open-pets python /opt/openpets/openpets_server.py create-admin`），見[安裝教學第 7 節](../deploy/#7-啟動後建立管理員並確認)。 |
-| 忘記管理員密碼，或管理員被鎖住 | 在主機執行 `.\open-pets.ps1 reset-password`（手動安裝：`docker exec -it open-pets python /opt/openpets/openpets_server.py reset-password`），會同時解除鎖定。 |
-| 容器一直是 `starting`、`unhealthy`，或啟動後立即結束 | 先查看日誌：`.\open-pets.ps1 logs`（手動：`docker logs --tail 100 open-pets`）。常見原因：`OPEN_PETS_MODE` 填了 `local`、`offline`（等同 `local`）、`lan` 以外的值（**不支援 `online`**，容器會說明要改用 `lan` 或 `local`）；內網模式的 `OPEN_PETS_ALLOWED_HOSTS` 設錯。剛啟動約 40 秒內顯示 `starting` 屬正常現象。 |
-| `docker compose` 回報 `required variable ... is missing a value` | 內網模式沒設 `OPEN_PETS_ALLOWED_HOSTS`。用 `mode lan -Hosts 網址` 帶入，或依[安裝教學 9-1](../deploy/#9-1-先決定使用者輸入的網址) 的指令在 `.env` 補上。 |
-| `Conflict. The container name ... is already in use` | 在安裝資料夾執行 `docker compose down`（資料在磁碟區，不會遺失），再 `docker compose up -d`。**不要加 `-v`**，那會連資料一起刪掉。 |
-| 換版本後資料不見了 | 資料在磁碟區 `open-pets-data`，換映像檔不會影響。確認 `docker-compose.yml` 的專案名稱沒被改過（`name:`），並用 `docker volume ls` 看磁碟區還在不在。 |
-| 想退回上一個模式 | 切換可逆，資料不會遺失：`.\open-pets.ps1 mode 上一個模式`（local／lan）。從內網切回本機再切回來，憑證沿用，使用者無須重新信任。 |
+| 「因為這個系統上已停用指令碼執行」 | Windows 預設限制下載之指令檔直接執行。改用 `powershell -ExecutionPolicy Bypass -File .\open-pets.ps1 setup`（僅對該次有效，不變更系統設定）。 |
+| 「Docker 沒有在執行」，或 `error during connect`、`failed to connect to the docker API` | Docker Desktop 未開啟，或尚未就緒。開啟 Docker Desktop，待左下角顯示 Engine running，並以 `docker version` 確認顯示 Server 版本後重試。 |
+| 工具顯示「這台電腦上已經有一個叫 open-pets 的容器…新的會改叫…」 | 非錯誤。本機先前已安裝，工具已自動避開，既有安裝不受影響。以 `status` 查詢新的網址與埠。 |
+| 工具顯示「8080 埠已經有別的程式在用，改用 8081」 | 非錯誤。網址改用工具列出之新埠，例如 `http://localhost:8081`。手動安裝時，將 `.env` 之 `OPEN_PETS_PORT` 改為 8081 後執行 `docker compose up -d`（`port is already allocated` 亦為此原因；指令見[安裝教學：修改 `.env` 的指令](../deploy/#修改-env-的指令)）。 |
+| 登入頁沒有帳號可用 | 尚未建立管理員。執行 `.\open-pets.ps1 create-admin`（手動安裝：`docker exec -it open-pets python /opt/openpets/openpets_server.py create-admin`），見[安裝教學第 7 節](../deploy/#7-啟動後建立管理員並確認)。 |
+| 忘記管理員密碼，或管理員被鎖住 | 在主機執行 `.\open-pets.ps1 reset-password`（手動安裝：`docker exec -it open-pets python /opt/openpets/openpets_server.py reset-password`），鎖定一併解除。 |
+| 容器持續處於 `starting`、`unhealthy` 狀態，或啟動後立即結束 | 先查看日誌：`.\open-pets.ps1 logs`（手動：`docker logs --tail 100 open-pets`）。常見原因：`OPEN_PETS_MODE` 設為 `local`、`offline`（等同 `local`）、`lan` 以外之值（**不支援 `online`**，容器會說明要改用 `lan` 或 `local`）；內網模式之 `OPEN_PETS_ALLOWED_HOSTS` 設定有誤。啟動後約 40 秒內顯示 `starting` 為正常現象。 |
+| `docker compose` 回報 `required variable ... is missing a value` | 內網模式未設定 `OPEN_PETS_ALLOWED_HOSTS`。以 `mode lan -Hosts 網址` 帶入，或依[安裝教學 9-1](../deploy/#9-1-先決定使用者輸入的網址) 之指令於 `.env` 補上。 |
+| `Conflict. The container name ... is already in use` | 於安裝資料夾執行 `docker compose down`（資料位於磁碟區，不致遺失），再執行 `docker compose up -d`。**不得加上 `-v`**，否則資料將一併刪除。 |
+| 更換版本後資料消失 | 資料位於磁碟區 `open-pets-data`，更換映像檔不影響其內容。請確認 `docker-compose.yml` 之專案名稱（`name:`）未被更動，並以 `docker volume ls` 確認磁碟區仍存在。 |
+| 欲還原為上一個模式 | 切換可逆，資料不致遺失：`.\open-pets.ps1 mode 上一個模式`（local／lan）。由內網切回本機後再切換回內網，憑證沿用，使用者無須重新信任。 |
 
 ### 內網連線（使用者無法連線）
 
 | 現象 | 原因與處理方式 |
 | --- | --- |
-| 頁面持續載入，最後顯示 `ERR_CONNECTION_TIMED_OUT`（回應時間過長） | **最常見：網址未以 `https://` 開頭。** 僅輸入 IP 時，瀏覽器會走未開放的 `http://`。請輸入完整的 `https://主機IP`。<br>仍無法連線時：在使用者電腦執行 `Test-NetConnection 主機IP -Port 443`，應顯示 `TcpTestSucceeded : True`。`False` 代表網路不通，可能原因為主機防火牆未開放 443（若已變更 `OPEN_PETS_HTTPS_PORT`，須開放該埠）、主機未開機、`open-pets-proxy-1` 容器未執行（以 `docker ps` 確認），或使用者的電腦不在同一個網路（**手機行動熱點、訪客網路常會隔離裝置**，彼此無法連線）。 |
-| `ERR_CONNECTION_REFUSED` | 同上；多半是防火牆未開放，或 HTTPS 容器未執行。 |
-| 「您的連線不是私人連線」（`ERR_CERT_AUTHORITY_INVALID`） | 這台電腦尚未信任內網的根憑證。於主機執行 `.\open-pets.ps1 export-ca`，將 `open-pets-ca.crt` 與說明檔提供給使用者，依說明安裝為「受信任的根憑證授權單位」，再重新開啟瀏覽器。手動做法見[安裝教學 9-4](../deploy/#9-4-讓使用者電腦信任根憑證)。 |
-| `ERR_SSL_PROTOCOL_ERROR`、憑證名稱不符，或連線被重設 | 使用者輸入的網址未列於 `.env` 的 `OPEN_PETS_ALLOWED_HOSTS`。執行 `.\open-pets.ps1 mode lan -Hosts 網址1,網址2`（列入所有會使用的網址）。清單有多個 IP 時，使用者實際使用的 IP 應置於最前面。手動寫入 `.env` 的指令見[安裝教學 9-1](../deploy/#9-1-先決定使用者輸入的網址)。 |
-| 400 Invalid host header | 同上：使用者輸入的網址未列於 `OPEN_PETS_ALLOWED_HOSTS`，補上後重新套用，指令見[安裝教學 9-1](../deploy/#9-1-先決定使用者輸入的網址)，完整說明見[安裝教學第 9 節](../deploy/#9-開放給其他電腦內網)。 |
-| **更換網路**（例如由手機熱點換到貴單位網路）後，原本可連線的網址無法連線 | 這台電腦的 IP 已變動，設定與憑證仍指向舊 IP。以 `ipconfig` 查詢新 IP，執行 `.\open-pets.ps1 mode lan -Hosts 新IP,舊IP`。根憑證不會改變，使用者無須重新信任；再執行 `export-ca`，使說明檔更新為新網址。 |
-| 工具顯示「443 埠已經有別的程式在用，HTTPS 改用 8443」 | 非錯誤。使用者的網址須加上埠號：`https://主機IP:8443`，防火牆亦須開放 8443。 |
-| 切換模式後使用者無法連線 | 切換至「本機」後僅這台電腦可使用。以 `status` 查看目前模式；切回內網後須開放防火牆並執行 `export-ca`，見[新手快速上手](../quickstart/)。 |
-| 主機重裝或換新後，所有使用者又出現憑證警告 | `caddy-data` 磁碟區（含根憑證的私鑰）沒有保留，Caddy 產生了新的根憑證。還原 `caddy-data` 的備份，或重新 `export-ca` 並讓使用者重新信任。 |
+| 頁面持續載入，最後顯示 `ERR_CONNECTION_TIMED_OUT`（回應時間過長） | **最常見：網址未以 `https://` 開頭。** 僅輸入 IP 時，瀏覽器改用未開放之 `http://`。請輸入完整之 `https://主機IP`。<br>仍無法連線時，於使用者電腦執行 `Test-NetConnection 主機IP -Port 443`，應顯示 `TcpTestSucceeded : True`。`False` 表示網路不通，可能原因為主機防火牆未開放 443（若已變更 `OPEN_PETS_HTTPS_PORT`，須開放該埠）、主機未開機、`open-pets-proxy-1` 容器未執行（以 `docker ps` 確認），或使用者之電腦不在同一網路（**行動熱點、訪客網路常隔離裝置**，彼此無法連線）。 |
+| `ERR_CONNECTION_REFUSED` | 同上；多為防火牆未開放，或 HTTPS 容器未執行。 |
+| 「您的連線不是私人連線」（`ERR_CERT_AUTHORITY_INVALID`） | 該電腦尚未信任內網之根憑證。於主機執行 `.\open-pets.ps1 export-ca`，將 `open-pets-ca.crt` 與說明檔提供給使用者，依說明安裝為「受信任的根憑證授權單位」，再重新開啟瀏覽器。手動做法見[安裝教學 9-4](../deploy/#9-4-讓使用者電腦信任根憑證)。 |
+| `ERR_SSL_PROTOCOL_ERROR`、憑證名稱不符，或連線被重設 | 使用者輸入之網址未列於 `.env` 之 `OPEN_PETS_ALLOWED_HOSTS`。執行 `.\open-pets.ps1 mode lan -Hosts 網址1,網址2`（列入所有會使用的網址）。清單含多個 IP 時，使用者實際使用之 IP 應置於最前。手動寫入 `.env` 的指令見[安裝教學 9-1](../deploy/#9-1-先決定使用者輸入的網址)。 |
+| 400 Invalid host header | 同上：使用者輸入之網址未列於 `OPEN_PETS_ALLOWED_HOSTS`，補列後重新套用，指令見[安裝教學 9-1](../deploy/#9-1-先決定使用者輸入的網址)，完整說明見[安裝教學第 9 節](../deploy/#9-開放給其他電腦內網)。 |
+| **更換網路**（例如由手機熱點換到貴單位網路）後，原可連線之網址無法連線 | 主機之 IP 已變動，設定與憑證仍指向舊 IP。以 `ipconfig` 查詢新 IP，執行 `.\open-pets.ps1 mode lan -Hosts 新IP,舊IP`。根憑證不會改變，使用者無須重新信任；再執行 `export-ca`，使說明檔更新為新網址。 |
+| 工具顯示「443 埠已經有別的程式在用，HTTPS 改用 8443」 | 非錯誤。使用者之網址須加上埠號：`https://主機IP:8443`，防火牆亦須開放 8443。 |
+| 切換模式後使用者無法連線 | 切換至「本機」後，僅本機可使用。以 `status` 查看目前模式；切回內網後須開放防火牆並執行 `export-ca`，見[新手快速上手](../quickstart/)。 |
+| 主機重裝或換新後，所有使用者又出現憑證警告 | `caddy-data` 磁碟區（含根憑證之私鑰）未保留，Caddy 已產生新的根憑證。請還原 `caddy-data` 之備份，或重新執行 `export-ca` 並由使用者重新信任。 |
 
 ### 上傳與內網的 HTTPS 代理
 
 | 現象 | 原因與處理方式 |
 | --- | --- |
-| 上傳時出現 413 | 檔案超過上限（預設 1 GB，`OPEN_PETS_MAX_UPLOAD_MB`；前端也限制 1 GB，要改需一起改）。 |
-| 內網模式出現 502 或 504 | 內網的 HTTPS 代理（容器名稱以 `-proxy-1` 結尾）轉不到應用程式容器。確認 `docker ps` 的 `open-pets` 是 `healthy`，在主機執行 `curl http://127.0.0.1:8080/api/v1/status`，再用 `.\open-pets.ps1 logs` 與 `docker logs <代理容器名稱>` 看原因。 |
+| 上傳時出現 413 | 檔案超過上限（預設 1 GB，`OPEN_PETS_MAX_UPLOAD_MB`；前端亦限制 1 GB，變更時須一併調整）。 |
+| 內網模式出現 502 或 504 | 內網的 HTTPS 代理（容器名稱以 `-proxy-1` 結尾）無法轉送至應用程式容器。確認 `docker ps` 中 `open-pets` 為 `healthy`，於主機執行 `curl http://127.0.0.1:8080/api/v1/status`，再以 `.\open-pets.ps1 logs` 與 `docker logs <代理容器名稱>` 查看原因。 |
 
 ### 下載與驗證
 
 | 現象 | 原因與處理方式 |
 | --- | --- |
 | `cosign` 指令找不到 | 無須安裝。改用 Docker 執行，指令見[安裝教學第 12 節](../deploy/#12-驗證映像檔來源)。 |
-| `sha256sum -c` 顯示 FAILED，或 `docker load` 回報檔案損毀 | 檔案下載或複製不完整，請重新取得。檢查碼要與 `SHA256SUMS.txt`（另一條管道取得的）一致，檔名不能改。 |
-| `docker pull` 回報 `denied` 或 `unauthorized` | 套件是私有的。用 GitHub 的 `read:packages` 權限登入：`docker login ghcr.io -u <GitHub 帳號>`。 |
+| `sha256sum -c` 顯示 FAILED，或 `docker load` 回報檔案損毀 | 檔案下載或複製不完整，請重新取得。檢查碼須與 `SHA256SUMS.txt`（以另一管道取得）一致，且檔名不得更改。 |
+| `docker pull` 回報 `denied` 或 `unauthorized` | 套件為私有。請以具 GitHub `read:packages` 權限之帳號登入：`docker login ghcr.io -u <GitHub 帳號>`。 |

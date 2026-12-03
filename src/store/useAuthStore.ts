@@ -59,8 +59,32 @@ interface User
 {
 	name: string;   // 使用者顯示名稱（★ 2026-10-27 串接後端：後端只有帳號，顯示名稱＝帳號）
 	email: string;  // 登入帳號（帳號即 Email，10/16 決議）
-	role: UserRole; // 使用者系統角色（後端 admin／user ↔ 前端 admin／data_owner）
+	role: UserRole; // 目前「作業身分」（畫面、路由、選單依此判斷；Admin 帳號切換身分時會與 accountRole 不同）
+	accountRole?: UserRole; // 帳號在後端的實際角色（不隨切換改變；未帶入時視同 role）。稽核紀錄的操作者角色以此為準
 }
+
+/** 作業身分切換後暫存於 sessionStorage 的鍵（重新整理頁面後保留；關閉分頁或登出即清除） */
+const WORKING_ROLE_STORAGE_KEY = 'open-pets.workingRole';
+
+const readStoredWorkingRole = (): UserRole | null =>
+{
+	try { return sessionStorage.getItem(WORKING_ROLE_STORAGE_KEY) === 'data_owner' ? 'data_owner' : null; }
+	catch { return null; }
+};
+
+const writeStoredWorkingRole = (workingRole: UserRole | null): void =>
+{
+	try
+	{
+		if (workingRole === 'data_owner') sessionStorage.setItem(WORKING_ROLE_STORAGE_KEY, workingRole);
+		else sessionStorage.removeItem(WORKING_ROLE_STORAGE_KEY);
+	}
+	catch { /* 瀏覽器禁用儲存空間時僅無法跨重新整理保留，不影響切換本身 */ }
+};
+
+/** 帳號在後端的實際角色（取不到 accountRole 時視同目前作業身分） */
+export const getAccountRole = (user: Pick<User, 'role' | 'accountRole'> | null | undefined): UserRole =>
+	user?.accountRole ?? user?.role ?? 'data_owner';
 
 /**
  * 認證狀態與 Actions 介面
@@ -84,6 +108,15 @@ interface AuthState
 	 * 規範對照: 符合規範 b) 函數開頭註記完整 5 大要素, c) 確保透過正規 Action 修改全域變數
 	 */
 	login: (userSessionData: User) => void;
+
+	/**
+	 * 函數名稱: switchWorkingRole
+	 * 函數功能: Admin 帳號在「系統管理」與「User 作業」兩種作業身分間切換（2026-12-02 手冊測試回饋：單人使用不必另建 User 帳號）。
+	 *   只改前端的作業身分；帳號角色、後端權限與稽核紀錄的操作者帳號都不變。
+	 *   切換時一併清空工作區，避免上傳的資料留在另一個身分的畫面。非 Admin 帳號呼叫無效。
+	 * 返回值 (Return): 是否已切換（已在該身分、非 Admin 帳號、未登入皆回 false）
+	 */
+	switchWorkingRole: (targetRole: UserRole) => boolean;
 
 	/**
 	 * 函數名稱: logout
@@ -127,9 +160,25 @@ export const useAuthStore = create<AuthState>(
 			// 實作登入 Action：寫入狀態與使用者物件（帳密驗證已由 authApi.memberLogin 向後端完成）
 			login: (userSessionData) => 
 			{
-				setStoreStateAction({ isAuthenticated: true, user: userSessionData, lastLogoutReason: null });
+				// 新登入一律從帳號本身的角色開始（Admin 先進系統管理），不沿用上一次的作業身分
+				writeStoredWorkingRole(null);
+				setStoreStateAction({
+					isAuthenticated: true,
+					user: { ...userSessionData, accountRole: userSessionData.accountRole ?? userSessionData.role },
+					lastLogoutReason: null,
+				});
 				// ★ 2026-10-29：登入成功、登出改由後端記錄（前端回報可被假造），這裡不再寫日誌
 				loadServerDataForUser();
+			},
+
+			switchWorkingRole: (targetRole) =>
+			{
+				const currentUser = getStoreStateAction().user;
+				if (!currentUser || getAccountRole(currentUser) !== 'admin' || currentUser.role === targetRole) return false;
+				useWorkspaceStore.getState().resetWorkspace();
+				writeStoredWorkingRole(targetRole);
+				setStoreStateAction({ user: { ...currentUser, role: targetRole } });
+				return true;
 			},
 			
 			// 實作登出 Action：清空狀態與使用者物件，並於背景通知後端作廢 refresh token
@@ -145,6 +194,7 @@ export const useAuthStore = create<AuthState>(
 					void logSystemEventAndWait('WARN', '閒置逾時，系統自動登出', loggedOutUserNameString).finally(() => { void memberLogout(loginGenerationValue); });
 				}
 				else void memberLogout();
+				writeStoredWorkingRole(null);
 				setStoreStateAction({ isAuthenticated: false, user: null, lastLogoutReason: logoutReasonType });
 				releaseSessionData();
 				clearServerHashPreviewCache(); // ★ 2026-11-04：未登入時取不到的預覽（標為失敗）於下次登入後重新取
@@ -159,9 +209,11 @@ export const useAuthStore = create<AuthState>(
 					const restoredSession = await restoreMemberSession();
 					if (restoredSession)
 					{
+						// 重新整理頁面後，Admin 帳號沿用切換前的作業身分；非 Admin 帳號一律用帳號角色
+						const restoredWorkingRole = restoredSession.role === 'admin' ? (readStoredWorkingRole() ?? 'admin') : restoredSession.role;
 						setStoreStateAction({
 							isAuthenticated: true,
-							user: { name: restoredSession.username, email: restoredSession.username, role: restoredSession.role },
+							user: { name: restoredSession.username, email: restoredSession.username, role: restoredWorkingRole, accountRole: restoredSession.role },
 						});
 						loadServerDataForUser();
 					}

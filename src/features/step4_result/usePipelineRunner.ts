@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { App as AntdApp } from 'antd';
 import { parseProcessedCsvPreview } from '../../utils/processedCsvPreview';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '../../store/useAuthStore';
+import { useAuthStore, getAccountRole } from '../../store/useAuthStore';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { useAuditStore, generateAuditLogId } from '../../store/useAuditStore';
 import { stripLeadingBom } from '../../utils/blobStreaming';
@@ -787,7 +787,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                     fileName: currentDatasetFileNameString,
                     privacyMode: currentPrivacyModeTypeStr,
                     operatorName: currentUserSession?.name,
-                    operatorRole: currentUserSession?.role,
+                    operatorRole: getAccountRole(currentUserSession),
                     kValue: currentKValueNumber,
                     queryCount: simulatedQueryCountValue,
                     hasAttackReport: Boolean(attackReportResult),

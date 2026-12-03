@@ -16,7 +16,7 @@ weight: 6
 | 去識別化、風險評估、產生報告 | `docker run --rm …`（另起一個用完即刪的容器） | 把主機的工作資料夾掛到容器內的 `/work`，並掛上資料磁碟區 `open-pets_open-pets-data`（取得同一份雜湊鹽值） |
 | 帳號維護、檢查稽核紀錄 | `docker exec open-pets …`（在執行中的容器內執行） | 直接使用執行中系統的帳號資料庫與稽核紀錄 |
 
-所有指令都用同一個入口 `python /opt/openpets/openpets_server.py <子指令>`，它會先載入資料磁碟區裡的金鑰（雜湊鹽值等），再執行子指令。
+所有指令使用同一入口 `python /opt/openpets/openpets_server.py <子指令>`，其先載入資料磁碟區中之金鑰（雜湊鹽值等），再執行子指令。
 
 ### 準備工作資料夾
 
@@ -37,8 +37,8 @@ docker run --rm -v "${PWD}:/work" -v open-pets_open-pets-data:/data open-pets-ap
 ```
 
 - `-v "${PWD}:/work"`：把目前的 PowerShell 資料夾掛到容器內的 `/work`。
-- `-v open-pets_open-pets-data:/data`：掛上系統使用中的資料磁碟區，使用同一份鹽值，雜湊結果才會和網頁版一致。磁碟區的實際名稱以 `docker volume ls` 為準。
-- **一定要掛資料磁碟區。** 沒掛的話，這個一次性容器會自己產生一組臨時金鑰，雜湊結果就和網頁版對不上，而且用完即刪。
+- `-v open-pets_open-pets-data:/data`：掛載系統使用中之資料磁碟區，以採用同一份鹽值，使雜湊結果與網頁版一致。磁碟區之實際名稱以 `docker volume ls` 為準。
+- **須掛載資料磁碟區。** 未掛載時，該一次性容器將自行產生一組臨時金鑰，雜湊結果即與網頁版不一致，且用畢即刪。
 - Linux 的 bash 把 `${PWD}` 換成 `"$PWD"`。工作資料夾若是一般使用者建立的，容器（使用者 10001）寫不進去，先執行 `chmod -R a+rwX pets-work`。
 
 ### 全域選項
@@ -61,7 +61,7 @@ docker run --rm -v "${PWD}:/work" -v open-pets_open-pets-data:/data open-pets-ap
 | `risk-dp` | 三攻擊風險評估（差分隱私） | `-i` 原始資料、`-c` 設定檔；`--table` |
 | `risk-cap` | CAP 前後對比：比較原始資料與已去識別的資料 | `-i` 原始資料、`-p` 處理後資料、`-c` 設定檔；`--table`、`--processed-table` |
 | `report` | 由風險報告 JSON 產生 PDF | `-o` 輸出 PDF（必填）、`--attack-report`／`--cap-report`（至少一個）、`-t` 任務名稱（預設 `risk-report`） |
-| `verify-log` | 檢查稽核紀錄的雜湊鏈，確認沒有被竄改、刪除或插入 | 無 |
+| `verify-log` | 檢查稽核紀錄的雜湊鏈，確認未遭竄改、刪除或插入 | 無 |
 | `create-user` | 建立帳號 | `-u` 帳號、`-p` 密碼（皆必填）、`-r` 角色 `admin`／`user`（預設 `user`） |
 
 - **輸入格式：** CSV、Excel（.xlsx）、JSON、JSONL，或 SQLite 連線字串 `sqlite:///…`（需搭配 `--table`）。
@@ -70,7 +70,7 @@ docker run --rm -v "${PWD}:/work" -v open-pets_open-pets-data:/data open-pets-ap
 
 ## 設定檔
 
-所有子指令共用**一份統合設定檔**（JSON 或 YAML），並用每個區塊的 `enabled` 決定要執行哪些處理。`k`、抑制上限、隱私預算等參數都寫在設定檔裡，不能從命令列指定。雜湊鹽值只從伺服器端的設定讀取（環境變數 `OPEN_PETS_DEFAULT_SALT`，沒有設定時用第一次啟動自動產生的 `/data/.secrets.env`）。
+所有子指令共用**一份統合設定檔**（JSON 或 YAML），並以各區塊之 `enabled` 決定執行之處理。`k`、抑制上限、隱私預算等參數均寫於設定檔中，不得由命令列指定。雜湊鹽值只從伺服器端的設定讀取（環境變數 `OPEN_PETS_DEFAULT_SALT`，未設定時採用首次啟動自動產生之 `/data/.secrets.env`）。
 
 | 子指令 | 需啟用的區塊 |
 | --- | --- |
@@ -99,7 +99,7 @@ docker run --rm -v "${PWD}:/work" -v open-pets_open-pets-data:/data open-pets-ap
 
 - **範例檔：** 交付套件的 `04_系統設定檔` 提供 `config_範例_JSON統合版.json`、`config_範例_YAML統合版.yaml`、`範例資料.csv` 與 `範例資料_去識別後.csv`。
 - **參數說明：** 每個欄位的意思請見同一資料夾的 `設定檔結構與參數說明.md`。
-- **自己準備設定檔：** 在網頁的 Step 2 或 Step 3 下載的設定檔，可以直接拿來用。
+- **自己準備設定檔：** 在網頁的 Step 2 或 Step 3 下載的設定檔，可直接使用。
 - 設定檔中不認得的欄位會被拒絕。
 
 ## 執行範例
@@ -113,7 +113,7 @@ cd C:\pets-work
 $img = 'run', '--rm', '-v', "${PWD}:/work", '-v', 'open-pets_open-pets-data:/data', 'open-pets-app:<版本>'
 ```
 
-報告 JSON 要在容器內用 `sh -c '… > /work/output/xxx.json'` 存檔，不要用 PowerShell 的 `>` 或 `Out-File`：PowerShell 會改變中文的編碼，存下來的 JSON 無法給 `report` 子指令讀取。
+報告 JSON 須於容器內以 `sh -c '… > /work/output/xxx.json'` 存檔，不得使用 PowerShell 之 `>` 或 `Out-File`：PowerShell 會改變中文之編碼，所儲存之 JSON 無法供 `report` 子指令讀取。
 
 ### K-匿名化 → 風險評估 → PDF 報告
 
@@ -211,7 +211,7 @@ docker exec open-pets python /opt/openpets/openpets_server.py create-user -u adm
 docker exec -it open-pets python /opt/openpets/openpets_server.py reset-password
 ```
 
-重設後帳號會同時解除鎖定。第一個管理員用 `create-admin` 建立（只有在系統還沒有任何帳號時可以執行），見[安裝教學第 7 節](../deploy/#7-啟動後建立管理員並確認)。
+重設後，帳號之鎖定一併解除。第一個管理員用 `create-admin` 建立（只有在系統還沒有任何帳號時可以執行），見[安裝教學第 7 節](../deploy/#7-啟動後建立管理員並確認)。
 
 ## 結束代碼
 

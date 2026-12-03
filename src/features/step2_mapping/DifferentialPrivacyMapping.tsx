@@ -863,7 +863,7 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 			// ★ 修正: 依實際比對結果顯示對應訊息，避免畫面毫無變化卻仍顯示成功訊息。
 			if (unmatchedFieldNameList.length === 0)
 			{
-				messageApi.success(translate('message.apply_recommend_dp_success', '已成功套用智慧推薦設定！推薦僅供初始輸入，請依資料用途逐欄檢查並調整。'));
+				messageApi.success(translate('message.apply_recommend_dp_success', '已對所有欄位套用推薦設定。推薦設定僅供初始輸入，請依資料用途逐欄複核並調整。'));
 			}
 			else if (unmatchedFieldNameList.length === recommendedUpdatedFieldsArray.length)
 			{
@@ -1457,7 +1457,7 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 												<strong style={{ fontSize: scaleFontSize(16), margin: '0 4px' }}>{autoRiskSensitiveCandidatesCount}</strong>
 												{translate('step2.dp_risk_sensitive_auto_suffix', '個類別型欄位為敏感欄位，各執行一輪三攻擊與 CAP，取風險最高的結果。')}
 												<strong>{translate('step2.dp_risk_sensitive_auto_time', { count: autoRiskSensitiveCandidatesCount, defaultValue: `執行時間約為點選 1 個敏感欄位時的 ${autoRiskSensitiveCandidatesCount} 倍。` })}</strong>
-												{translate('step2.dp_risk_sensitive_auto_hint', '建議在表格「敏感欄位」欄點選真正需要保護的欄位（例如疾病），結果較有意義，且點選幾個就只執行幾輪。')}
+												{translate('step2.dp_risk_sensitive_auto_hint', '建議於表格「敏感欄位」欄點選真正須保護之欄位（例如疾病），結果較具意義，且點選幾個欄位即執行幾輪。')}
 											</span>
 										}
 									/>
