@@ -72,8 +72,10 @@ const POLL_MAX_INTERVAL_MS = 5000;
  * 網路中斷的容忍時間：從「連續第一次失敗」算起，超過才放棄。
  * 依據 2026-12-01 的 500 萬筆實測：運算已完成、結果下載到一半時本機網路中斷數分鐘，舊版只重試約 6 秒就放棄，
  * 但後端結果仍留在記憶體（保留期限 10 分鐘、下載中滑動延長）。這些請求（上傳塊、輪詢、Range 下載）都可安全重送。
+ * 2026-12-02 由 5 分鐘放寬為 10 分鐘（與後端結果保留期限一致）：再久，下載段的結果多半已過期，等下去沒有意義；
+ * 上傳端的工作階段閒置 30 分鐘才作廢，10 分鐘內恢復網路即可接續。
  */
-export const OUTAGE_TOLERANCE_MS = 5 * 60_000;
+export const OUTAGE_TOLERANCE_MS = 10 * 60_000;
 /** 連續失敗時的等待時間（毫秒）：逐步拉長到 30 秒，之後固定 */
 const RETRY_DELAYS_MS = [1000, 2000, 4000, 8000, 15000, 30000];
 const retryDelayMs = (failureIndex: number): number => RETRY_DELAYS_MS[Math.min(failureIndex, RETRY_DELAYS_MS.length - 1)];
@@ -88,6 +90,18 @@ const PROGRESS_MIN_BYTES = MB;
 const MIN_THROUGHPUT_BYTES_PER_SECOND = 62_500;
 const transferTimeoutMs = (bytes: number): number =>
   Math.min(15 * 60_000, Math.max(5 * 60_000, Math.ceil(bytes / MIN_THROUGHPUT_BYTES_PER_SECOND) * 1000));
+
+/**
+ * 重試用盡（網路中斷超過容忍時間，或有進展的失敗連續太多次）而放棄時，在錯誤上留記號；
+ * 畫面據此顯示「網路連線不穩」而不是誤導的「後端超過 N 分鐘沒有回應」（傳輸逾時的 axios 錯誤長得和整體逾時一樣）。
+ */
+const TRANSFER_INTERRUPTED_FLAG = 'openPetsTransferInterrupted';
+const markTransferInterrupted = <E>(error: E): E => {
+  if (error && typeof error === 'object') (error as Record<string, unknown>)[TRANSFER_INTERRUPTED_FLAG] = true;
+  return error;
+};
+export const isTransferInterrupted = (error: unknown): boolean =>
+  !!error && typeof error === 'object' && (error as Record<string, unknown>)[TRANSFER_INTERRUPTED_FLAG] === true;
 
 /** 沒有回應（網路中斷、DNS 失敗、連線被重設）或 5xx（含通道的 502／530）才值得重試；有回應的 4xx 是確定的答案 */
 const isRetryableFailure = (error: unknown): boolean => {
@@ -215,7 +229,7 @@ const withRetries = async <T>(task: (attempt: RetryAttempt) => Promise<T>, signa
       }
       const outageExpired = now - outageStartedAt >= OUTAGE_TOLERANCE_MS;
       const pastDeadline = deadline !== undefined && now >= deadline;
-      if (outageExpired || pastDeadline || progressRetries >= MAX_PROGRESS_RETRIES) throw error;
+      if (outageExpired || pastDeadline || progressRetries >= MAX_PROGRESS_RETRIES) throw markTransferInterrupted(error);
       await sleep(retryDelayMs(backoffIndex), signal);
       backoffIndex += 1;
     }
@@ -347,7 +361,7 @@ const runAsyncJob = async <T>(
         if (!isRetryableFailure(error)) throw error;
         if (consecutiveFailures === 0) outageStartedAt = Date.now();
         // 連續失敗（網路中斷、502／530）：以退避等待，撐過 OUTAGE_TOLERANCE_MS 才放棄
-        if (Date.now() - outageStartedAt >= OUTAGE_TOLERANCE_MS) throw error;
+        if (Date.now() - outageStartedAt >= OUTAGE_TOLERANCE_MS) throw markTransferInterrupted(error);
         await sleep(retryDelayMs(consecutiveFailures), signal);
         consecutiveFailures += 1;
         continue;

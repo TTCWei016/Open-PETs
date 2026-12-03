@@ -23,6 +23,7 @@ import { buildComplianceReportSnapshot, buildDeidentificationChecks, computeOutp
 import { computeKAnonymityFidelityInWorker, type KAnonymityFidelityResult } from '../../utils/kAnonymityFidelity';
 import { computeDpUtilityFromBlobs, type DpUtilityResult } from '../../utils/dpUtility';
 import { buildKAnonymityConfig, buildDifferentialPrivacyConfig, wrapBackendConfigDocument, type DpStoreField, type KAnonymityPipelineSettings, type DifferentialPrivacyConfigInput } from '../../utils/pipelineConfig';
+import { isTransferInterrupted } from '../../api/asyncJobs';
 import { isApiRequestCanceled, isApiRequestTimeout, DEFAULT_API_TIMEOUT_MS, resolveApiTimeoutMs, type ApiRequestOptions, type KAnonymityQualityReport, type DpQualityReport, type AttackReport, type CapReport } from '../../api/apiService';
 import { describePipelineError } from './backendErrorCatalog';
 import { markBackendLikelyBusy, clearBackendBusy, isGatewayTimeoutStatus } from '../../utils/backendBusyCooldown';
@@ -866,6 +867,15 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                     const isBackendCancelReceived = await (backendCancelRequestRef.current ?? Promise.resolve(false));
                     if (!isBackendCancelReceived) markBackendLikelyBusy(Date.now(), 'canceled');
                     setPipelineFailedMessage(translate('step4.msg.canceled_detail', '已取消運算。可調整設定後按「重新運算」再執行一次。'));
+                    return;
+                }
+                // ★ 2026-12-02：資料傳輸（分塊上傳／結果下載）重試多次仍中斷：原因是網路不穩或上行太慢，不是後端沒有回應；
+                //   傳輸逾時的 axios 錯誤長得和整體逾時一樣，會被誤報成「後端超過 N 分鐘沒有回應」，所以先判斷這個記號。
+                if (isTransferInterrupted(error)) {
+                    appendStepLog('資料傳輸中斷（重試多次仍失敗）');
+                    messageApi.error(translate('step4.msg.transfer_interrupted', '資料傳輸中斷'));
+                    setPipelineFailedMessage(translate('step4.msg.transfer_interrupted_detail', '網路連線不穩、連線通道中斷或上傳速度太慢，資料傳輸在重試多次後仍未完成（並非單純等不到運算結果）。請確認網路連線穩定後按「重新運算」再試一次；資料量很大時，建議改在本機直接連線或使用命令列（CLI）執行。'));
+                    if (!(await notifyBackendToStopRun())) markBackendLikelyBusy();
                     return;
                 }
                 // 逾時：請求超過 pipelineRequestOptions.timeoutMs（依資料量放大，見 resolveApiTimeoutMs）仍未完成

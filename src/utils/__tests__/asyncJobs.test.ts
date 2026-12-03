@@ -8,7 +8,7 @@ import axios, { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resolveAsyncJobsMode } from '../../config/featureFlags';
 import {
-  getAsyncJobCapability, OUTAGE_TOLERANCE_MS, resetAsyncJobCapabilityCache, runLongRequest, type JobProgressInfo, type LongResponse,
+  getAsyncJobCapability, isTransferInterrupted, OUTAGE_TOLERANCE_MS, resetAsyncJobCapabilityCache, runLongRequest, type JobProgressInfo, type LongResponse,
 } from '../../api/asyncJobs';
 import { isApiRequestCanceled, isApiRequestTimeout, runDifferentialPrivacy } from '../../api/apiService';
 
@@ -327,17 +327,17 @@ describe('非同步流程', () => {
         return new Promise((_resolve, reject) => setTimeout(() => reject(new AxiosError('Network Error', 'ERR_NETWORK')), durationMs));
       };
 
-      it('每次嘗試傳了一大段才斷線：容忍窗重新計算，累計超過 5 分鐘仍繼續，最後成功', async () => {
+      it('每次嘗試傳了一大段才斷線：容忍窗重新計算，累計超過 10 分鐘仍繼續，最後成功', async () => {
         let attempts = 0;
         installAxios(happyHandlers('結果', uploadHandlers((call) => {
           attempts += 1;
-          if (attempts <= 3) return slowFailingAttempt(200_000, 2 * MIB)(call); // 3 次 × 200 秒＝ 10 分鐘 > 容忍窗 5 分鐘
+          if (attempts <= 4) return slowFailingAttempt(200_000, 2 * MIB)(call); // 4 次 × 200 秒＝ 13 分鐘 > 容忍窗 10 分鐘
           return { status: 204 };
         })));
         const pending = runLongRequest(baseArgs(oneChunkFile()));
         await flush(OUTAGE_TOLERANCE_MS * 3);
         await pending;
-        expect(attempts).toBe(4);
+        expect(attempts).toBe(5);
       });
 
       it('嘗試很久而且完全沒傳出資料就斷線：照舊用容忍窗放棄（不因這次修正而永遠重試）', async () => {
@@ -347,7 +347,20 @@ describe('非同步流程', () => {
         const assertion = expect(failing).rejects.toMatchObject({ code: 'ERR_NETWORK' });
         await flush(OUTAGE_TOLERANCE_MS * 3);
         await assertion;
-        expect(attempts).toBeLessThanOrEqual(3); // 第 1 次失敗後起算 5 分鐘：第 2 次失敗（+200 秒）後再等，第 3 次失敗已超過
+        expect(attempts).toBeLessThanOrEqual(4); // 第 1 次失敗後起算 10 分鐘：每次失敗相隔約 200 秒＋退避，第 4 次失敗時已超過
+        expect(isTransferInterrupted(await failing.catch((error) => error))).toBe(true);
+      });
+
+      it('放棄時在錯誤上留記號（畫面據此顯示「資料傳輸中斷」而不是「後端沒有回應」）；有回應的 4xx 不留記號', async () => {
+        installAxios(happyHandlers('結果', uploadHandlers(() => { throw networkError(); })));
+        const failing = runLongRequest(baseArgs(oneChunkFile()));
+        const assertion = expect(failing).rejects.toSatisfy((error: unknown) => isTransferInterrupted(error));
+        await flush(OUTAGE_TOLERANCE_MS * 2);
+        await assertion;
+
+        installAxios(happyHandlers('結果', uploadHandlers(() => { throw httpError(413, { error_code: 'ERR_PAYLOAD_TOO_LARGE' }); })));
+        const rejected = await runLongRequest(baseArgs(oneChunkFile())).catch((error) => error);
+        expect(isTransferInterrupted(rejected)).toBe(false);
       });
 
       it('有進展的失敗連續太多次仍會放棄（上限 12 次），不會永遠重試', async () => {
