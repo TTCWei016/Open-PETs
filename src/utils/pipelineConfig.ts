@@ -4,7 +4,7 @@
  * 2026-09-30 自 Step4_Result.tsx 的 runFullPipeline 原封不動搬出（函式本體未改寫，
  * 只把元件內的 state 改成參數傳入），讓組裝結果可單獨測試。各段落的 ★ 註解保留原本的修正脈絡。
  */
-import { mapOutOfBoundsStrategyToBackend, alignDpBoundsToMinimumUnit, alignDpDateTimeBoundsToNoiseGrid, resolveIsDateTimeDpField, resolveDpDatetimeNoiseUnit, DP_DATETIME_NOISE_UNIT_MILLISECONDS, parseDpDateTimeBoundTimestamp } from './dpFieldHelpers';
+import { mapOutOfBoundsStrategyToBackend, alignDpBoundsToMinimumUnit, alignDpDateTimeBoundsToNoiseGrid, resolveIsDateTimeDpField, resolveDpDatetimeNoiseUnit, DP_DATETIME_NOISE_UNIT_MILLISECONDS, parseDpDateTimeBoundTimestamp, resolveDpAcceptableErrorPercent } from './dpFieldHelpers';
 import { TEMPORAL_GRANULARITY_UNITS } from './temporalGranularity';
 import { buildQiLevelValue } from './kAnonymityConfigImport';
 import { buildBackendTimePeriod } from './timePeriodBounds';
@@ -33,6 +33,8 @@ export interface DpStoreField {
     isDateTime?: boolean;
     /** Step2 點選為 Step4 風險評估的敏感欄位（可複數個，與是否加噪無關；Step4 每輪只以其中 1 個評估），見 resolveDpFieldRiskRole */
     isRiskSensitive?: boolean;
+    /** 使用者可接受的資料變化百分比（0 < x ≤ 100）；只供結果頁標紅，引擎不使用，見 resolveDpAcceptableErrorPercent */
+    acceptableErrorPercent?: number | string;
 }
 
 /** Step3 的 K-匿名參數（對應 useWorkspaceStore 同名欄位） */
@@ -478,6 +480,10 @@ export const buildDifferentialPrivacyConfig = (input: DifferentialPrivacyConfigI
                     if (baseBudgetConfig.clipping_bounds) baseBudgetConfig.out_of_bounds_strategy = mapOutOfBoundsStrategyToBackend(field.outOfBoundsStrategy);
                 }
             }
+
+            // ★ 2026-11-30：可接受誤差（選填、所有型別皆可）。只有填了合法值才送，舊後端／舊設定檔不受影響
+            const acceptableErrorPercent = resolveDpAcceptableErrorPercent(field.acceptableErrorPercent);
+            if (acceptableErrorPercent !== undefined) baseBudgetConfig.acceptable_error_percent = acceptableErrorPercent;
 
             columnBudgetsMap[field.fieldName] = baseBudgetConfig;
         }

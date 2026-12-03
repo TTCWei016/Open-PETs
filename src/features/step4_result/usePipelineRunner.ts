@@ -448,6 +448,18 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                     setUploadProgressText(uploadPercentNumber >= 100
                         ? `已上傳 ${toMegabytesText(totalBytes)} MB，等待後端回應…`
                         : `上傳中 ${toMegabytesText(loadedBytes)} / ${toMegabytesText(totalBytes)} MB（${uploadPercentNumber}%）`);
+                },
+                // ★ 2026-12-01：後端支援非同步任務時（api/asyncJobs.ts），排隊、運算、下載各階段也顯示進度（上傳沿用上面的文字）
+                onJobProgress: (jobProgressInfo) => {
+                    const toMegabytesText = (byteCount: number) => (byteCount / 1024 / 1024).toFixed(1);
+                    if (jobProgressInfo.phase === 'queued') {
+                        setUploadProgressText(translate('step4.progress.queued', '排隊中（第 {{position}} 位），前面的運算完成後會自動開始…', { position: jobProgressInfo.queuePosition ?? '?' }));
+                    } else if (jobProgressInfo.phase === 'running') {
+                        const elapsedSecondsNumber = Math.round(jobProgressInfo.elapsedSeconds ?? 0);
+                        setUploadProgressText(translate('step4.progress.running', '後端運算中（已 {{minutes}} 分 {{seconds}} 秒）…', { minutes: Math.floor(elapsedSecondsNumber / 60), seconds: elapsedSecondsNumber % 60 }));
+                    } else if (jobProgressInfo.phase === 'downloading') {
+                        setUploadProgressText(translate('step4.progress.downloading', '下載結果中 {{loaded}} / {{total}} MB', { loaded: toMegabytesText(jobProgressInfo.loadedBytes ?? 0), total: toMegabytesText(jobProgressInfo.totalBytes ?? 0) }));
+                    }
                 }
             };
             setApiReport(null);
@@ -678,7 +690,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 if (currentPrivacyModeTypeStr === 'differential-privacy' && finalCsvBlobData && finalApiReportData) {
                     appendStepLog(translate('step4.log.step_dp_utility', '計算各欄位資料變化中…'));
                     try {
-                        const dpBudgetsForUtility = ((configObject as { differential_privacy?: { column_budgets?: Record<string, { clipping_bounds?: [number, number] }> } }).differential_privacy?.column_budgets) ?? {};
+                        const dpBudgetsForUtility = ((configObject as { differential_privacy?: { column_budgets?: Record<string, { clipping_bounds?: [number, number]; acceptable_error_percent?: number }> } }).differential_privacy?.column_budgets) ?? {};
                         generatedDpUtility = await computeDpUtilityFromBlobs({
                             originalCsvBlob: safeDataFile,
                             processedCsvBlob: finalCsvBlobData,
@@ -687,7 +699,9 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                                 type: columnDetail.type,
                                 epsilon: columnDetail.epsilon,
                                 lowerBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[0] ?? null,
-                                upperBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[1] ?? null
+                                upperBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[1] ?? null,
+                                // Step3 設的「可接受誤差」：超過才標紅（沒設用系統預設）
+                                acceptablePercent: dpBudgetsForUtility[columnDetail.column]?.acceptable_error_percent ?? null
                             }))
                         });
                     } catch (dpUtilityErrorPayload) {
@@ -857,7 +871,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 // 逾時：請求超過 pipelineRequestOptions.timeoutMs（依資料量放大，見 resolveApiTimeoutMs）仍未完成
                 if (isApiRequestTimeout(error)) {
                     const timeoutMinutesNumber = Math.round((pipelineRequestOptions.timeoutMs ?? DEFAULT_API_TIMEOUT_MS) / 60000);
-                    const timeoutMessageText = translate('step4.msg.timeout_detail', '後端超過 {{minutes}} 分鐘沒有回應，已停止等待。可能是資料量太大、容器（Docker）可用記憶體不足、後端服務異常，或透過 cloudflared 等通道連線時被中斷；建議調高 Docker 記憶體（500 萬列建議 16 GB 以上）、改用命令列（CLI）執行，或縮小資料量後重新運算。', { minutes: timeoutMinutesNumber });
+                    const timeoutMessageText = translate('step4.msg.timeout_detail', '後端超過 {{minutes}} 分鐘沒有回應，已停止等待。可能是資料量太大、容器（Docker）可用記憶體不足、後端服務異常，或透過 cloudflared 等通道連線時被中斷；建議調高 Docker 記憶體（500 萬列實測峰值約 7 GB，建議 10 GB 以上）、改用命令列（CLI）執行，或縮小資料量後重新運算；經 cloudflared 等通道時單一請求超過約 100 秒就會被中斷，大資料請改在本機直接連線。', { minutes: timeoutMinutesNumber });
                     appendStepLog(`請求逾時（${timeoutMinutesNumber} 分鐘）`);
                     messageApi.error(translate('step4.msg.timeout', '後端回應逾時'));
                     setPipelineFailedMessage(timeoutMessageText);

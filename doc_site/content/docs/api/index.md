@@ -96,6 +96,11 @@ Authorization: Bearer <access_token>
 | 處理紀錄 | `POST /history` | 儲存處理紀錄（需帶處理時取得的 `runId`） | 登入 |
 | 處理紀錄 | `GET /history/{id}/verify` | 驗證紀錄簽章 | 本人或 Admin |
 | 運算 | `POST /runs/{handle}/cancel` | 取消自己正在執行的運算 | 登入 |
+| 非同步任務 | `POST /jobs/{kind}` | 提交長運算，立刻回 202 與 `job_id`（kind：`preprocess`、`k-anonymity`、`dp`、`risk-k-anonymity`、`risk-dp`、`risk-cap`） | 登入 |
+| 非同步任務 | `GET /jobs/{id}` | 輪詢狀態（`queued`／`running`／`done`／`failed`／`cancelled`） | 本人 |
+| 非同步任務 | `GET /jobs/{id}/result` | 下載結果，支援 HTTP `Range` 分段 | 本人 |
+| 非同步任務 | `DELETE /jobs/{id}` | 取消並釋放 | 本人 |
+| 分塊上傳 | `POST /uploads`、`PUT /uploads/{id}/chunks/{n}`、`POST /uploads/{id}/complete` | 大檔分塊上傳，供任務引用 | 登入 |
 
 ## 呼叫範例：K-匿名化
 
@@ -205,6 +210,36 @@ x-run-id: 9b17990e9bcb4e848a88c6d29c9eba68
 }
 ```
 
+## 非同步任務與分塊上傳
+
+經 cloudflared 等公開通道連線時，單一請求「等後端回應」超過約 100 秒會被中斷（524）。長運算（資料前處理、K-匿名化、差分隱私、三個風險評估）因此另有一組非同步端點，把「上傳→運算→下載」拆成很多個短請求；
+網頁介面在 `GET /settings` 回報 `async_jobs: true` 時預設使用。同步端點（上面的 `/k-anonymity` 等）不變，直接呼叫照舊。
+
+流程：
+
+1. （大檔）分塊上傳：`POST /uploads` 帶 `{"size": 位元組數, "filename": "…"}`，回 `upload_id` 與 `chunk_bytes`；依序 `PUT /uploads/{upload_id}/chunks/{n}`（`n` 從 0 起，本文為原始位元組，單塊不超過 `chunk_bytes`，可重送）；最後 `POST /uploads/{upload_id}/complete` 帶 `{"total_chunks": N}`。
+2. 提交：`POST /jobs/{kind}`，表單欄位與同名同步端點相同（資料檔 `file`／`original`／`processed`、設定檔 `config`），資料檔也可改以字串欄位 `<欄位>_upload_id` 引用上一步完成的上傳。請求標頭 `X-Client-Run-Id`（一組 UUID）會成為 `job_id`；同一帳號重送同一個編號會回傳既有任務，不會重複建立。回 202。
+3. 輪詢：`GET /jobs/{job_id}`，回 `state`、`queue_position`（排隊時）、`elapsed_seconds`；`failed` 時帶 `error`（`http_status`、`error_code`、`message`，與同步端點的錯誤格式相同）；`done` 時帶 `result_size` 與 `run_id`（儲存處理紀錄要用）。
+4. 下載：`GET /jobs/{job_id}/result`，可用 `Range: bytes=a-b` 分段（回 206 與 `Content-Range`），標頭與同步端點相同（`X-Quality-Report`、`X-Budget-Report`、`Content-Disposition`、`X-Run-Id`）。
+5. 釋放：`DELETE /jobs/{job_id}`（進行中的任務會先取消）。
+
+```bash
+# 提交（小檔直接帶 file）
+curl -X POST http://127.0.0.1:8000/api/v1/jobs/k-anonymity   -H "Authorization: Bearer <access_token>" -H "X-Client-Run-Id: 0123456789abcdef0123456789abcdef"   -F "file=@data.csv" -F "config=@config.json"
+# 輪詢
+curl -H "Authorization: Bearer <access_token>" http://127.0.0.1:8000/api/v1/jobs/0123456789abcdef0123456789abcdef
+# 分段下載第一段（前 32 MB）
+curl -H "Authorization: Bearer <access_token>" -H "Range: bytes=0-33554431" -o part0   http://127.0.0.1:8000/api/v1/jobs/0123456789abcdef0123456789abcdef/result
+```
+
+注意：
+
+- **只放記憶體，不寫磁碟**（維持「資料僅於處理期間使用」）：容器重啟或記憶體不足被系統結束時，進行中的任務與結果全部消失，輪詢會得到 404（`ERR_JOB_NOT_FOUND`），請重新提交。
+- 完成的任務保留 10 分鐘（每次下載會往後延），結果完整下載後約 1 分鐘釋放。
+- 任務只有建立它的帳號看得到，其他人一律 404。每位使用者最多同時 2 個進行中任務，全域最多 4 個；暫存記憶體總額預設 2048 MB。超過回 429（`ERR_BUSY`）。
+- 上限與分塊大小用環境變數調整：`OPEN_PETS_ASYNC_MEMORY_MB`、`OPEN_PETS_JOB_RETENTION_MINUTES`、`OPEN_PETS_ASYNC_MAX_QUEUE`、`OPEN_PETS_ASYNC_MAX_JOBS_PER_USER`、`OPEN_PETS_ASYNC_CHUNK_MB`（見 `backend/.env.example`）。慢速網路可把分塊調小。
+- 實測（經暫時 cloudflared 通道，上行約 6 Mbps）：單次上傳 150 MB（耗時 202 秒）與下載 200 MB（耗時 266 秒）都能完成，上傳與下載的傳輸時間不算在 100 秒內；但單次上傳 250 MB 會把通道連線撐斷，所以大檔請分塊。
+
 ## 錯誤格式與限制
 
 錯誤一律回傳 JSON。`recommendations` 只在系統有建議時才會出現：
@@ -221,10 +256,12 @@ x-run-id: 9b17990e9bcb4e848a88c6d29c9eba68
 | 400 | 參數、設定檔或資料內容有誤 |
 | 401 | 沒帶登入憑證、憑證過期，或帳號密碼錯誤（`ERR_UNAUTHORIZED`） |
 | 403 | 權限不足（例如 User 呼叫帳號管理端點） |
-| 409 | 資料已存在（例如帳號重複） |
+| 404 | 找不到資源；非同步任務不存在、已過期、非本人，或伺服器重啟而消失（`ERR_JOB_NOT_FOUND`） |
+| 409 | 資料已存在（例如帳號重複）；非同步任務還沒完成就取結果（`ERR_JOB_NOT_READY`） |
 | 413 | 上傳超過上限（預設 1 GB，`OPEN_PETS_MAX_UPLOAD_MB`） |
 | 415 | 不支援的檔案或設定檔格式 |
 | 422 | 設定檔缺少區塊或與資料不符、抑制比例超過上限 |
+| 429 | 非同步任務的佇列或暫存記憶體已滿（`ERR_BUSY`），稍後再試 |
 | 499 | 運算已被取消 |
 | 502／504 | 內網模式經 HTTPS 代理連線時，代理轉不到應用程式容器（容器沒有啟動或還沒就緒）；容器本身不會回這兩個狀態 |
 | 503 | 沒有設定登入金鑰（`OPEN_PETS_JWT_SECRET`）。容器第一次啟動會自動產生，只有手動把它設成空值或覆蓋掉時才會出現；見[安裝教學第 8 節](../deploy/#8-兩種模式本機內網) |

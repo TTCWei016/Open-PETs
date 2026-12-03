@@ -1,4 +1,5 @@
 import axios, { type AxiosProgressEvent } from 'axios';
+import { runLongRequest, type AsyncRequestOptions, type LongRequestFile, type LongResponse } from './asyncJobs';
 
 /**
  * ★ 2026-10-29：後端回 `attachment; filename="x.csv"; filename*=UTF-8''x.csv`（core/dataset_io.py），
@@ -50,13 +51,37 @@ export const resolveApiTimeoutMs = (dataFileSizeBytes?: number | null): number =
   return Math.min(Math.max(DEFAULT_API_TIMEOUT_MS, scaledMs), MAX_SCALED_API_TIMEOUT_MS);
 };
 
-export interface ApiRequestOptions {
+/**
+ * ★ 2026-12-01：後端支援「非同步任務」時（見 api/asyncJobs.ts），六個長請求改為上傳→提交→輪詢→分段下載，
+ *   避免經 cloudflared 通道時單一請求超過約 100 秒被中斷；這時 timeoutMs 是整段流程的期限，onJobProgress 回報各階段進度。
+ */
+export interface ApiRequestOptions extends AsyncRequestOptions {
   signal?: AbortSignal;
   /** ★ 2026-10-31：這一輪運算的識別碼（X-Client-Run-Id），按「取消運算」時用來通知後端停止 */
   clientRunId?: string;
   timeoutMs?: number;
   onUploadProgress?: (loadedBytes: number, totalBytes: number | undefined) => void;
 }
+
+/** 六個長請求的統一入口：同步模式維持原本的 axios.post（行為不變），非同步模式見 asyncJobs.runLongRequest */
+const postLongRequest = <T>(
+  kind: Parameters<typeof runLongRequest>[0]['kind'],
+  syncPath: string,
+  files: LongRequestFile[],
+  configFile: File,
+  responseType: 'blob' | 'json',
+  requestOptions: ApiRequestOptions | undefined
+): Promise<LongResponse<T>> => runLongRequest<T>({
+  kind, files, config: configFile, responseType, options: requestOptions,
+  runSync: async () => {
+    const formData = new FormData();
+    files.forEach((item) => formData.append(item.field, item.file, item.filename));
+    formData.append('config', configFile);
+    const syncConfig = buildAxiosRequestConfig(requestOptions);
+    const response = await axios.post<T>(syncPath, formData, responseType === 'blob' ? { responseType: 'blob', ...syncConfig } : syncConfig);
+    return { data: response.data, headers: response.headers as unknown as Record<string, unknown> };
+  },
+});
 
 const buildAxiosRequestConfig = (requestOptions?: ApiRequestOptions) => ({
   signal: requestOptions?.signal,
@@ -189,14 +214,9 @@ export const runKAnonymity = async (
   requestOptions?: ApiRequestOptions
 ): Promise<KAnonymityResponse> => {
   try {
-    const formData = new FormData();
-    formData.append('file', dataFile);
-    formData.append('config', configFile);
-
-    const response = await axios.post(
-      '/api/v1/k-anonymity',
-      formData,
-      { responseType: 'blob', ...buildAxiosRequestConfig(requestOptions) }
+    const response = await postLongRequest<Blob>(
+      'k-anonymity', '/api/v1/k-anonymity',
+      [{ field: 'file', file: dataFile, filename: dataFile.name }], configFile, 'blob', requestOptions
     );
 
     // 讀取 Header 中的報告數據
@@ -249,14 +269,9 @@ export const runDifferentialPrivacy = async (
   requestOptions?: ApiRequestOptions
 ): Promise<DpResponse> => {
   try {
-    const formData = new FormData();
-    formData.append('file', dataFile);
-    formData.append('config', configFile);
-
-    const response = await axios.post(
-      '/api/v1/dp',
-      formData,
-      { responseType: 'blob', ...buildAxiosRequestConfig(requestOptions) }
+    const response = await postLongRequest<Blob>(
+      'dp', '/api/v1/dp',
+      [{ field: 'file', file: dataFile, filename: dataFile.name }], configFile, 'blob', requestOptions
     );
 
     // 讀取 Header 中的預算報告數據 (規範對照: Open-PETs API 3-2 節，DP 回應標頭為 X-Budget-Report，非 X-Quality-Report)
@@ -319,14 +334,9 @@ export const runPreprocess = async (
   requestOptions?: ApiRequestOptions
 ): Promise<PreprocessResponse> => {
   try {
-    const formData = new FormData();
-    formData.append('file', dataFile);
-    formData.append('config', configFile);
-
-    const response = await axios.post(
-      '/api/v1/preprocess',
-      formData,
-      { responseType: 'blob', ...buildAxiosRequestConfig(requestOptions) }
+    const response = await postLongRequest<Blob>(
+      'preprocess', '/api/v1/preprocess',
+      [{ field: 'file', file: dataFile, filename: dataFile.name }], configFile, 'blob', requestOptions
     );
 
     const disposition = response.headers['content-disposition'] || response.headers['Content-Disposition'];
@@ -420,15 +430,10 @@ export const runRiskKAnonymity = async (
   requestOptions?: ApiRequestOptions
 ): Promise<RiskAttackResponse> => {
   try {
-    const formData = new FormData();
-    formData.append('original', originalFile);
-    formData.append('config', configFile);
     // 參數（n_iter／ctrl_ratio／seed／子群體條件…）一律寫在 config 檔內，不另開表單欄位
-
-    const response = await axios.post<AttackReport>(
-      '/api/v1/risk/k-anonymity',
-      formData,
-      buildAxiosRequestConfig(requestOptions)
+    const response = await postLongRequest<AttackReport>(
+      'risk-k-anonymity', '/api/v1/risk/k-anonymity',
+      [{ field: 'original', file: originalFile, filename: originalFile.name }], configFile, 'json', requestOptions
     );
 
     return { success: true, report: response.data };
@@ -452,14 +457,9 @@ export const runRiskDp = async (
   requestOptions?: ApiRequestOptions
 ): Promise<RiskAttackResponse> => {
   try {
-    const formData = new FormData();
-    formData.append('original', originalFile);
-    formData.append('config', configFile);
-
-    const response = await axios.post<AttackReport>(
-      '/api/v1/risk/dp',
-      formData,
-      buildAxiosRequestConfig(requestOptions)
+    const response = await postLongRequest<AttackReport>(
+      'risk-dp', '/api/v1/risk/dp',
+      [{ field: 'original', file: originalFile, filename: originalFile.name }], configFile, 'json', requestOptions
     );
 
     return { success: true, report: response.data };
@@ -485,15 +485,13 @@ export const runRiskCap = async (
   requestOptions?: ApiRequestOptions
 ): Promise<RiskCapResponse> => {
   try {
-    const formData = new FormData();
-    formData.append('original', originalFile);
-    formData.append('processed', processedFile);
-    formData.append('config', configFile);
-
-    const response = await axios.post<CapReport>(
-      '/api/v1/risk/cap',
-      formData,
-      buildAxiosRequestConfig(requestOptions)
+    const response = await postLongRequest<CapReport>(
+      'risk-cap', '/api/v1/risk/cap',
+      [
+        { field: 'original', file: originalFile, filename: originalFile.name },
+        { field: 'processed', file: processedFile, filename: processedFile.name },
+      ],
+      configFile, 'json', requestOptions
     );
 
     return { success: true, report: response.data };

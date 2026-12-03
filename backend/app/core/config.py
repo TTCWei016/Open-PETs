@@ -579,6 +579,20 @@ class ColumnBudget(BaseModel):
     # 超界時的處理方式：clamp（截斷至邊界）／wrap（繞至另外一端）／fold（反向計算剩餘值）。
     # 有給 clipping_bounds 卻沒給策略時採 clamp。
     out_of_bounds_strategy: str | None = None
+    # ── 結果呈現用（所有型別皆可設；引擎不使用，不影響加噪與預算）──────────────────
+    # 使用者可接受的資料變化百分比（0 < x ≤ 100）。處理後前端的「各欄位資料變化」逐欄比較，
+    # 變化超過此值的欄位標紅並列入頂部提醒；未給即沿用系統預設（變化 > 20% 為大）。
+    acceptable_error_percent: float | None = None
+
+    @field_validator("acceptable_error_percent")
+    def validate_acceptable_error_percent(cls, v):
+        if v is None:
+            return v
+        if isinstance(v, bool) or not (0 < v <= 100):
+            raise ValueError(
+                f"不合法的 acceptable_error_percent: {v}。必須大於 0 且不超過 100（單位為百分比）。"
+            )
+        return v
 
     @field_validator("type")
     def validate_type(cls, v):
@@ -632,6 +646,7 @@ class DPColumnConfig(BaseModel):
             minimum_unit: 100      # 選填，公開的最小單位（未給即 1）
             clipping_bounds: [0, 200000]      # 選填，加噪後的合理上下界
             out_of_bounds_strategy: clamp     # 選填，超界處理（未給即 clamp）
+            acceptable_error_percent: 10      # 選填，結果頁用：資料變化超過 10% 的欄位標紅（未給＝系統預設 20%）
           性別:
             type: categorical
             epsilon_budget: 0.5

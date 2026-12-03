@@ -32,6 +32,8 @@ export interface DpUtilityColumnSpec {
     /** 數值欄的上下限（使用者設定的超界處理範圍）；沒設為 null／undefined */
     lowerBound?: number | null;
     upperBound?: number | null;
+    /** 使用者可接受的資料變化百分比（Step3 設定，0 < x ≤ 100）；沒設用系統預設（> 20% 為大） */
+    acceptablePercent?: number | null;
 }
 
 export interface DpColumnUtility {
@@ -40,6 +42,12 @@ export interface DpColumnUtility {
     epsilon?: number;
     evaluatedCount: number;
     level: DpDeviationLevel;
+    /** 判定偏差程度的主要指標（%）：數值欄取平均／標準差變化與平均誤差占範圍三者最大絕對值；類別欄為被換掉的比例；日期欄為位移占跨度 */
+    primaryPercent?: number | null;
+    /** 使用者設的可接受誤差（%）；沒設為 undefined */
+    acceptablePercent?: number;
+    /** 設了可接受誤差且 primaryPercent 超過；沒設時恆為 false（改看 level） */
+    exceedsTolerance?: boolean;
     /** 數值欄 */
     meanBefore?: number;
     meanAfter?: number;
@@ -79,6 +87,22 @@ const levelFromPercent = (percentValue: number | null): DpDeviationLevel => {
 };
 const maxLevel = (levels: DpDeviationLevel[]): DpDeviationLevel => (Math.max(1, ...levels) as DpDeviationLevel);
 
+/** 多個百分比指標取絕對值最大者；全部不可用回傳 null */
+const maxAbsolutePercent = (percents: Array<number | null>): number | null => {
+    const finite = percents.filter((percentValue): percentValue is number => percentValue !== null && Number.isFinite(percentValue)).map(Math.abs);
+    return finite.length > 0 ? Math.max(...finite) : null;
+};
+
+/**
+ * 套用使用者的可接受誤差：有設時「超過」才算大（level 3、標紅），沒超過最多算中；沒設維持系統預設的 5%／20% 規則。
+ * 剛好等於可接受誤差不算超過。
+ */
+const applyAcceptableTolerance = (evaluated: DpColumnUtility, acceptablePercent: number | null | undefined): DpColumnUtility => {
+    if (typeof acceptablePercent !== 'number' || !(acceptablePercent > 0)) return evaluated;
+    const exceedsTolerance = evaluated.primaryPercent !== null && evaluated.primaryPercent !== undefined && evaluated.primaryPercent > acceptablePercent;
+    return { ...evaluated, acceptablePercent, exceedsTolerance, level: exceedsTolerance ? 3 : (Math.min(evaluated.level, 2) as DpDeviationLevel) };
+};
+
 const meanOf = (values: number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
 const stdOf = (values: number[], mean: number): number => Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length);
 const relativeChangePercent = (before: number, after: number): number | null =>
@@ -113,6 +137,7 @@ const evaluateContinuous = (spec: DpUtilityColumnSpec, before: string[], after: 
     return {
         column: spec.name, type: spec.type, epsilon: spec.epsilon, evaluatedCount: originalValues.length,
         level: maxLevel([levelFromPercent(meanChangePercent), levelFromPercent(stdChangePercent), levelFromPercent(errorPercentOfRange)]),
+        primaryPercent: maxAbsolutePercent([meanChangePercent, stdChangePercent, errorPercentOfRange]),
         meanBefore, meanAfter, meanChangePercent, stdBefore, stdAfter, stdChangePercent, meanAbsoluteError, errorPercentOfRange,
         atLowerBoundPercent, atUpperBoundPercent
     };
@@ -140,6 +165,7 @@ const evaluateCategorical = (spec: DpUtilityColumnSpec, before: string[], after:
     return {
         column: spec.name, type: spec.type, epsilon: spec.epsilon, evaluatedCount: total,
         level: levelFromPercent(100 - unchangedPercent),
+        primaryPercent: 100 - unchangedPercent,
         unchangedPercent, distributionSimilarityPercent: toPercent(1 - totalVariation)
     };
 };
@@ -163,6 +189,7 @@ const evaluateDatetime = (spec: DpUtilityColumnSpec, before: string[], after: st
     return {
         column: spec.name, type: spec.type, epsilon: spec.epsilon, evaluatedCount: shifts.length,
         level: levelFromPercent(shiftPercentOfSpan),
+        primaryPercent: shiftPercentOfSpan,
         meanShiftDays, maxShiftDays: Math.max(...shifts), shiftPercentOfSpan
     };
 };
@@ -192,7 +219,7 @@ export const computeDpUtilityFromRows = (
         const evaluated = spec.type === 'continuous' ? evaluateContinuous(spec, before, after)
             : spec.type === 'datetime' ? evaluateDatetime(spec, before, after)
                 : evaluateCategorical(spec, before, after);
-        if (evaluated) columns.push(evaluated);
+        if (evaluated) columns.push(applyAcceptableTolerance(evaluated, spec.acceptablePercent));
     }
     if (columns.length === 0) return null;
     return {

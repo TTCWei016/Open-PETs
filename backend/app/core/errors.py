@@ -30,6 +30,8 @@ ERROR_HTTP_STATUS: dict[str, int] = {
     "ERR_DEID_METHOD_UNKNOWN": 400,
     "ERR_PREPROCESS_ACTION_UNKNOWN": 400,
     "ERR_PREPROCESS_PARAM_INVALID": 400,
+    # ★ 2026-12-01：分塊上傳尚未收齊（塊數或總長度對不上）
+    "ERR_UPLOAD_INCOMPLETE": 400,
     # 413：內容過大
     "ERR_PAYLOAD_TOO_LARGE": 413,
     # 415：格式不收
@@ -41,11 +43,15 @@ ERROR_HTTP_STATUS: dict[str, int] = {
     "ERR_FORBIDDEN": 403,
     # 404／405：路徑或方法不存在（框架產生）
     "ERR_NOT_FOUND": 404,
+    # ★ 2026-12-01：非同步任務不存在（過期、非本帳號，或伺服器重新啟動而消失）
+    "ERR_JOB_NOT_FOUND": 404,
     "ERR_METHOD_NOT_ALLOWED": 405,
     # 409：與現況衝突——要建立的帳號已經存在
     "ERR_USER_EXISTS": 409,
     # ★ TTC 2026-10-29：處理紀錄同一 id 已存在（簽過的紀錄不得覆寫）
     "ERR_RECORD_EXISTS": 409,
+    # ★ 2026-12-01：非同步任務還沒完成，結果尚無法下載
+    "ERR_JOB_NOT_READY": 409,
     # 423：帳號因連續登入失敗而暫時鎖定（回應另帶 Retry-After 標頭）
     "ERR_ACCOUNT_LOCKED": 423,
     # 503：會員端點所需的部署設定未備妥（未設簽章金鑰），三大功能不受影響
@@ -72,6 +78,8 @@ ERROR_HTTP_STATUS: dict[str, int] = {
     "ERR_PREPROCESS_TYPE_MISMATCH": 422,
     # ★ TTC 2026-11-02（B8）：寫入頻率超過上限
     "ERR_RATE_LIMITED": 429,
+    # ★ 2026-12-01：非同步任務的佇列或暫存記憶體額度已滿，稍後再試
+    "ERR_BUSY": 429,
     # ★ TTC 2026-10-31：使用者取消運算（沿用 nginx 的 499「用戶端關閉請求」）
     "ERR_CANCELLED": 499,
     # 500：伺服器自身的問題，呼叫方改請求也修不了

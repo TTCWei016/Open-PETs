@@ -289,3 +289,13 @@ export const alignDpDateTimeBoundsToNoiseGrid = (
         changed: alignedLowerTimestamp !== lowerTimestamp || alignedUpperTimestamp !== upperTimestamp
     };
 };
+
+/** 可接受誤差（%）的合法範圍：大於 0 且不超過 100（與後端 ColumnBudget.acceptable_error_percent 一致） */
+export const DP_ACCEPTABLE_ERROR_PERCENT_MAX = 100;
+
+/** 把欄位上的可接受誤差轉成合法數字；空白、非數字、≤ 0、> 100 一律視為未設定（回傳 undefined） */
+export const resolveDpAcceptableErrorPercent = (rawValue: unknown): number | undefined => {
+    if (rawValue === undefined || rawValue === null || rawValue === '') return undefined;
+    const parsedValue = typeof rawValue === 'number' ? rawValue : Number(rawValue);
+    return Number.isFinite(parsedValue) && parsedValue > 0 && parsedValue <= DP_ACCEPTABLE_ERROR_PERCENT_MAX ? parsedValue : undefined;
+};

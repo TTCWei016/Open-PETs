@@ -67,6 +67,7 @@ docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.
 | 作業系統 | Windows 10／11（64 位元）或 Linux。只提供 x86_64（amd64）映像檔，不支援 ARM |
 | Docker | Windows：安裝 Docker Desktop（選用 WSL 2），開啟後左下角顯示 **Engine running**。Linux：Docker Engine＋Compose 外掛 |
 | 磁碟 | 映像檔約 1 GB；資料另計，大檔案的處理暫存也放在資料磁碟區，請預留空間 |
+| 記憶體 | 資料越大需要越多。100 萬筆實測容器峰值約 2.5 GiB；500 萬筆建議 Docker 可用記憶體 10 GB 以上（實測峰值約 7 GiB）。Docker Desktop（WSL 2）預設只取主機一半，不足時請調高 |
 | 網路 | 只有方式一、三需要。方式二安裝時不需要網路 |
 
 確認 Docker 可用：
