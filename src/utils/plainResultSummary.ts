@@ -225,10 +225,10 @@ export const resolveReleaseDecision = (input: {
         return { headline: '處理完成，但未完成風險評估', adviceText: '未完成風險評估，無法確認再識別風險，因此不提供下載。請回上一步設定風險評估欄位（敏感欄位）後重新計算。', tone: 'warning' };
     }
     if (input.riskLevel === 2) {
-        return { headline: '不建議提供', adviceText: `風險評估未通過：被認出、被對上或被猜出敏感資料的風險達到門檻，因此不提供下載。${strengthenAdvice}`, tone: 'error' };
+        return { headline: '不建議提供', adviceText: `風險評估未通過：識別個人、與其他資料連結或推知敏感資料之風險已達門檻，因此不提供下載。${strengthenAdvice}`, tone: 'error' };
     }
     if (input.utilityLevel === 3) {
-        return { headline: '依本次評估可提供，但資料可能不好用', adviceText: `依本次評估，再識別風險低於設定門檻，但刪除、遮蔽或雜訊較多。${relaxAdvice}`, tone: 'warning' };
+        return { headline: '依本次評估可提供，惟資料實用性未達標', adviceText: `依本次評估，再識別風險低於設定門檻，但刪除、遮蔽或雜訊較多。${relaxAdvice}`, tone: 'warning' };
     }
     if (input.utilityLevel === 2) {
         return { headline: '依本次評估可提供', adviceText: '依本次評估，再識別風險低於設定門檻。部分資料已刪除、遮蔽或加入雜訊，分析時請留意。可下載處理後的資料與報告。', tone: 'success' };

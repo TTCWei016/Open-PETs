@@ -925,7 +925,7 @@ export default function Step2_Mapping(): React.ReactElement
                     <div>
                         <Text strong>{translate('step2.shuffle_rows_title', '輸出前隨機重排列順序（選填）')}</Text>
                         <div style={{ color: token.colorTextSecondary, fontSize: scaleFontSize(13) }}>
-                            {translate('step2.shuffle_rows_desc', '預設保留原始列順序。保留順序時，拿到輸出的人可能把輸出的每一列對回原始資料的同一列；同一個人的多筆紀錄原本相鄰（例如軌跡資料）時，更能重建個人的移動軌跡。啟用後會在所有前處理動作做完之後隨機重排，每次結果都不同。若資料後續需要依原始順序對照，請不要啟用。')}
+                            {translate('step2.shuffle_rows_desc', '預設保留原始列順序。保留順序時，取得輸出之人可能將輸出之每一列對應回原始資料之同一列；同一人之多筆紀錄原本相鄰（例如軌跡資料）時，更可能重建個人之移動軌跡。啟用後，於所有前處理動作完成後隨機重排，每次結果均不相同。若資料後續須依原始順序比對，不得啟用。')}
                         </div>
                     </div>
                 </div>

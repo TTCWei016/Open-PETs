@@ -197,9 +197,9 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
     const isCapEvaluatedStatus = isCapEvaluated(cap);
     const overallRiskSummary = snapshot
         ? computeReportOverallRisk(attackRisks, {
-            singling: translate('step4.risk.q_singling', '能否認出是誰'),
-            linkability: translate('step4.risk.q_linkability', '能否和其他資料對上'),
-            sensitive: translate('step4.risk.q_sensitive', '能否猜出敏感資料')
+            singling: translate('step4.risk.q_singling', '能否識別個人'),
+            linkability: translate('step4.risk.q_linkability', '能否與其他資料連結'),
+            sensitive: translate('step4.risk.q_sensitive', '能否推知敏感資料')
         })
         : null;
     const overallRiskDriverText = overallRiskSummary
@@ -287,12 +287,12 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
                                     <div style={keyValueRowStyle}><span>{translate('step4.report.cap_after_label', '處理後歸因機率 (CAP After)：')}</span><span>{percentText(cap.cap_after)}</span></div>
                                     {typeof cap.cap_baseline_after === 'number' && typeof cap.cap_after_excess === 'number' && (
                                         <>
-                                            <div style={keyValueRowStyle}><span>{translate('step4.report.cap_baseline_label', '亂猜基線（敏感欄位打亂後的 CAP）：')}</span><span>{percentText(cap.cap_baseline_after)}</span></div>
-                                            <div style={keyValueRowStyle}><span>{translate('step4.report.cap_excess_label', '敏感資料猜中風險（扣除亂猜基線）：')}</span><span>{percentText(cap.cap_after_excess)}</span></div>
+                                            <div style={keyValueRowStyle}><span>{translate('step4.report.cap_baseline_label', '隨機猜測基線（敏感欄位隨機重排後之 CAP）：')}</span><span>{percentText(cap.cap_baseline_after)}</span></div>
+                                            <div style={keyValueRowStyle}><span>{translate('step4.report.cap_excess_label', '敏感資料推知風險（扣除隨機猜測基線）：')}</span><span>{percentText(cap.cap_after_excess)}</span></div>
                                         </>
                                     )}
                                     {typeof cap.cap_baseline_after === 'number' && cap.cap_after_excess === null && (
-                                        <div style={keyValueRowStyle}><span>{translate('step4.report.cap_excess_label', '敏感資料猜中風險（扣除亂猜基線）：')}</span><span>{translate('step4.report.cap_excess_not_applicable', '不適用（間接識別欄位幾乎每筆都不同，以推斷性攻擊為準）')}</span></div>
+                                        <div style={keyValueRowStyle}><span>{translate('step4.report.cap_excess_label', '敏感資料推知風險（扣除隨機猜測基線）：')}</span><span>{translate('step4.report.cap_excess_not_applicable', '不適用（間接識別欄位幾乎每筆皆不同，以推斷性攻擊為準）')}</span></div>
                                     )}
                                 </>
                             ) : (

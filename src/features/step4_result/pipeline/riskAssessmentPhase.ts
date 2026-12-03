@@ -439,9 +439,9 @@ export const runRiskAssessmentPhase = async (input: RiskAssessmentPhaseInput): P
             if (capReportResult && capReportResult.cap_before >= 0 && capReportResult.cap_after >= 0) {
                 appendPipelineLog(`✅ CAP 前後對比完成（處理前 ${(capReportResult.cap_before * 100).toFixed(1)}% → 處理後 ${(capReportResult.cap_after * 100).toFixed(1)}%）`);
                 if (isCapExcessNotApplicable(capReportResult.cap_baseline_after)) {
-                    appendPipelineLog(`ℹ️ 敏感欄位「${capReportResult.cap_sensitive_column}」：間接識別欄位幾乎每筆都不同（亂猜基線 ${((capReportResult.cap_baseline_after as number) * 100).toFixed(1)}%），CAP 無法判斷，「能否猜出敏感資料」改以推斷性攻擊為準`);
+                    appendPipelineLog(`ℹ️ 敏感欄位「${capReportResult.cap_sensitive_column}」：間接識別欄位幾乎每筆皆不同（隨機猜測基線 ${((capReportResult.cap_baseline_after as number) * 100).toFixed(1)}%），CAP 無法判斷，「能否推知敏感資料」改以推斷性攻擊為準`);
                 } else if (typeof capReportResult.cap_baseline_after === 'number' && typeof capReportResult.cap_after_excess === 'number') {
-                    appendPipelineLog(`ℹ️ 敏感欄位「${capReportResult.cap_sensitive_column}」亂猜基線（打亂敏感欄位後的 CAP）${(capReportResult.cap_baseline_after * 100).toFixed(1)}%，扣除後的猜中風險 ${(capReportResult.cap_after_excess * 100).toFixed(1)}%`);
+                    appendPipelineLog(`ℹ️ 敏感欄位「${capReportResult.cap_sensitive_column}」隨機猜測基線（敏感欄位隨機重排後之 CAP）${(capReportResult.cap_baseline_after * 100).toFixed(1)}%，扣除後之推知風險 ${(capReportResult.cap_after_excess * 100).toFixed(1)}%`);
                 }
             } else if (capReportResult) {
                 appendPipelineLog(`⚠️ CAP 前後對比未能評估：${capReportResult.message}`);

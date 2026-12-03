@@ -420,9 +420,9 @@ export default function Step4_Result(): React.ReactElement
     //   （2026-10-08：判定與取值改用 utils/complianceReport.ts，與合規報告／歷史紀錄共用）
     const isCapEvaluatedStatus = isCapEvaluated(capReportData);
     // ★ 2026-10-06 白話版：三個問題。「猜出敏感資料」取推斷性攻擊與扣除基線後 CAP 的較高者（兩者都在問同一件事）。
-    const riskQuestionSinglingText = translate('step4.risk.q_singling', '能否認出是誰');
-    const riskQuestionLinkabilityText = translate('step4.risk.q_linkability', '能否和其他資料對上');
-    const riskQuestionSensitiveText = translate('step4.risk.q_sensitive', '能否猜出敏感資料');
+    const riskQuestionSinglingText = translate('step4.risk.q_singling', '能否識別個人');
+    const riskQuestionLinkabilityText = translate('step4.risk.q_linkability', '能否與其他資料連結');
+    const riskQuestionSensitiveText = translate('step4.risk.q_sensitive', '能否推知敏感資料');
     const sensitiveGuessRiskValue = resolveSensitiveGuessRisk(attackSimulationMetricsData?.inference.risk);
     const overallRiskSummary = computeOverallRiskLevel([
         { label: riskQuestionSinglingText, value: attackSimulationMetricsData?.singling.risk },
@@ -440,15 +440,15 @@ export default function Step4_Result(): React.ReactElement
     const riskSummaryRowsList: RiskQuestionRow[] = [
         {
             key: 'singling', question: riskQuestionSinglingText, value: attackSimulationMetricsData?.singling.risk,
-            tooltip: translate('step4.risk.q_singling_tooltip', '模擬攻擊者從資料中鎖定「只對應到某一個人」的紀錄。每 100 次嘗試中，比亂猜多成功幾次。')
+            tooltip: translate('step4.risk.q_singling_tooltip', '模擬攻擊者自資料中鎖定「僅對應至特定個人」之紀錄。每 100 次嘗試中，成功次數超出隨機猜測基線之次數。')
         },
         {
             key: 'linkability', question: riskQuestionLinkabilityText, value: attackSimulationMetricsData?.linkability.risk,
-            tooltip: translate('step4.risk.q_linkability_tooltip', '模擬攻擊者手上另有一份資料（例如其他機關的名冊），能否把同一個人的紀錄對起來。')
+            tooltip: translate('step4.risk.q_linkability_tooltip', '模擬攻擊者另持有一份資料（例如其他機關之名冊），能否據以將同一人之紀錄相互比對連結。')
         },
         {
             key: 'sensitive', question: riskQuestionSensitiveText, value: sensitiveGuessRiskValue,
-            tooltip: translate('step4.risk.q_sensitive_tooltip', '模擬攻擊者用年齡、地區等欄位，猜出某人的敏感資料（例如疾病）。已扣掉「純憑運氣也猜得中」的部分。'),
+            tooltip: translate('step4.risk.q_sensitive_tooltip', '模擬攻擊者利用年齡、地區等欄位，推知特定個人之敏感資料（例如疾病）。已扣除純屬隨機猜測可達成之部分。'),
             notEvaluatedText: translate('step4.risk.row_not_evaluated', '未評估')
         },
     ];
@@ -504,7 +504,7 @@ export default function Step4_Result(): React.ReactElement
             const maskedCellCount = kReport.suppressed_count;
             return {
                 question: translate('step4.utility.q_cells', '被遮蔽的資料格'),
-                tooltip: translate('step4.utility.q_cells_tooltip', '為了讓間接識別欄位（如年齡、地區）內容相同的資料至少有 K 筆，少數湊不滿 K 筆的資料，會把部分資料格改成「*」。比例越低越好用。'),
+                tooltip: translate('step4.utility.q_cells_tooltip', '為使間接識別欄位（如年齡、地區）取值相同之紀錄至少有 K 筆，不足 K 筆之群組中，部分資料格將改為「*」。比例越低，資料可用性越高。'),
                 answer: typeof maskedCellCount === 'number'
                     ? translate('step4.utility.cells_answer', '{{cells}} 格（{{percent}}%）', { cells: maskedCellCount.toLocaleString(), percent: kReport.suppression_rate_percent.toFixed(1) })
                     : `${kReport.suppression_rate_percent.toFixed(1)}%`,
@@ -517,7 +517,7 @@ export default function Step4_Result(): React.ReactElement
         const keptPercentText = (datasetRowStatsData.deleted > 0 ? Math.min(keptPercentValue, 99.9) : keptPercentValue).toFixed(1);
         return {
             question: translate('step4.utility.q_rows', '保留的資料筆數'),
-            tooltip: translate('step4.utility.q_rows_tooltip', '為了讓間接識別欄位（如年齡、地區）內容相同的資料至少有 K 筆，少數湊不滿 K 筆的資料會被整筆刪除。保留越多越好用。'),
+            tooltip: translate('step4.utility.q_rows_tooltip', '為使間接識別欄位（如年齡、地區）取值相同之紀錄至少有 K 筆，不足 K 筆之群組的紀錄將整筆刪除。保留比例越高，資料可用性越高。'),
             answer: datasetRowStatsData.deleted === 0
                 ? translate('step4.utility.rows_all_kept', '全部保留')
                 : translate('step4.utility.rows_kept_percent', '保留 {{percent}}%', { percent: keptPercentText }),
@@ -997,7 +997,7 @@ export default function Step4_Result(): React.ReactElement
                                                     headlineNode: (
                                                         <>
                                                             {translate('step4.alert.suppression_plain_issue', `目前有 ${formatSuppressionPercentText(kReport.suppression_rate_percent, currentSuppressionCapNumber)}% 的資料筆數太特殊、必須被刪除或打上「*」才符合隱私要求，已超過您設定的上限 ${currentSuppressionCapNumber}%。`)}
-                                                            {isSuppressionSevereStatus && translate('step4.alert.suppression_severe_note', '需要處理的資料已超過一半，不建議直接調高抑制上限（留下的資料會很少），這組設定可能不適合這份資料。')}
+                                                            {isSuppressionSevereStatus && translate('step4.alert.suppression_severe_note', '須處理之資料已超過半數，不建議直接調高抑制上限（保留之資料將甚少），此組設定可能不適用於本資料。')}
                                                         </>
                                                     ),
                                                     optionTextList: suppressionOptionTextList
