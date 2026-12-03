@@ -3,14 +3,14 @@ title: 安裝教學（完整參考）
 weight: 3
 ---
 
-適用版本：Open-PETs **2.0.0**（前端與後端在同一個 Docker 映像檔）｜環境：Windows 10／11＋Docker Desktop，附 Linux 指令
+適用版本：Open-PETs **2.0.1**（前端與後端在同一個 Docker 映像檔）｜環境：Windows 10／11＋Docker Desktop，附 Linux 指令
 
 {{< callout type="info" >}}
 **首次安裝或不熟悉指令操作者，請參閱[新手快速上手](../quickstart/)。** 該頁以問答式安裝工具（`open-pets.ps1`／`open-pets.sh`）完成安裝與模式切換。本頁為供資訊人員使用的**完整參考**：手動做法、進階設定、更新、備份、驗證與授權。
 {{< /callout >}}
 
 {{< callout type="warning" >}}
-**安裝時須指定映像檔編號，現行編號為 `2.0.0`。** 系統不提供 `latest`，編號須與實際存在的版本一致。可用編號以 [GitHub Releases](https://github.com/TTCWei016/Open-PETs/releases) 所列為準。
+**安裝時須指定映像檔編號，現行編號為 `2.0.1`。** 系統不提供 `latest`，編號須與實際存在的版本一致。可用編號以 [GitHub Releases](https://github.com/TTCWei016/Open-PETs/releases) 所列為準。
 {{< /callout >}}
 
 ### 版本編號之填寫方式
@@ -19,10 +19,10 @@ weight: 3
 
 | Releases 頁上的欄位 | 應填入的版本號 |
 | --- | --- |
-| 標題 `Open-PETs 2.0.0`（標籤 `v2.0.0`） | `2.0.0`（**不含開頭的 v**） |
+| 標題 `Open-PETs 2.0.1`（標籤 `v2.0.1`） | `2.0.1`（**不含開頭的 v**） |
 
 - 每次安裝或更新均須指定明確的版本號，系統不提供 `latest`。
-- 離線交付包的檔名也帶同一個版本，例如 `open-pets-app_2.0.0.tar.gz`。
+- 離線交付包的檔名也帶同一個版本，例如 `open-pets-app_2.0.1.tar.gz`。
 
 ## 1. 架構
 
@@ -110,13 +110,13 @@ mkdir -p ~/open-pets-app && cd ~/open-pets-app
     {{< tabs >}}
     {{< tab name="Windows（PowerShell）" >}}
     ```powershell
-    $v = '2.0.0'
+    $v = '2.0.1'
     Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/docker-compose.yml" -OutFile docker-compose.yml
     ```
     {{< /tab >}}
     {{< tab name="Linux（bash）" >}}
     ```bash
-    v=2.0.0
+    v=2.0.1
     curl -fsSLO "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/docker-compose.yml"
     ```
     {{< /tab >}}
@@ -242,14 +242,14 @@ mkdir -p ~/open-pets-app && cd ~/open-pets-app
     {{< tabs >}}
     {{< tab name="Windows（PowerShell）" >}}
     ```powershell
-    $v = '2.0.0'
+    $v = '2.0.1'
     Expand-Archive .\open-pets-source_$v.zip -DestinationPath .
     cd .\open-pets
     ```
     {{< /tab >}}
     {{< tab name="Linux（bash）" >}}
     ```bash
-    v=2.0.0
+    v=2.0.1
     unzip open-pets-source_$v.zip
     cd open-pets
     ```
@@ -261,14 +261,14 @@ mkdir -p ~/open-pets-app && cd ~/open-pets-app
     {{< tabs >}}
     {{< tab name="Windows（PowerShell）" >}}
     ```powershell
-    $v = '2.0.0'
+    $v = '2.0.1'
     git clone --branch v$v --depth 1 https://github.com/TTCWei016/Open-PETs.git open-pets
     cd .\open-pets
     ```
     {{< /tab >}}
     {{< tab name="Linux（bash）" >}}
     ```bash
-    v=2.0.0
+    v=2.0.1
     git clone --branch v$v --depth 1 https://github.com/TTCWei016/Open-PETs.git open-pets
     cd open-pets
     ```
@@ -556,14 +556,14 @@ cat .env
 {{< tabs >}}
 {{< tab name="Windows（PowerShell）" >}}
 ```powershell
-$v = '2.0.0'
+$v = '2.0.1'
 Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/docker-compose.lan.yml" -OutFile docker-compose.lan.yml
 Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/Caddyfile.lan" -OutFile Caddyfile.lan
 ```
 {{< /tab >}}
 {{< tab name="Linux（bash）" >}}
 ```bash
-v=2.0.0
+v=2.0.1
 curl -fsSLO "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/docker-compose.lan.yml"
 curl -fsSLO "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/Caddyfile.lan"
 ```
