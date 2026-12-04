@@ -14,6 +14,8 @@
 故本檢查不測「未登入呼叫去識別化端點被擋」。
 
 用法：python scenarios/check_access_control.py
+
+僅使用 Python 標準庫呼叫 API，可直接在發行之 Docker 映像檔內執行，不需另行安裝第三方套件。
 """
 
 from __future__ import annotations
@@ -25,9 +27,9 @@ import sqlite3
 import subprocess
 import sys
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
-
-import requests
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "scenarios" / "out"
@@ -40,11 +42,35 @@ USERS = [
 JWT_SECRET = "scenario-check-only-jwt-secret"
 results: list[dict] = []
 
+# 檢查對象為本機伺服器，不經任何代理
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
 
 def record(item: str, expected: str, actual: str) -> None:
     ok = expected == actual
     results.append({"項目": item, "預期": expected, "實際": actual, "結果": "通過" if ok else "未通過"})
     print(f"  {'通過' if ok else '未通過'}  {item}：預期 {expected}，實得 {actual}")
+
+
+def http(method: str, url: str, *, payload: dict | None = None,
+         headers: dict | None = None, timeout: float = 10) -> tuple[int, dict]:
+    """送出請求並回傳（狀態碼, JSON 內容）。4xx／5xx 視為正常回應；無法連線時才擲出例外。"""
+    data = None
+    req_headers = dict(headers or {})
+    if payload is not None:
+        data = json.dumps(payload).encode("utf-8")
+        req_headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
+    try:
+        with _OPENER.open(req, timeout=timeout) as resp:
+            status, raw = resp.status, resp.read()
+    except urllib.error.HTTPError as err:
+        status, raw = err.code, err.read()
+    try:
+        body = json.loads(raw.decode("utf-8"))
+    except ValueError:
+        body = {}
+    return status, body if isinstance(body, dict) else {}
 
 
 def cli(*args: str) -> subprocess.CompletedProcess:
@@ -91,33 +117,31 @@ def main() -> None:
     try:
         for _ in range(60):
             try:
-                requests.get(f"http://127.0.0.1:{port}/", timeout=1)
+                http("GET", f"http://127.0.0.1:{port}/", timeout=1)
                 break
-            except requests.RequestException:
+            except OSError:  # URLError、連線被拒、逾時皆屬 OSError，伺服器尚未就緒
                 time.sleep(0.5)
 
-        resp = requests.post(
-            f"{base}/auth/login", json={"username": USERS[1][0], "password": USERS[1][1]}, timeout=10
+        status, body = http(
+            "POST", f"{base}/auth/login", payload={"username": USERS[1][0], "password": USERS[1][1]}
         )
         record("正確帳密登入", "200 且角色 user",
-               f"{resp.status_code} 且角色 {resp.json().get('role')}" if resp.status_code == 200 else str(resp.status_code))
+               f"{status} 且角色 {body.get('role')}" if status == 200 else str(status))
 
         # 一般使用者的 token 不得用於帳號管理：身分沒問題但角色不足，應回 403
-        user_token = resp.json().get("access_token") if resp.status_code == 200 else ""
-        forbidden = requests.get(
-            f"{base}/users", headers={"Authorization": f"Bearer {user_token}"}, timeout=10
-        )
-        record("一般使用者呼叫帳號管理端點", "403", str(forbidden.status_code))
+        user_token = body.get("access_token", "") if status == 200 else ""
+        status, _ = http("GET", f"{base}/users", headers={"Authorization": f"Bearer {user_token}"})
+        record("一般使用者呼叫帳號管理端點", "403", str(status))
 
-        resp = requests.post(
-            f"{base}/auth/login", json={"username": USERS[1][0], "password": "wrong-password"}, timeout=10
+        status, _ = http(
+            "POST", f"{base}/auth/login", payload={"username": USERS[1][0], "password": "wrong-password"}
         )
-        record("密碼錯誤登入", "401", str(resp.status_code))
+        record("密碼錯誤登入", "401", str(status))
 
-        resp = requests.post(
-            f"{base}/auth/login", json={"username": "no_such_user", "password": "whatever"}, timeout=10
+        status, _ = http(
+            "POST", f"{base}/auth/login", payload={"username": "no_such_user", "password": "whatever"}
         )
-        record("帳號不存在登入", "401", str(resp.status_code))
+        record("帳號不存在登入", "401", str(status))
     finally:
         server.terminate()
         server.wait(timeout=30)

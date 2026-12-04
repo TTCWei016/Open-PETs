@@ -67,7 +67,7 @@ test = [
 # === 跑特定獨立腳本使用的 (Scripts) ===
 scripts = [
     "psutil==7.2.2",     # 效能與資源監控腳本
-    "requests==2.34.2",  # scenarios/check_access_control.py 呼叫 API 用；服務本身不使用，不隨映像檔散布
+    "requests==2.34.2",  # 原供 scenarios/check_access_control.py 使用，該腳本已改用標準庫；目前無程式相依，保留待與鎖定檔一併移除
 ]
 
 [tool.uv]
