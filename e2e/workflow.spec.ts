@@ -3,7 +3,9 @@ import path from 'path';
 
 test.describe('Privacy Toolkit 全流程端到端測試 (E2E Workflow Test)', () => {
 
-  test('測試使用者從登入、上傳 CSV 測資、預覽到下載的完整流程', async ({ page }) => {
+  test('測試使用者從登入、新增任務、上傳 CSV 測資、預覽到下載按鈕啟用的完整流程', async ({ page }) => {
+    test.setTimeout(180_000);
+
     // ------------------------------------------------------------------
     // Step 1: 登入驗證 (Login)
     // ------------------------------------------------------------------
@@ -19,79 +21,45 @@ test.describe('Privacy Toolkit 全流程端到端測試 (E2E Workflow Test)', ()
     await page.getByLabel(/密碼|Password/).fill(e2ePassword);
     await page.getByRole('button', { name: /登入系統|Log In/i }).click();
 
-    // 驗證進入主頁面
     await page.waitForURL('**/', { timeout: 10000 });
     await expect(page).not.toHaveURL('/login');
 
     // ------------------------------------------------------------------
-    // Step 2: 上傳 CSV 測資檔 (Upload Test CSV)
-    // ★ 登入後先到首頁（儀表板），要按「新增去識別化任務」才會進到上傳頁
+    // Step 2: 新增任務並上傳 CSV 測資檔
+    // ★ 2026-12-04：登入後先到儀表板，須先點「新增去識別化任務」才會出現上傳區（原腳本假設登入後即可上傳，已與介面不符）。
+    //   測資改用 2,000 筆的 mock_privacy_data_large.csv：5 筆的 mock_privacy_data.csv 在預設「加強」保護強度下幾乎全被刪除，
+    //   系統依設計不提供下載，流程無法走到最後。
     // ------------------------------------------------------------------
     await page.getByRole('button', { name: /新增去識別化任務/ }).click();
-    const csvFilePath = path.resolve('e2e/fixtures/mock_privacy_data.csv');
-    const fileInput = page.locator('input[type="file"]');
-    await fileInput.setInputFiles(csvFilePath);
-
-    // 驗證資料解析成功
-    await expect(page.getByText('張小明')).toBeVisible({ timeout: 5000 });
+    const csvFilePath = path.resolve('e2e/fixtures/mock_privacy_data_large.csv');
+    await page.locator('input[type="file"]').setInputFiles(csvFilePath);
+    await expect(page.getByText(/解析成功|筆資料/).first()).toBeVisible({ timeout: 60_000 });
 
     // ------------------------------------------------------------------
-    // Step 3: 從 Step 1 (資料匯入) 進入 Step 2 (屬性分類)
+    // Step 3: 屬性分類（套用系統推薦設定）
     // ------------------------------------------------------------------
     const toStep2Btn = page.getByRole('button', { name: /下一步：屬性分類/i });
     await expect(toStep2Btn).toBeVisible();
     await toStep2Btn.click();
 
-    // ------------------------------------------------------------------
-    // Step 4: 完成 Step 2 屬性設定 (確保有「間接識別碼」)
-    // ------------------------------------------------------------------
-    // 1. 優先點擊套用系統推薦設定
     const applyBtn = page.getByRole('button', { name: /套用系統推薦設定/i });
     if (await applyBtn.isVisible()) {
       await applyBtn.click();
       await page.waitForTimeout(500);
     }
 
-    // 2. 若有警示提示，點擊第一個下拉選單設定為「間接識別碼」
-    try {
-      const firstRowSelect = page.locator('.ant-table-row').first().locator('.ant-select').first();
-      if (await firstRowSelect.isVisible()) {
-        await firstRowSelect.click();
-        const option = page.locator('.ant-select-item-option-content').filter({ hasText: '間接識別碼' }).first();
-        await option.waitFor({ state: 'visible', timeout: 2000 });
-        await option.click();
-      }
-    } catch (e) {
-      console.log('推薦設定已自動涵蓋屬性分組', e);
-    }
-
     // ------------------------------------------------------------------
-    // Step 5: 從 Step 2 進入 Step 3 (隱私設定)
+    // Step 4: 隱私設定 → 預覽匯出
     // ------------------------------------------------------------------
     const toStep3Btn = page.getByRole('button', { name: /下一步/i }).last();
     await expect(toStep3Btn).toBeEnabled();
     await toStep3Btn.click();
+    await page.waitForTimeout(800);
+    await page.getByRole('button', { name: /下一步/i }).last().click();
 
-    // ------------------------------------------------------------------
-    // Step 6: 從 Step 3 進入 Step 4 (預覽匯出) 並執行匯出
-    // ------------------------------------------------------------------
-    // 利用頂部步驟條直達或點擊下一步
-    const step4Nav = page.getByRole('button', { name: '4 預覽匯出' });
-    if (await step4Nav.isVisible()) {
-      await step4Nav.click();
-    }
-
-    // 驗證順利達到 Step 4 預覽匯出
-    await expect(page.getByRole('button', { name: '4 預覽匯出' })).toBeVisible();
-
-    // 觸發匯出/下載按鈕
-    const exportBtn = page.getByRole('button', { name: /下載|匯出|Export|Download/i }).first();
-    if (await exportBtn.isVisible()) {
-      await exportBtn.click();
-    }
-
-    // 確保頁面運作正常且無崩潰
-    await expect(page.locator('body')).toBeVisible();
+    // 預覽匯出：K-匿名化、三種攻擊與 CAP 由後端執行，風險評估通過後下載按鈕才會啟用
+    await expect(page.getByRole('button', { name: /下載處理後資料/ })).toBeEnabled({ timeout: 180_000 });
+    await expect(page.getByText('風險評估通過').first()).toBeVisible();
   });
 
 });
