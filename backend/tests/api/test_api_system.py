@@ -211,7 +211,11 @@ def test_processing_call_is_logged_with_run_id(client, api_auth, real_processing
 def test_settings_readable_without_login(client, api_auth):
     body = client.get(f"{BASE}/settings").json()
     # ★ TTC 2026-10-30：附帶唯讀的密碼長度下限（conftest 放寬為 1）
-    assert body == {"session_timeout_minutes": 15, "password_min_length": 1}
+    # ★ 2026-12-01：另附非同步任務的能力宣告（前端據此決定要不要用非同步模式；舊後端沒有這兩欄）
+    assert body == {
+        "session_timeout_minutes": 15, "password_min_length": 1,
+        "async_jobs": True, "async_chunk_mb": 32,
+    }
 
 
 def test_settings_update_admin_only(client, api_auth, login):

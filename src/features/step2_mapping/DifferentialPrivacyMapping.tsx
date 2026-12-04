@@ -35,7 +35,7 @@ import { detectConfigPrivacyMode } from '../../utils/configModeDetect';
 import { importPreprocessFromConfig } from '../../utils/preprocessConfigImport';
 import { applyPreprocessImportToWorkspace, applyRiskImportToWorkspace } from './preprocessImportMessages';
 import { importRiskFromConfig } from '../../utils/riskConfigImport';
-import { buildDatasetColumnNameSet, isFieldNameInDataset, findFieldsNotInDataset, findDatasetColumnsNotConfigured, describeFieldsNotInDatasetError, normalizeDatasetColumnName } from '../../utils/datasetFieldConsistency';
+import { buildDatasetColumnNameSet, isFieldNameInDataset, findFieldsNotInDataset, findDatasetColumnsNotConfigured, excludeColumnsDroppedByPreprocess, describeFieldsNotInDatasetError, normalizeDatasetColumnName } from '../../utils/datasetFieldConsistency';
 
 import { scaleFontSize } from '../../utils/fontScale';
 /**
@@ -96,6 +96,7 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 		setDatasetColumnNumericValuesMap: state.setDatasetColumnNumericValuesMap
 	})));
 	const datasetProfileSnapshot = useWorkspaceStore((state) => state.datasetProfile);
+	const preprocessingRulesMap = useWorkspaceStore((state) => state.preprocessingRules);
 	
 	const updateFieldLocal = <AttributeKey extends keyof DPField>(targetFieldIdStr: string, attributeKeyName: AttributeKey, newAttributeValueData: DPField[AttributeKey]): void => 
 	{
@@ -284,9 +285,13 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 		() => findFieldsNotInDataset(currentDpFieldsList.map((fieldItemRecord) => fieldItemRecord.fieldName), datasetColumnsList),
 		[currentDpFieldsList, datasetColumnsList]
 	);
+	// ★ 2026-11-30：已在資料預先處理設為「刪除整欄」的欄位不會輸出，不算「尚未設定、原樣輸出」
 	const datasetColumnsNotConfiguredList = useMemo(
-		() => findDatasetColumnsNotConfigured(currentDpFieldsList.map((fieldItemRecord) => fieldItemRecord.fieldName), datasetColumnsList),
-		[currentDpFieldsList, datasetColumnsList]
+		() => excludeColumnsDroppedByPreprocess(
+			findDatasetColumnsNotConfigured(currentDpFieldsList.map((fieldItemRecord) => fieldItemRecord.fieldName), datasetColumnsList),
+			preprocessingRulesMap
+		),
+		[currentDpFieldsList, datasetColumnsList, preprocessingRulesMap]
 	);
 
 	/**
@@ -858,7 +863,7 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 			// ★ 修正: 依實際比對結果顯示對應訊息，避免畫面毫無變化卻仍顯示成功訊息。
 			if (unmatchedFieldNameList.length === 0)
 			{
-				messageApi.success(translate('message.apply_recommend_dp_success', '已成功套用智慧推薦設定！推薦僅供初始輸入，請依資料用途逐欄檢查並調整。'));
+				messageApi.success(translate('message.apply_recommend_dp_success', '已對所有欄位套用推薦設定。推薦設定僅供初始輸入，請依資料用途逐欄複核並調整。'));
 			}
 			else if (unmatchedFieldNameList.length === recommendedUpdatedFieldsArray.length)
 			{
@@ -1452,7 +1457,7 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 												<strong style={{ fontSize: scaleFontSize(16), margin: '0 4px' }}>{autoRiskSensitiveCandidatesCount}</strong>
 												{translate('step2.dp_risk_sensitive_auto_suffix', '個類別型欄位為敏感欄位，各執行一輪三攻擊與 CAP，取風險最高的結果。')}
 												<strong>{translate('step2.dp_risk_sensitive_auto_time', { count: autoRiskSensitiveCandidatesCount, defaultValue: `執行時間約為點選 1 個敏感欄位時的 ${autoRiskSensitiveCandidatesCount} 倍。` })}</strong>
-												{translate('step2.dp_risk_sensitive_auto_hint', '建議在表格「敏感欄位」欄點選真正需要保護的欄位（例如疾病），結果較有意義，且點選幾個就只執行幾輪。')}
+												{translate('step2.dp_risk_sensitive_auto_hint', '建議於表格「敏感欄位」欄點選真正須保護之欄位（例如疾病），結果較具意義，且點選幾個欄位即執行幾輪。')}
 											</span>
 										}
 									/>

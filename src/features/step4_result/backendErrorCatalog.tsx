@@ -60,7 +60,12 @@ export const BACKEND_ERROR_CODE_CATEGORY_MAP: Record<string, { status: number; c
     // 500：伺服器自身的問題，調整請求內容無法解決
     ERR_INTERNAL: { status: 500, category: '系統內部錯誤' },
     // ★ 2026-11-02：使用者按「取消運算」後，後端在下一個斷點停下並回 499（沿用 nginx「用戶端關閉請求」）
-    ERR_CANCELLED: { status: 499, category: '已取消運算' }
+    ERR_CANCELLED: { status: 499, category: '已取消運算' },
+    // ★ 2026-12-01：非同步任務與分塊上傳（後端 api/jobs_router）
+    ERR_BUSY: { status: 429, category: '伺服器忙碌（佇列或暫存空間已滿）' },
+    ERR_JOB_NOT_FOUND: { status: 404, category: '運算任務不存在（已過期或伺服器重新啟動）' },
+    ERR_JOB_NOT_READY: { status: 409, category: '運算任務尚未完成' },
+    ERR_UPLOAD_INCOMPLETE: { status: 400, category: '分塊上傳尚未收齊' }
 };
 
 // 找不到對應錯誤碼、或後端連 error_code 都沒回傳時（例如反向代理層直接擋下的錯誤），
@@ -77,7 +82,7 @@ export const GENERIC_HTTP_STATUS_FALLBACK_MESSAGE: Record<number, string> = {
     502: '連線通道無法連到後端服務。',
     503: '後端服務暫時無法使用。',
     504: '後端處理超過等待時間，連線已中斷。',
-    524: '後端處理超過 120 秒，連線通道已中斷（Cloudflare 524）。',
+    524: '後端處理超過約 100 秒，連線通道已中斷（Cloudflare 524）。',
     530: '連線通道目前無法使用（Cloudflare 530）。'
 };
 
@@ -145,7 +150,12 @@ export const BACKEND_ERROR_CODE_USER_FRIENDLY_MAP: Record<string, { headline: st
     ERR_ACCOUNT_LOCKED: { headline: '帳號暫時鎖定', defaultAdvice: '登入失敗次數過多，請稍後再試，或請系統管理員重設密碼。' },
     ERR_AUTH_DISABLED: { headline: '登入功能尚未啟用', defaultAdvice: '這是系統環境設定問題，請聯絡系統管理員。' },
     // ★ 2026-11-02：後端 499（使用者取消運算）
-    ERR_CANCELLED: { headline: '已取消運算', defaultAdvice: '可調整設定後按「重新運算」再執行一次。' }
+    ERR_CANCELLED: { headline: '已取消運算', defaultAdvice: '可調整設定後按「重新運算」再執行一次。' },
+    // ★ 2026-12-01：非同步任務與分塊上傳
+    ERR_BUSY: { headline: '伺服器目前忙碌', defaultAdvice: '伺服器正在處理其他人的運算，或暫存空間已滿。請等幾分鐘後按「重新計算」；不要連續重按。' },
+    ERR_JOB_NOT_FOUND: { headline: '運算任務不見了', defaultAdvice: '伺服器可能剛重新啟動（或記憶體不足被系統結束），進行中的運算已中斷，或結果已過期。請按「重新計算」再執行一次；若反覆發生，請聯絡系統管理員檢查伺服器記憶體。' },
+    ERR_JOB_NOT_READY: { headline: '運算還沒完成', defaultAdvice: '請稍候；若畫面卡住，請按「重新計算」。' },
+    ERR_UPLOAD_INCOMPLETE: { headline: '資料上傳沒有完整送達', defaultAdvice: '網路可能中斷了。請按「重新計算」重新上傳一次。' }
 };
 
 export const GENERIC_HTTP_STATUS_USER_FRIENDLY_HEADLINE: Record<number, string> = {
@@ -169,8 +179,8 @@ export const GENERIC_HTTP_STATUS_USER_FRIENDLY_ADVICE: Record<number, string> = 
     499: '可調整設定後按「重新運算」再執行一次。',
     502: '請稍候 1～2 分鐘再試一次；若持續發生，請聯絡系統管理員確認後端服務與連線通道是否正常。',
     503: '請稍候幾分鐘再試一次；若持續發生，請聯絡系統管理員。',
-    504: '後端通常仍會繼續把這一筆算完，請等幾分鐘再按「重新計算」，不要連續重按，以免排隊拖慢所有人。若使用差分隱私，且有欄位使用 (ε, δ)-DP、ε 很小，運算會非常久，建議在「隱私設定」把該欄改為 ε-DP 或調大 ε。',
-    524: '後端通常仍會繼續把這一筆算完，請等幾分鐘再按「重新計算」，不要連續重按，以免排隊拖慢所有人。若使用差分隱私，且有欄位使用 (ε, δ)-DP、ε 很小，運算會非常久，建議在「隱私設定」把該欄改為 ε-DP 或調大 ε。',
+    504: '後端通常仍會繼續完成該筆運算，請等候數分鐘後再按「重新計算」，勿連續重複點按，以免排隊而拖延其他使用者之運算。若使用差分隱私，且有欄位採用 (ε, δ)-DP 而 ε 甚小，運算時間將極長，建議於「隱私設定」將該欄改為 ε-DP 或調大 ε。',
+    524: '後端通常仍會繼續完成該筆運算，請等候數分鐘後再按「重新計算」，勿連續重複點按，以免排隊而拖延其他使用者之運算。若使用差分隱私，且有欄位採用 (ε, δ)-DP 而 ε 甚小，運算時間將極長，建議於「隱私設定」將該欄改為 ε-DP 或調大 ε。',
     530: '連線通道可能正在重新連線，請稍候 1～2 分鐘後重新整理頁面再試；若持續發生，請聯絡系統管理員。'
 };
 
@@ -292,7 +302,9 @@ export const DEBUG_PANEL_ERROR_CODE_OPTIONS: { code: string; sampleMessage: stri
             '建議提高間接識別碼欄位的泛化程度（類別／日期欄位調高層級、數值欄位放寬區間），預期能將抑制比例降低至安全上限內。'
         ]
     },
-    { code: 'ERR_INTERNAL', sampleMessage: 'Internal Server Error' }
+    { code: 'ERR_INTERNAL', sampleMessage: 'Internal Server Error' },
+    { code: 'ERR_BUSY', sampleMessage: '伺服器暫存空間不足（上限 2048 MB，已用 1900 MB）。請稍後再試，或等其他人的運算完成。' },
+    { code: 'ERR_JOB_NOT_FOUND', sampleMessage: '找不到這個運算任務（可能已過期，或伺服器已重新啟動）。' }
 ];
 
 /**

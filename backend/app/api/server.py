@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -9,11 +10,13 @@ from app.api.auth_router import router as auth_router
 from app.api.compute import build_cancel_router
 from app.api.deid_router import router as deid_router
 from app.api.errors import register_error_handlers, register_upload_limit
+from app.api.jobs_router import router as jobs_router
 from app.api.preprocess_router import router as preprocess_router
 from app.api.processing_guard import register_processing_logging, require_processing_user
 from app.api.risk_router import router as risk_router
 from app.api.system_router import router as system_router
 from app.api.users_router import router as users_router
+from app.core.jobs import sweep_forever
 from app.core.logging_setup import configure_logging
 from app.core.settings import DEFAULT_SALT_ENV, get_allowed_hosts, get_cors_origins, get_default_salt
 from app.governance.token import log_availability
@@ -39,13 +42,18 @@ async def lifespan(_app: FastAPI):
     # 會員端點可不可用，在啟動當下就講一次——否則要等到有人來登入收到 503
     # 才會發現金鑰沒設，而那個人看到的訊息並不會告訴他缺的是什麼。
     log_availability()
-    yield
+    # ★ 2026-12-01：非同步任務／分塊上傳的記憶體暫存，定期清掃過期項目（見 core/jobs）
+    sweeper = asyncio.create_task(sweep_forever())
+    try:
+        yield
+    finally:
+        sweeper.cancel()
 
 
 app = FastAPI(
     title="通用資料去識別化與隱私保護 API 系統",
     description="提供資料前處理、K-匿名化、差分隱私、再識別風險評估與會員帳號管理服務。",
-    version="2.0.0",
+    version="2.0.1",
     lifespan=lifespan,
 )
 
@@ -73,7 +81,7 @@ def register_cross_origin_policy(target_app: FastAPI) -> None:
             allow_methods=["*"],
             allow_headers=["*"],
             # ★ TTC 2026-10-29：前端需讀取的回應標頭（同源部署不受影響；跨網域時才需要）
-            expose_headers=["X-Run-Id", "X-Quality-Report", "X-Budget-Report", "Content-Disposition", "Retry-After"],
+            expose_headers=["X-Run-Id", "X-Quality-Report", "X-Budget-Report", "Content-Disposition", "Retry-After", "Content-Range", "Accept-Ranges"],
         )
     allowed_hosts = get_allowed_hosts()
     if allowed_hosts:
@@ -88,6 +96,8 @@ _processing_auth = [Depends(require_processing_user)]
 app.include_router(preprocess_router, prefix="/api/v1", dependencies=_processing_auth)
 app.include_router(deid_router, prefix="/api/v1", dependencies=_processing_auth)
 app.include_router(risk_router, prefix="/api/v1", dependencies=_processing_auth)
+# ★ 2026-12-01：非同步任務與分塊上傳（讓大資料經公開通道也不被約 100 秒的單請求限制中斷），見 api/jobs_router
+app.include_router(jobs_router, prefix="/api/v1", dependencies=_processing_auth)
 # ★ TTC 2026-10-31：取消進行中的運算（見 api/compute）
 app.include_router(build_cancel_router(require_processing_user), prefix="/api/v1")
 app.include_router(auth_router, prefix="/api/v1")
@@ -101,5 +111,5 @@ def read_root():
     return {
         "status": "online",
         "service": "Open-PETs backend system",
-        "version": "2.0.0",
+        "version": "2.0.1",
     }

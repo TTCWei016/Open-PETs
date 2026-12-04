@@ -32,7 +32,7 @@ type HelpIconRenderer = (tooltip: ReactNode) => ReactNode;
 
 // ★ 2026-11-04：L1／L2／L3 改為通過／不通過（依 Anonymeter 與 PETsARD，門檻見 utils/riskLevel.ts）
 const RISK_VERDICT_TEXT: Record<1 | 2, string> = {
-    1: '依本次評估，資料被認出、被對上或被猜出敏感資料的風險都低於門檻。',
+    1: '依本次評估，資料遭識別個人、與其他資料連結或推知敏感資料之風險，均低於門檻。',
     2: '有風險達到或超過門檻，不建議對外提供；請針對下方最高的一項調整設定後重新運算。',
 };
 
@@ -119,7 +119,7 @@ export function RiskSummaryCard({ summary, rows, colors, helpIcon }: {
                     verdictText={RISK_VERDICT_TEXT[info.level]}
                     helpIcon={helpIcon}
                     // ★ 2026-11-04 使用者要求：說明改為沒有背景知識也看得懂的白話，且要短（方法與出處見 utils/riskLevel.ts）
-                    helpTooltip={`模擬攻擊者對處理後的資料試三件事：認出是誰、對上其他資料、猜出敏感資料。三項（已扣掉亂猜）每 100 次成功都不到 ${thresholdPct.replace('%', '')} 次才通過。目前最高：${summary.driver.label}。`}
+                    helpTooltip={`模擬攻擊者對處理後資料嘗試三項攻擊：識別個人、與其他資料連結、推知敏感資料。三項（已扣除隨機猜測基線）每 100 次嘗試之成功次數，均須低於 ${thresholdPct.replace('%', '')} 次方為通過。目前最高：${summary.driver.label}。`}
                     colors={colors}
                 />
             )}

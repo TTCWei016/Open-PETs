@@ -7,7 +7,7 @@
  * 與 utils/pipelineConfig.ts 的匯出邏輯互為反向，往返測試見 __tests__/backendConfigFormat.test.ts。
  */
 import type { DPField } from '../store/useWorkspaceStore';
-import { mapOutOfBoundsStrategyFromBackend, normalizeDpDatetimeNoiseUnit, clampDpNoiseStep, DEFAULT_DATETIME_LOWER_BOUND_DATE } from './dpFieldHelpers';
+import { mapOutOfBoundsStrategyFromBackend, normalizeDpDatetimeNoiseUnit, clampDpNoiseStep, resolveDpAcceptableErrorPercent, DEFAULT_DATETIME_LOWER_BOUND_DATE } from './dpFieldHelpers';
 
 /** 與 DifferentialPrivacyMapping.tsx 相同的預設值 */
 export const DP_IMPORT_DEFAULT_EPSILON_BUDGET = 1.0;
@@ -20,6 +20,7 @@ export interface BackendDpColumnBudget {
     sensitivity?: number; allowed_categories?: string;
     clipping_bounds?: [number, number]; minimum_unit?: number; out_of_bounds_strategy?: string;
     time_clipping_bounds?: [string, string]; time_out_of_bounds_strategy?: string; noise_step?: number; noise_unit?: string;
+    acceptable_error_percent?: number;
 }
 
 /**
@@ -97,6 +98,8 @@ export const parseBackendDpColumnBudgets = (
         noiseUnit: calcNoiseUnit,
         outOfBoundsStrategy: calcOutOfBoundsStrategy,
         isDateTime: mappedFieldTypeValue === 'Numeric' ? isImportedDateTimeType : undefined,
-        sensitivity: mappedFieldTypeValue === 'Numeric' && typeof budgetItem.sensitivity === 'number' && budgetItem.sensitivity > 0 ? budgetItem.sensitivity : undefined
+        sensitivity: mappedFieldTypeValue === 'Numeric' && typeof budgetItem.sensitivity === 'number' && budgetItem.sensitivity > 0 ? budgetItem.sensitivity : undefined,
+        // 可接受誤差（選填）：沒給或不合法就當未設定
+        acceptableErrorPercent: resolveDpAcceptableErrorPercent(budgetItem.acceptable_error_percent)
     };
 });

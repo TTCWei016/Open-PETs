@@ -286,7 +286,7 @@ export default function KAnonymityRules(): React.ReactElement
             {
                 setStepValidationAction(false, translate(
                     'step3.error_l_exceeds_sensitive_distinct',
-                    '敏感欄位「{{column}}」只有 {{count}} 種不同的值，任何群組都湊不出 {{l}} 種，l 設為 {{l}} 一定無法通過。請把 l 調到 {{count}} 以下，或回 Step2 確認敏感欄位是否選對。',
+                    '敏感欄位「{{column}}」僅有 {{count}} 種相異之值，任何群組均無法達到 {{l}} 種，l 設為 {{l}} 必定無法通過。請將 l 調整至 {{count}} 以下，或返回 Step2 確認敏感欄位之選取是否正確。',
                     { l: currentLValue, column: sensitiveColumnDistinctCountInfo.columnName, count: sensitiveColumnDistinctCountInfo.distinctCount }
                 ));
 
@@ -806,9 +806,9 @@ export default function KAnonymityRules(): React.ReactElement
         { key: 'level', label: translate('step3.plain_sum_level', '保護強度'), value: protectionLevelLabelText, color: protectionLevelColor },
         {
             key: 'guess',
-            label: translate('step3.plain_sum_guess_short', '被認出機率'),
+            label: translate('step3.plain_sum_guess_short', '再識別機率'),
             value: translate('step3.plain_sum_guess_value', '≤ {{pct}}', { pct: guessChancePercentText }),
-            tooltip: translate('step3.plain_sum_guess_tip', '每群至少 {{k}} 筆資料在可識別欄位上完全相同，僅憑這些欄位，猜中是其中哪一筆的機會不超過 1/{{k}}。', { k: currentKValue })
+            tooltip: translate('step3.plain_sum_guess_tip', '每群至少 {{k}} 筆資料於間接識別欄位上完全相同，僅憑這些欄位，指認出其中特定一筆之機率不超過 1/{{k}}。', { k: currentKValue })
         },
         {
             key: 'suppress',
@@ -900,9 +900,9 @@ export default function KAnonymityRules(): React.ReactElement
                             <DatasetScaleHint mode="k-anonymity" rowCount={datasetProfileSnapshot ? datasetRowCountValue : 0} kValue={currentKValue} />
                         </div>
 
-                        {/* ② 湊不滿 K 筆的資料 */}
+                        {/* ② 不足 K 筆之群組 */}
                         <div style={sectionCardStyle} data-testid="kanon-plain-suppression">
-                            {renderSectionHeader('2', translate('step3.plain_sec2_title', '湊不滿 K 筆的資料'), undefined, translate('step3.suppress_method_tooltip'))}
+                            {renderSectionHeader('2', translate('step3.plain_sec2_title', '不足 K 筆之群組'), undefined, translate('step3.suppress_method_tooltip'))}
 
                             <div role="radiogroup" aria-label={translate('step3.suppress_method')} style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                                 {renderChoiceCard({
@@ -1016,7 +1016,7 @@ export default function KAnonymityRules(): React.ReactElement
                                 <span style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center', width: 24, height: 24, borderRadius: '50%', background: token.colorFillSecondary, color: token.colorText, fontSize: scaleFontSize(13), flexShrink: 0 }}>3</span>
                                 <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 8, fontSize: scaleFontSize(16), fontWeight: 700, color: token.colorText }}>
                                     {translate('step3.plain_sec3_title', '進階：敏感資料保護')}
-                                    {helpIcon(translate('step3.plain_sec3_tip', '檢查每一群的敏感資料（例如病名）是否夠多樣，避免整群都一樣而被猜出。一般情況可不設定。'))}
+                                    {helpIcon(translate('step3.plain_sec3_tip', '檢查每一群之敏感資料（例如病名）是否具足夠之多樣性，避免整群取值相同而遭推知。一般情況可不設定。'))}
                                     {isAnyLtCheckEnabledStatus && <Tag color="green">{translate('step3.plain_enabled', '已啟用')}</Tag>}
                                     {(removedSensitiveLtConflictMessageText || maskedSensitiveLtConflictMessageText) && <Tag color="orange">{translate('step3.plain_needs_check', '需確認')}</Tag>}
                                 </span>
@@ -1063,7 +1063,7 @@ export default function KAnonymityRules(): React.ReactElement
                                                         : translate('step3.l_max_hint_default_v2', '上限 {{max}}（l 不可大於 K）。尚未設定敏感欄位或尚未載入資料，無法檢查敏感欄位有幾種值。', { max: effectiveMaxLValue }))}
                                                 </div>
                                                 {isLExceedsSensitiveDistinctStatus && sensitiveColumnDistinctCountInfo && (
-                                                    <div data-testid="l-exceeds-sensitive-distinct" style={{ marginTop: 4, color: token.colorError, fontSize: scaleFontSize(12) }}><WarningOutlined style={{ marginRight: 4 }} />{translate('step3.error_l_exceeds_sensitive_distinct', '敏感欄位「{{column}}」只有 {{count}} 種不同的值，任何群組都湊不出 {{l}} 種，l 設為 {{l}} 一定無法通過。請把 l 調到 {{count}} 以下，或回 Step2 確認敏感欄位是否選對。', { l: currentLValue, column: sensitiveColumnDistinctCountInfo.columnName, count: sensitiveColumnDistinctCountInfo.distinctCount })}</div>
+                                                    <div data-testid="l-exceeds-sensitive-distinct" style={{ marginTop: 4, color: token.colorError, fontSize: scaleFontSize(12) }}><WarningOutlined style={{ marginRight: 4 }} />{translate('step3.error_l_exceeds_sensitive_distinct', '敏感欄位「{{column}}」僅有 {{count}} 種相異之值，任何群組均無法達到 {{l}} 種，l 設為 {{l}} 必定無法通過。請將 l 調整至 {{count}} 以下，或返回 Step2 確認敏感欄位之選取是否正確。', { l: currentLValue, column: sensitiveColumnDistinctCountInfo.columnName, count: sensitiveColumnDistinctCountInfo.distinctCount })}</div>
                                                 )}
                                                 {isKLessThanLStatus && (
                                                     <div style={{ marginTop: 4, color: token.colorError, fontSize: scaleFontSize(12) }}><WarningOutlined style={{ marginRight: 4 }} />{kLessThanLConflictMessageText}</div>

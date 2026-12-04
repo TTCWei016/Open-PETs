@@ -18,7 +18,7 @@ export const DpUtilityCard: React.FC<{ result: DpUtilityResult }> = ({ result })
                 type="info"
                 showIcon
                 style={{ marginBottom: 12 }}
-                title={translate('step4.dp_utility.note', '比較處理前後每個加噪欄位，看雜訊讓資料變了多少。這只是逐欄的統計比較，僅供參考：資料能不能用取決於分析目的；欄位之間的關聯（例如年齡與生日是否互相矛盾）不在這裡檢查。偏差程度以主要指標 ≤ 5% 為小、≤ 20% 為中、> 20% 為大。')}
+                title={translate('step4.dp_utility.note', '比較處理前後每個加噪欄位，看雜訊讓資料變了多少。這只是逐欄的統計比較，僅供參考：資料能不能用取決於分析目的；欄位之間的關聯（例如年齡與生日是否互相矛盾）不在這裡檢查。偏差程度以主要指標 ≤ 5% 為小、≤ 20% 為中、> 20% 為大；若在 Step 3 設了某欄的「可接受誤差」，該欄改以「超過可接受誤差才標紅」判定。')}
             />
             {result.largeDeviationColumns.length > 0 && (
                 <Alert
@@ -40,8 +40,16 @@ export const DpUtilityCard: React.FC<{ result: DpUtilityResult }> = ({ result })
                     { title: translate('step4.dp_utility.col_epsilon', 'ε'), dataIndex: 'epsilon', width: '8%', render: (epsilon?: number) => (epsilon === undefined ? '—' : String(Number(epsilon.toFixed(4)))) },
                     { title: translate('step4.dp_utility.col_change', '資料變化'), key: 'change', render: (_: unknown, row: DpColumnUtility) => describeDpColumnUtility(row) },
                     {
-                        title: translate('step4.dp_utility.col_level', '偏差程度'), dataIndex: 'level', width: '12%',
-                        render: (level: DpDeviationLevel) => <Tag color={LEVEL_COLORS[level]}>{DP_DEVIATION_LABELS[level]}</Tag>
+                        title: translate('step4.dp_utility.col_acceptable', '可接受誤差'), key: 'acceptable', width: '11%',
+                        render: (_: unknown, row: DpColumnUtility) => (row.acceptablePercent === undefined ? '—' : `${Number(row.acceptablePercent.toFixed(2))}%`)
+                    },
+                    {
+                        title: translate('step4.dp_utility.col_level', '偏差程度'), dataIndex: 'level', width: '16%',
+                        render: (level: DpDeviationLevel, row: DpColumnUtility) => (
+                            <Tag color={LEVEL_COLORS[level]}>
+                                {row.exceedsTolerance ? translate('step4.dp_utility.exceeds_acceptable', '超過可接受誤差') : DP_DEVIATION_LABELS[level]}
+                            </Tag>
+                        )
                     },
                 ]}
             />

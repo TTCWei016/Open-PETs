@@ -3,26 +3,26 @@ title: 安裝教學（完整參考）
 weight: 3
 ---
 
-適用版本：Open-PETs **2.0.0**（前端與後端在同一個 Docker 映像檔）｜環境：Windows 10／11＋Docker Desktop，附 Linux 指令
+適用版本：Open-PETs **2.0.1**（前端與後端在同一個 Docker 映像檔）｜環境：Windows 10／11＋Docker Desktop，附 Linux 指令
 
 {{< callout type="info" >}}
 **首次安裝或不熟悉指令操作者，請參閱[新手快速上手](../quickstart/)。** 該頁以問答式安裝工具（`open-pets.ps1`／`open-pets.sh`）完成安裝與模式切換。本頁為供資訊人員使用的**完整參考**：手動做法、進階設定、更新、備份、驗證與授權。
 {{< /callout >}}
 
 {{< callout type="warning" >}}
-**安裝時須指定映像檔編號，現行編號為 `2.0.0`。** 系統不提供 `latest`，編號須與實際存在的版本一致。可用編號以 [GitHub Releases](https://github.com/TTCWei016/Open-PETs/releases) 所列為準。
+**安裝時須指定映像檔編號，現行編號為 `2.0.1`。** 系統不提供 `latest`，編號須與實際存在的版本一致。可用編號以 [GitHub Releases](https://github.com/TTCWei016/Open-PETs/releases) 所列為準。
 {{< /callout >}}
 
-### 版本號怎麼填
+### 版本編號之填寫方式
 
 文中的 `<版本>` 須替換為**實際存在的版本號**：請至 [Releases 頁](https://github.com/TTCWei016/Open-PETs/releases)查閱欲安裝的版本。
 
 | Releases 頁上的欄位 | 應填入的版本號 |
 | --- | --- |
-| 標題 `Open-PETs 2.0.0`（標籤 `v2.0.0`） | `2.0.0`（**不含開頭的 v**） |
+| 標題 `Open-PETs 2.0.1`（標籤 `v2.0.1`） | `2.0.1`（**不含開頭的 v**） |
 
 - 每次安裝或更新均須指定明確的版本號，系統不提供 `latest`。
-- 離線交付包的檔名也帶同一個版本，例如 `open-pets-app_2.0.0.tar.gz`。
+- 離線交付包的檔名也帶同一個版本，例如 `open-pets-app_2.0.1.tar.gz`。
 
 ## 1. 架構
 
@@ -42,7 +42,7 @@ weight: 3
 
 - 前端與後端在**同一個容器、同一個埠（8080）**，不需要另外裝 nginx、Python 或 Node.js。
 - 容器預設只綁本機（`127.0.0.1`）。要讓同一個內網的其他電腦連入，見[第 9 節](#9-開放給其他電腦內網)。
-- 第一次啟動會自動產生雜湊鹽值與簽章金鑰，存在磁碟區的 `/data/.secrets.env`，**無須自行準備金鑰**。
+- 首次啟動時自動產生雜湊鹽值與簽章金鑰，存放於磁碟區之 `/data/.secrets.env`，**無須自行準備金鑰**。
 
 ## 2. 選擇取得方式
 
@@ -54,7 +54,7 @@ weight: 3
 | 更新 | `docker compose pull` | 換新的 tar.gz，`docker load` | 重新建置 |
 | 章節 | [第 4 節](#4-方式一容器映像檔ghcr) | [第 5 節](#5-方式二離線安裝) | [第 6 節](#6-方式三原始碼) |
 
-三種方式拿到的是同一個版本。查映像檔對應哪個原始碼 commit：
+三種方式取得者為同一版本。查映像檔對應哪個原始碼 commit：
 
 ```powershell
 docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.revision"}}' open-pets-app:<版本>
@@ -64,9 +64,10 @@ docker image inspect --format '{{index .Config.Labels "org.opencontainers.image.
 
 | 需求 | 說明 |
 | --- | --- |
-| 作業系統 | Windows 10／11（64 位元）或 Linux。只提供 x86_64（amd64）映像檔，不支援 ARM |
+| 作業系統與處理器 | Windows 10／11（64 位元）或 Linux；處理器須為 x86_64（AMD64）。目前僅提供 AMD64 映像檔，不提供 ARM64 |
 | Docker | Windows：安裝 Docker Desktop（選用 WSL 2），開啟後左下角顯示 **Engine running**。Linux：Docker Engine＋Compose 外掛 |
 | 磁碟 | 映像檔約 1 GB；資料另計，大檔案的處理暫存也放在資料磁碟區，請預留空間 |
+| 記憶體 | 資料量越大，所需記憶體越多。100 萬筆實測容器峰值約 2.5 GiB；500 萬筆建議 Docker 可用記憶體 10 GB 以上（實測峰值約 7 GiB）。Docker Desktop（WSL 2）預設僅取用主機記憶體之一半，不足時應調高 |
 | 網路 | 只有方式一、三需要。方式二安裝時不需要網路 |
 
 確認 Docker 可用：
@@ -79,7 +80,7 @@ docker compose version
 先建立一個**全新的**安裝資料夾，之後的 `docker-compose.yml`、`.env` 都放這裡：
 
 {{< callout type="warning" >}}
-**不要用已在使用的資料夾。** 先前的安裝（兩容器架構）把 `C:\open-pets\.env`（鹽值與金鑰）放在 `C:\open-pets`；在同一資料夾放新的 `.env` 會**覆蓋掉舊的鹽值與金鑰**，之後的雜湊結果就對不上以前的資料。下面一律用新名稱 `open-pets-app`。
+**不得使用已在使用之資料夾。** 先前的安裝（兩容器架構）將 `C:\open-pets\.env`（鹽值與金鑰）存放於 `C:\open-pets`；於同一資料夾放置新的 `.env` 將**覆蓋既有之鹽值與金鑰**，之後之雜湊結果即無法與既有資料比對。下列一律使用新名稱 `open-pets-app`。
 {{< /callout >}}
 
 {{< tabs >}}
@@ -109,19 +110,19 @@ mkdir -p ~/open-pets-app && cd ~/open-pets-app
     {{< tabs >}}
     {{< tab name="Windows（PowerShell）" >}}
     ```powershell
-    $v = '2.0.0'
+    $v = '2.0.1'
     Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/docker-compose.yml" -OutFile docker-compose.yml
     ```
     {{< /tab >}}
     {{< tab name="Linux（bash）" >}}
     ```bash
-    v=2.0.0
+    v=2.0.1
     curl -fsSLO "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/docker-compose.yml"
     ```
     {{< /tab >}}
     {{< /tabs >}}
 
-2. 建立 `.env`（兩行：映像檔位置與版本）。用指令建立，不要用記事本另存（容易變成 `.env.txt` 或帶 BOM，compose 會讀不到）：
+2. 建立 `.env`（兩行：映像檔位置與版本）。以指令建立，不得以記事本另存（易變成 `.env.txt` 或帶 BOM，致 compose 無法讀取）：
 
     {{< tabs >}}
     {{< tab name="Windows（PowerShell）" >}}
@@ -241,14 +242,14 @@ mkdir -p ~/open-pets-app && cd ~/open-pets-app
     {{< tabs >}}
     {{< tab name="Windows（PowerShell）" >}}
     ```powershell
-    $v = '2.0.0'
+    $v = '2.0.1'
     Expand-Archive .\open-pets-source_$v.zip -DestinationPath .
     cd .\open-pets
     ```
     {{< /tab >}}
     {{< tab name="Linux（bash）" >}}
     ```bash
-    v=2.0.0
+    v=2.0.1
     unzip open-pets-source_$v.zip
     cd open-pets
     ```
@@ -260,14 +261,14 @@ mkdir -p ~/open-pets-app && cd ~/open-pets-app
     {{< tabs >}}
     {{< tab name="Windows（PowerShell）" >}}
     ```powershell
-    $v = '2.0.0'
+    $v = '2.0.1'
     git clone --branch v$v --depth 1 https://github.com/TTCWei016/Open-PETs.git open-pets
     cd .\open-pets
     ```
     {{< /tab >}}
     {{< tab name="Linux（bash）" >}}
     ```bash
-    v=2.0.0
+    v=2.0.1
     git clone --branch v$v --depth 1 https://github.com/TTCWei016/Open-PETs.git open-pets
     cd open-pets
     ```
@@ -313,7 +314,7 @@ mkdir -p ~/open-pets-app && cd ~/open-pets-app
     {{< /tabs >}}
 
 {{< callout type="info" >}}
-自己重建的映像檔，digest 一定與官方不同（前端打包工具每次輸出的檔名雜湊都可能不一樣，功能相同）。要確認拿到的是官方版本，請用方式一的 digest 與簽章，或方式二的 SHA256，不要拿重建的結果去比對。
+自行重建之映像檔，其 digest 必與官方版本不同（前端打包工具每次輸出之檔名雜湊均可能不同，功能相同）。確認所取得者為官方版本時，應使用方式一之 digest 與簽章，或方式二之 SHA256，不得以重建之結果比對。
 {{< /callout >}}
 
 替換 fpdf2（LGPL-3.0）等元件：修改 `backend/pyproject.toml`，在 `backend/` 執行 `uv lock`，再重新建置。細節見 `REBUILD.md`。
@@ -383,7 +384,7 @@ docker compose up -d
 
 ### 用安裝工具切換，或手動切換
 
-**用安裝工具（建議）：** 在安裝資料夾執行 `.\open-pets.ps1 mode local` 或 `mode lan`（Linux 用 `./open-pets.sh`）。工具會改好 `.env` 與設定檔並重啟，資料不會不見。細節見[新手快速上手的第 5 步](../quickstart/#第-5-步切換模式)。
+**用安裝工具（建議）：** 在安裝資料夾執行 `.\open-pets.ps1 mode local` 或 `mode lan`（Linux 用 `./open-pets.sh`）。工具將修改 `.env` 與設定檔並重新啟動，資料不致遺失。細節見[新手快速上手的第 5 步](../quickstart/#第-5-步切換模式)。
 
 **手動：** 工具實際上僅在 `.env` 寫入下列各行，之後直接執行 `docker compose up -d` 即會套用正確的設定檔，無須每次輸入冗長的 `-f` 參數：
 
@@ -516,7 +517,7 @@ cat .env
 
 - **建議把主機 IP 固定下來**（路由器的 DHCP 保留，或在主機設固定 IP）。IP 變了，憑證與使用者的書籤都要跟著改。
 - 查主機 IP：Windows 執行 `ipconfig`，找「IPv4 位址」；Linux 執行 `hostname -I`。
-- 在安裝資料夾的 `.env` 加入這份清單（逗號分隔，**逗號前後不要空格**），**使用者會輸入的每個網址都要列**：
+- 在安裝資料夾的 `.env` 加入這份清單（逗號分隔，**逗號前後不得有空格**），**使用者將輸入之每個網址均須列入**：
 
     ```text
     OPEN_PETS_ALLOWED_HOSTS=192.168.1.20,pets-server
@@ -555,14 +556,14 @@ cat .env
 {{< tabs >}}
 {{< tab name="Windows（PowerShell）" >}}
 ```powershell
-$v = '2.0.0'
+$v = '2.0.1'
 Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/docker-compose.lan.yml" -OutFile docker-compose.lan.yml
 Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/Caddyfile.lan" -OutFile Caddyfile.lan
 ```
 {{< /tab >}}
 {{< tab name="Linux（bash）" >}}
 ```bash
-v=2.0.0
+v=2.0.1
 curl -fsSLO "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/docker-compose.lan.yml"
 curl -fsSLO "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/Caddyfile.lan"
 ```
@@ -665,7 +666,7 @@ Test-NetConnection 192.168.1.20 -Port 443
 3. 使用者開啟 `https://192.168.1.20`，網址列應顯示鎖頭，出現登入頁。**網址須替換為實際使用的網址**，即 [9-1](#9-1-先決定使用者輸入的網址) 填入 `OPEN_PETS_ALLOWED_HOSTS` 的其中一個（使用安裝工具時為 `mode lan -Hosts` 所帶的值）。**必須使用 `https://`**，僅輸入 IP 會走 `http://`（80 埠無服務）而逾時；輸入清單中沒有的網址，會得到 400 `Invalid host header` 或憑證名稱不符。
 
 {{< callout type="warning" >}}
-**根憑證的私鑰在主機的 `caddy-data` 磁碟區，請當作機密保管，也要一起備份。** 主機換新、重裝或 `caddy-data` 遺失後，Caddy 會產生新的根憑證，所有使用者電腦都得重新信任。**不要把根憑證放到網際網路上讓人下載安裝**，信任它的電腦會相信這個 CA 簽發的任何憑證。
+**根憑證的私鑰在主機的 `caddy-data` 磁碟區，應列為機密保管，並一併備份。** 主機更換、重裝或 `caddy-data` 遺失後，Caddy 將產生新的根憑證，所有使用者電腦均須重新信任。**不得將根憑證置於網際網路供人下載安裝**，信任該憑證之電腦將信任此 CA 簽發之任何憑證。
 {{< /callout >}}
 
 ### 9-5. 憑證的更新
@@ -707,12 +708,12 @@ docker compose up -d
 
 **以 `online` 設定安裝的資料夾：**
 
-1. 在安裝資料夾執行 `.\open-pets.ps1 mode lan -Hosts 內網IP`（Linux：`./open-pets.sh mode lan --hosts 內網IP`），或只有這台電腦用的話執行 `mode local`。工具會改好 `.env`、下載需要的設定檔並重啟，**資料（帳號、處理紀錄、稽核紀錄、金鑰）不會不見**。
+1. 在安裝資料夾執行 `.\open-pets.ps1 mode lan -Hosts 內網IP`（Linux：`./open-pets.sh mode lan --hosts 內網IP`），或僅供本機使用時執行 `mode local`。工具將修改 `.env`、下載所需之設定檔並重新啟動，**資料（帳號、處理紀錄、稽核紀錄、金鑰）不致遺失**。
 2. 未使用安裝工具時：把 `.env` 的 `OPEN_PETS_MODE` 改成 `lan`、`COMPOSE_FILE` 改成 `docker-compose.yml:docker-compose.lan.yml`，並補上 `docker-compose.lan.yml` 與 `Caddyfile.lan`。依序進行：先依 [9-2](#9-2-取得設定檔並啟動) 下載兩個檔案，再執行 [8 的「切換為內網」](#用安裝工具切換或手動切換)指令。
 3. 映像檔若仍以 `OPEN_PETS_MODE=online` 啟動，會拒絕啟動並說明上面的做法，不會悄悄改變對網路的開放範圍。
 4. 安裝工具的 `update` 遇到這類資料夾時，會先提示切換模式，再進行更新。
 
-**要讓貴單位外面的人使用**：本專案不提供這種模式，也不提供對外網域的反向代理範例與支援。若仍要自行對外開放，請由貴單位資訊人員另行評估網域、憑證、HTTPS、防護與存取控制，並自行承擔對外開放的資安責任；應用程式本身的 8080 不要直接對外開放。
+**要讓貴單位外面的人使用**：本專案不提供這種模式，也不提供對外網域的反向代理範例與支援。若仍要自行對外開放，請由貴單位資訊人員另行評估網域、憑證、HTTPS、防護與存取控制，並自行承擔對外開放的資安責任；應用程式本身之 8080 埠不得直接對外開放。
 
 ## 10. 更新與退回
 
@@ -782,7 +783,7 @@ docker compose up -d
 需要備份的只有磁碟區 `open-pets-data`：帳號資料庫、處理紀錄、稽核紀錄與自動產生的金鑰。**使用安裝工具最為簡便：** `.\open-pets.ps1 backup`。手動做法如下。
 
 {{< callout type="warning" >}}
-**金鑰與稽核紀錄是一組的，要一起備份，並當作機密保管。** 鹽值（`OPEN_PETS_DEFAULT_SALT`）遺失或變更後，新的雜湊結果就對不上以前的資料；簽章金鑰（`OPEN_PETS_SYSTEM_MASTER_KEY`）變更後，舊的稽核紀錄無法再驗證。內網模式另外要備份 `caddy-data`（根憑證的私鑰）。
+**金鑰與稽核紀錄為一組，應一併備份，並列為機密保管。** 鹽值（`OPEN_PETS_DEFAULT_SALT`）遺失或變更後，新產生之雜湊結果將無法與既有資料比對；簽章金鑰（`OPEN_PETS_SYSTEM_MASTER_KEY`）變更後，既有之稽核紀錄無法再驗證。內網模式另須備份 `caddy-data`（根憑證之私鑰）。
 {{< /callout >}}
 
 下面用映像檔本身執行 `tar`（無須另外下載映像檔，離線環境亦可使用）。磁碟區的實際名稱以 `docker volume ls` 為準，用 compose 啟動時是 `open-pets_open-pets-data`。指令裡的映像檔 `open-pets-app:<版本>`，用方式一（GHCR）時請換成 `ghcr.io/ttcwei016/open-pets-app:<版本>`。
@@ -810,7 +811,7 @@ docker compose start
 {{< /tab >}}
 {{< /tabs >}}
 
-**還原**（到新的磁碟區或新主機；先 `docker compose down`，舊的磁碟區不要沿用）：
+**還原**（到新的磁碟區或新主機；先 `docker compose down`，不得沿用舊的磁碟區）：
 
 {{< tabs >}}
 {{< tab name="Windows（PowerShell）" >}}
@@ -861,7 +862,7 @@ cosign verify ghcr.io/ttcwei016/open-pets-app@sha256:<digest> \
 docker run --rm -v "${PWD}:/w" -w /w gcr.io/projectsigstore/cosign:latest verify-blob --bundle SHA256SUMS.txt.sigstore.json --certificate-identity-regexp '^https://github.com/TTCWei016/Open-PETs/\.github/workflows/docker-image\.yml@refs/tags/v' --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS.txt
 ```
 
-看到 `Verified OK` 就通過。確認清單沒被換掉後，再用 `Get-FileHash` 或 `sha256sum -c` 核對各檔案。
+顯示 `Verified OK` 即為通過。確認清單未遭替換後，再用 `Get-FileHash` 或 `sha256sum -c` 核對各檔案。
 
 - 完全隔離的環境無法驗證簽章，以 `SHA256SUMS.txt`（另一條管道取得的檢查碼）為準。
 - 簽章會記在公開的 Sigstore 透明日誌，其中包含本專案的 GitHub 帳號與 repo 名稱。
@@ -875,7 +876,7 @@ docker run --rm -v "${PWD}:/w" -w /w gcr.io/projectsigstore/cosign:latest verify
 
 ## 14. 移轉到甲方 GitHub 帳號
 
-正式上線時，repo 改放到甲方的 GitHub 帳號。擇一進行：
+正式上線時，repo 將移至甲方之 GitHub 帳號。擇一進行：
 
 **方式 A：GitHub 轉移所有權**（保留 Issues、Actions 設定與星號）
 
@@ -884,7 +885,7 @@ docker run --rm -v "${PWD}:/w" -w /w gcr.io/projectsigstore/cosign:latest verify
 
 **方式 B：複製到甲方新建立的 repo**
 
-1. 甲方在 GitHub 建立空的 repo（不要勾選建立 README）。
+1. 甲方在 GitHub 建立空的 repo（不勾選建立 README）。
 2. 在已 clone 的資料夾推送全部分支與標籤：
 
     ```powershell
@@ -925,8 +926,8 @@ repo 設了兩個 ruleset（Settings → Rules → Rulesets）：
 
 | 名稱 | 保護對象 | 規則 |
 | --- | --- | --- |
-| `protect-main` | `main` 分支 | 不能刪除、不能強制推送；一定要經過 Pull Request，且 `build-and-test`、`backend-tests` 兩個檢查通過才能合併。核准人數設為 0（目前一人維護；有第二位維護者後建議改成 1） |
-| `protect-release-tags` | `v*` 標籤 | 不能刪除、不能改指別處（可以新增）。已發佈的版本與映像檔簽章因此不會被換掉 |
+| `protect-main` | `main` 分支 | 不得刪除、不得強制推送；須經 Pull Request，且 `build-and-test`、`backend-tests` 兩個檢查通過方可合併。核准人數設為 0（目前由一人維護；有第二位維護者後建議改為 1） |
+| `protect-release-tags` | `v*` 標籤 | 不得刪除、不得改指其他位置（得新增）。已發佈之版本與映像檔簽章因此不致遭替換 |
 
 ### 相依套件自動更新（Dependabot）
 

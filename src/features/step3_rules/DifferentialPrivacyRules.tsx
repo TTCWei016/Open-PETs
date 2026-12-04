@@ -21,7 +21,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore, type DPField } from '../../store/useWorkspaceStore';
 import {
 	resolveIsDateTimeDpField, resolveInputNumberStepByDecimals, alignDpBoundsToMinimumUnit, alignDpDateTimeBoundsToNoiseGrid, resolveDpDatetimeNoiseUnit, applyDpDatetimeNoiseUnit, findDpBoundsFinerThanNoiseUnit,
-	DP_DATETIME_NOISE_UNITS, type DpDatetimeNoiseUnit, resolveDpNoiseStepMax, isDpNoiseStepOutOfRange
+	DP_DATETIME_NOISE_UNITS, type DpDatetimeNoiseUnit, resolveDpNoiseStepMax, isDpNoiseStepOutOfRange, DP_ACCEPTABLE_ERROR_PERCENT_MAX
 } from '../../utils/dpFieldHelpers';
 import { computeDefaultDpSensitivity, detectUnderDeclaredDpSensitivity, sumDpConsumedBudgets, isDpBudgetExceeded } from '../../utils/pipelineConfig';
 import { useEnsureDatasetProfile } from '../../utils/datasetProfile';
@@ -547,6 +547,20 @@ export default function DifferentialPrivacyRules(): React.ReactElement
 						</div>
 					);
 				})()}
+
+				{/* ★ 2026-11-30：可接受誤差（選填，所有型別皆可）。只影響 Step4「各欄位資料變化」的標紅與頂部提醒，不影響加噪、預算與通過判定。 */}
+				<div>
+					<span style={labelStyle}>{translate('step3_dp.acceptable_error_label', '可接受誤差 (%)')}{helpIcon(translate('step3_dp.acceptable_error_tooltip', '處理後這個欄位的資料變化超過此百分比，Step 4 會標紅並在結論提醒。留空則沿用系統預設（變化超過 20% 為大）。只是提醒，不影響加噪與下載。'))}</span>
+					<InputNumber
+						size="small"
+						data-testid="dp-acceptable-error-input"
+						min={0.1} max={DP_ACCEPTABLE_ERROR_PERCENT_MAX} step={1} precision={1}
+						value={activeFieldItemRecord.acceptableErrorPercent}
+						placeholder={translate('step3_dp.acceptable_error_placeholder', '預設 20')}
+						onChange={(inputNumberValue) => updateFieldDP(activeFieldItemRecord.id, 'acceptableErrorPercent', inputNumberValue === null ? undefined : inputNumberValue)}
+						style={{ width: '8em' }}
+					/>
+				</div>
 			</div>
 		);
 	};

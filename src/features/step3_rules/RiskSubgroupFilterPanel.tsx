@@ -204,7 +204,7 @@ export default function RiskSubgroupFilterPanel(): React.ReactElement {
                 <div style={{ fontSize: scaleFontSize(12), color: '#888', marginBottom: 12, lineHeight: 1.6 }}>
                     {translate(
                         'step3_subgroup.why_hint',
-                        '整體資料看起來風險很低，不代表其中某一小群人也一樣安全——例如某地區的罕見疾病患者，人數少、特徵少，反而更容易被認出來。想確認「這一小群人」風不風險，可以在這裡設條件，只針對他們評估。不設定就是評估「全部資料」。'
+                        '整體風險偏低，不代表其中特定小群體亦安全（例如某地區之罕見疾病患者，人數少、特徵少，反而較易被識別）。如需確認該群體之風險，可於此設定條件，僅針對該群體評估；未設定則評估「全部資料」。'
                     )}
                 </div>
                 {configuredColumnNamesListArray.length === 0 ? (

@@ -27,6 +27,7 @@ from pydantic import BaseModel, Field
 
 from app.api.auth_router import get_current_user, require_role
 from app.core.errors import PetsError
+from app.core.jobs import async_capabilities
 from app.governance.auth import get_password_min_length
 from app.governance.history_signing import sign_record, verify_record
 from app.governance.system_store import get_system_store
@@ -198,7 +199,11 @@ def get_settings():
 
     ★ TTC 2026-10-30：附帶唯讀的密碼長度下限，前端表單以此為準，不再寫死 12。
     """
-    return {**get_system_store().get_settings(), "password_min_length": get_password_min_length()}
+    return {
+        **get_system_store().get_settings(),
+        "password_min_length": get_password_min_length(),
+        **async_capabilities(),  # ★ 2026-12-01：前端據此決定要不要用非同步任務（舊後端沒有這兩欄）
+    }
 
 
 @router.put("/settings")

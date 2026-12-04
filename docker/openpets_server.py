@@ -329,6 +329,39 @@ def build_app():
     return app
 
 
+def offer_first_user(manager, min_length: int) -> None:
+    """建立管理員後，詢問是否順便建立一般使用者。
+
+    管理員只管帳號與設定、不處理資料（權責分離）；沒有 User 帳號就無法直接去識別化。
+    直接按 Enter 視同建立；回答 n 則略過（日後可於網頁新增，或單人使用時以管理員帳號切換為 User 作業）。
+    """
+    from app.core.errors import PetsError
+
+    print()
+    print("管理員負責帳號與設定；資料處理應使用「一般使用者（User）」帳號。")
+    answer = input("是否建立一般使用者？[Y/n]：").strip().lower()
+    if answer in ("n", "no"):
+        print("已略過。日後可登入網頁，於「系統設定 → 帳號與權限管理」新增；單人使用時，亦可於右上角選擇「切換為 User 作業」。")
+        return
+    while True:
+        username = input("  使用者帳號（建議用 Email，與管理員不同）：").strip()
+        if not username:
+            print("  帳號不可空白。")
+            continue
+        password = prompt_new_password(min_length)
+        try:
+            manager.create_user(username, password, "user")
+        except PetsError as exc:
+            print(f"  建立失敗：{exc}")
+            retry = input("  是否重新輸入？[Y/n]：").strip().lower()
+            if retry in ("n", "no"):
+                print("已略過。日後可登入網頁新增使用者。")
+                return
+            continue
+        print(f"已建立使用者 [{username}]。")
+        return
+
+
 def create_admin() -> int:
     from app.core.errors import PetsError
     from app.governance.auth import get_auth_manager, get_password_min_length
@@ -352,6 +385,7 @@ def create_admin() -> int:
             print(f"  建立失敗：{exc}")
             continue
         print(f"已建立管理員 [{username}]。")
+        offer_first_user(manager, min_length)
         return 0
 
 

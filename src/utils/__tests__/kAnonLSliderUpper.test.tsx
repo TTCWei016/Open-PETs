@@ -60,7 +60,7 @@ describe('l 上限只受 K 限制（2026-10-13）', () => {
         fireEvent.change(input, { target: { value: '3' } });
         fireEvent.blur(input);
         expect(useWorkspaceStore.getState().lValue).toBe(3);
-        expect(screen.getByTestId('l-exceeds-sensitive-distinct').textContent).toContain('只有 1 種不同的值');
+        expect(screen.getByTestId('l-exceeds-sensitive-distinct').textContent).toContain('僅有 1 種相異之值');
     });
 
     it('敏感欄位 5 種值、K=5：l 調到 5（l = K）不顯示紅字（專家回饋 P-05）', () => {

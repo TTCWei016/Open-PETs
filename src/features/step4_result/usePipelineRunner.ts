@@ -8,7 +8,7 @@ import type { ReactNode } from 'react';
 import { App as AntdApp } from 'antd';
 import { parseProcessedCsvPreview } from '../../utils/processedCsvPreview';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '../../store/useAuthStore';
+import { useAuthStore, getAccountRole } from '../../store/useAuthStore';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { useAuditStore, generateAuditLogId } from '../../store/useAuditStore';
 import { stripLeadingBom } from '../../utils/blobStreaming';
@@ -23,6 +23,7 @@ import { buildComplianceReportSnapshot, buildDeidentificationChecks, computeOutp
 import { computeKAnonymityFidelityInWorker, type KAnonymityFidelityResult } from '../../utils/kAnonymityFidelity';
 import { computeDpUtilityFromBlobs, type DpUtilityResult } from '../../utils/dpUtility';
 import { buildKAnonymityConfig, buildDifferentialPrivacyConfig, wrapBackendConfigDocument, type DpStoreField, type KAnonymityPipelineSettings, type DifferentialPrivacyConfigInput } from '../../utils/pipelineConfig';
+import { isTransferInterrupted } from '../../api/asyncJobs';
 import { isApiRequestCanceled, isApiRequestTimeout, DEFAULT_API_TIMEOUT_MS, resolveApiTimeoutMs, type ApiRequestOptions, type KAnonymityQualityReport, type DpQualityReport, type AttackReport, type CapReport } from '../../api/apiService';
 import { describePipelineError } from './backendErrorCatalog';
 import { markBackendLikelyBusy, clearBackendBusy, isGatewayTimeoutStatus } from '../../utils/backendBusyCooldown';
@@ -448,6 +449,18 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                     setUploadProgressText(uploadPercentNumber >= 100
                         ? `已上傳 ${toMegabytesText(totalBytes)} MB，等待後端回應…`
                         : `上傳中 ${toMegabytesText(loadedBytes)} / ${toMegabytesText(totalBytes)} MB（${uploadPercentNumber}%）`);
+                },
+                // ★ 2026-12-01：後端支援非同步任務時（api/asyncJobs.ts），排隊、運算、下載各階段也顯示進度（上傳沿用上面的文字）
+                onJobProgress: (jobProgressInfo) => {
+                    const toMegabytesText = (byteCount: number) => (byteCount / 1024 / 1024).toFixed(1);
+                    if (jobProgressInfo.phase === 'queued') {
+                        setUploadProgressText(translate('step4.progress.queued', '排隊中（第 {{position}} 位），前面的運算完成後會自動開始…', { position: jobProgressInfo.queuePosition ?? '?' }));
+                    } else if (jobProgressInfo.phase === 'running') {
+                        const elapsedSecondsNumber = Math.round(jobProgressInfo.elapsedSeconds ?? 0);
+                        setUploadProgressText(translate('step4.progress.running', '後端運算中（已 {{minutes}} 分 {{seconds}} 秒）…', { minutes: Math.floor(elapsedSecondsNumber / 60), seconds: elapsedSecondsNumber % 60 }));
+                    } else if (jobProgressInfo.phase === 'downloading') {
+                        setUploadProgressText(translate('step4.progress.downloading', '下載結果中 {{loaded}} / {{total}} MB', { loaded: toMegabytesText(jobProgressInfo.loadedBytes ?? 0), total: toMegabytesText(jobProgressInfo.totalBytes ?? 0) }));
+                    }
                 }
             };
             setApiReport(null);
@@ -678,7 +691,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 if (currentPrivacyModeTypeStr === 'differential-privacy' && finalCsvBlobData && finalApiReportData) {
                     appendStepLog(translate('step4.log.step_dp_utility', '計算各欄位資料變化中…'));
                     try {
-                        const dpBudgetsForUtility = ((configObject as { differential_privacy?: { column_budgets?: Record<string, { clipping_bounds?: [number, number] }> } }).differential_privacy?.column_budgets) ?? {};
+                        const dpBudgetsForUtility = ((configObject as { differential_privacy?: { column_budgets?: Record<string, { clipping_bounds?: [number, number]; acceptable_error_percent?: number }> } }).differential_privacy?.column_budgets) ?? {};
                         generatedDpUtility = await computeDpUtilityFromBlobs({
                             originalCsvBlob: safeDataFile,
                             processedCsvBlob: finalCsvBlobData,
@@ -687,7 +700,9 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                                 type: columnDetail.type,
                                 epsilon: columnDetail.epsilon,
                                 lowerBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[0] ?? null,
-                                upperBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[1] ?? null
+                                upperBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[1] ?? null,
+                                // Step3 設的「可接受誤差」：超過才標紅（沒設用系統預設）
+                                acceptablePercent: dpBudgetsForUtility[columnDetail.column]?.acceptable_error_percent ?? null
                             }))
                         });
                     } catch (dpUtilityErrorPayload) {
@@ -772,7 +787,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                     fileName: currentDatasetFileNameString,
                     privacyMode: currentPrivacyModeTypeStr,
                     operatorName: currentUserSession?.name,
-                    operatorRole: currentUserSession?.role,
+                    operatorRole: getAccountRole(currentUserSession),
                     kValue: currentKValueNumber,
                     queryCount: simulatedQueryCountValue,
                     hasAttackReport: Boolean(attackReportResult),
@@ -854,10 +869,19 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                     setPipelineFailedMessage(translate('step4.msg.canceled_detail', '已取消運算。可調整設定後按「重新運算」再執行一次。'));
                     return;
                 }
+                // ★ 2026-12-02：資料傳輸（分塊上傳／結果下載）重試多次仍中斷：原因是網路不穩或上行太慢，不是後端沒有回應；
+                //   傳輸逾時的 axios 錯誤長得和整體逾時一樣，會被誤報成「後端超過 N 分鐘沒有回應」，所以先判斷這個記號。
+                if (isTransferInterrupted(error)) {
+                    appendStepLog('資料傳輸中斷（重試多次仍失敗）');
+                    messageApi.error(translate('step4.msg.transfer_interrupted', '資料傳輸中斷'));
+                    setPipelineFailedMessage(translate('step4.msg.transfer_interrupted_detail', '網路連線不穩、連線通道中斷或上傳速度太慢，資料傳輸在重試多次後仍未完成（並非單純等不到運算結果）。請確認網路連線穩定後按「重新運算」再試一次；資料量很大時，建議改在本機直接連線或使用命令列（CLI）執行。'));
+                    if (!(await notifyBackendToStopRun())) markBackendLikelyBusy();
+                    return;
+                }
                 // 逾時：請求超過 pipelineRequestOptions.timeoutMs（依資料量放大，見 resolveApiTimeoutMs）仍未完成
                 if (isApiRequestTimeout(error)) {
                     const timeoutMinutesNumber = Math.round((pipelineRequestOptions.timeoutMs ?? DEFAULT_API_TIMEOUT_MS) / 60000);
-                    const timeoutMessageText = translate('step4.msg.timeout_detail', '後端超過 {{minutes}} 分鐘沒有回應，已停止等待。可能是資料量太大、容器（Docker）可用記憶體不足、後端服務異常，或透過 cloudflared 等通道連線時被中斷；建議調高 Docker 記憶體（500 萬列建議 16 GB 以上）、改用命令列（CLI）執行，或縮小資料量後重新運算。', { minutes: timeoutMinutesNumber });
+                    const timeoutMessageText = translate('step4.msg.timeout_detail', '後端超過 {{minutes}} 分鐘沒有回應，已停止等待。可能是資料量太大、容器（Docker）可用記憶體不足、後端服務異常，或透過 cloudflared 等通道連線時被中斷；建議調高 Docker 記憶體（500 萬列實測峰值約 7 GB，建議 10 GB 以上）、改用命令列（CLI）執行，或縮小資料量後重新運算；經 cloudflared 等通道時單一請求超過約 100 秒就會被中斷，大資料請改在本機直接連線。', { minutes: timeoutMinutesNumber });
                     appendStepLog(`請求逾時（${timeoutMinutesNumber} 分鐘）`);
                     messageApi.error(translate('step4.msg.timeout', '後端回應逾時'));
                     setPipelineFailedMessage(timeoutMessageText);

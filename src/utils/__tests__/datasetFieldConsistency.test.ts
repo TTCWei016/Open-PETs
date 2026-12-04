@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { validateProgression } from '../../features/workspace/validateProgression';
-import { findFieldsNotInDataset, findDatasetColumnsNotConfigured, countBlankFieldNames, isFieldNameInDataset, buildDatasetColumnNameSet } from '../datasetFieldConsistency';
+import { findFieldsNotInDataset, findDatasetColumnsNotConfigured, excludeColumnsDroppedByPreprocess, countBlankFieldNames, isFieldNameInDataset, buildDatasetColumnNameSet } from '../datasetFieldConsistency';
 
 const t = (_k: string, d?: unknown) => (typeof d === 'string' ? d : _k);
 
@@ -14,6 +14,14 @@ describe('datasetFieldConsistency：Step2 欄位清單與上傳資料一致性',
 
     it('列出資料中有、設定尚未涵蓋的欄位（依資料欄位順序）', () => {
         expect(findDatasetColumnsNotConfigured(['姓名', '年齡', '生日'], datasetColumns)).toEqual(['身分證號', '地區']);
+    });
+
+    it('已在前處理「刪除整欄」的欄位不算「尚未設定、原樣輸出」（2026-11-30）', () => {
+        const rules = { 姓名: [{ action: 'drop_column' }], 身分證號: [{ action: 'hash' }], 地區: [{ action: 'none' }] };
+        // 姓名被刪除 → 不再提醒；雜湊、不處理的欄位仍會輸出，照舊提醒
+        expect(excludeColumnsDroppedByPreprocess(['姓名', '身分證號', '地區'], rules)).toEqual(['身分證號', '地區']);
+        expect(excludeColumnsDroppedByPreprocess(['姓名'], undefined)).toEqual(['姓名']);
+        expect(excludeColumnsDroppedByPreprocess(['﻿姓名'], { 姓名: [{ action: 'drop_column' }] })).toEqual([]);
     });
 
     it('計算空白名稱列數', () => {

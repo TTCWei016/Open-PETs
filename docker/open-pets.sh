@@ -195,7 +195,7 @@ confirm_files() { # confirm_files MODE VERSION
     [ "$mode" = lan ] && need="$need docker-compose.lan.yml Caddyfile.lan"
     for f in $need; do
         [ -f "$DIR/$f" ] && continue
-        [ -z "$ver" ] && stop_tool "資料夾裡缺少 $f，又不知道要下載哪一版。" '請加上 --version 2.0.0（替換為欲安裝的版本號）再執行一次。'
+        [ -z "$ver" ] && stop_tool "資料夾裡缺少 $f，又不知道要下載哪一版。" '請加上 --version 2.0.1（替換為欲安裝的版本號）再執行一次。'
         note "下載 $f ..."
         local url="$RELEASE_BASE/v$ver/$f"
         if command -v curl > /dev/null 2>&1; then curl -fsSL -o "$DIR/$f" "$url" || { rm -f "$DIR/$f"; false; }
@@ -307,8 +307,8 @@ cmd_setup() {
     valid_mode "$m" || stop_tool "不認得的模式：$m" '模式只有兩種：local（本機）、lan（內網）。'
 
     ver="$(default_version)"
-    [ -z "$ver" ] && ver="$(ask '要安裝哪一版（到 GitHub 的 Releases 頁看，不含開頭的 v，例如 2.0.0）' '')"
-    [ -z "$ver" ] && stop_tool '需要版本號才能安裝。' '請加上 --version 2.0.0（替換為欲安裝的版本號）再執行一次。'
+    [ -z "$ver" ] && ver="$(ask '要安裝哪一版（到 GitHub 的 Releases 頁看，不含開頭的 v，例如 2.0.1）' '')"
+    [ -z "$ver" ] && stop_tool '需要版本號才能安裝。' '請加上 --version 2.0.1（替換為欲安裝的版本號）再執行一次。'
     resolve_image "$ver"
 
     if [ "$m" = lan ]; then
@@ -368,7 +368,7 @@ cmd_setup() {
 
     if [ "$NO_ADMIN" -eq 0 ] && [ "$YES" -eq 0 ]; then
         title '建立第一個管理員'
-        note '系統一開始沒有任何帳號，要先建立一個管理員才能登入。帳號建議用 Email；密碼至少 12 個字元，要有大寫、小寫、數字與符號。'
+        note '系統一開始沒有任何帳號，要先建立一個管理員才能登入。帳號建議用 Email；密碼至少 12 個字元，要有大寫、小寫、數字與符號。建立後將接著詢問是否建立一般使用者（User）；資料處理應使用 User 帳號。'
         docker exec -it "$container" python /opt/openpets/openpets_server.py create-admin || note '（如果顯示「已經有帳號了」，代表這個資料夾之前已經建立過，可以直接登入。）'
     fi
     title '全部完成'
@@ -508,7 +508,7 @@ cmd_update() {
     load_current
     [ "$CFG_MODE" = online ] && stop_removed_online   # 新版不含線上用的設定檔，先切換模式再更新
     local newv="${ARG1:-$OPT_VERSION}"
-    [ -z "$newv" ] && stop_tool '請指定要更新到哪一版。' '例如：./open-pets.sh update 2.0.0（版本號到 GitHub 的 Releases 頁看，不含開頭的 v）'
+    [ -z "$newv" ] && stop_tool '請指定要更新到哪一版。' '例如：./open-pets.sh update 2.0.1（版本號到 GitHub 的 Releases 頁看，不含開頭的 v）'
     title "更新：$CFG_VERSION → $newv"
     printf '%s  資料不會不見；更新前會先自動備份。%s\n' "$C_G" "$C_0"
     confirm_step '要更新嗎' || { printf '%s已取消，沒有做任何變更。%s\n' "$C_Y" "$C_0"; return 0; }
@@ -532,7 +532,7 @@ Open-PETs 安裝與模式切換工具
   忘記管理員密碼　　./open-pets.sh reset-password
   使用者憑證與說明檔./open-pets.sh export-ca    （內網模式）
   備份　　　　　　　./open-pets.sh backup
-  更新版本　　　　　./open-pets.sh update 2.0.0
+  更新版本　　　　　./open-pets.sh update 2.0.1
 
   全部採用預設值、不詢問：加上 --yes。進階參數見檔案開頭的說明。
 EOF

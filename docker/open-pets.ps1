@@ -218,7 +218,7 @@ function Confirm-Files([string]$mode, [string]$ver) {
     foreach ($f in $need) {
         $path = Join-Path $Script:Dir $f
         if (Test-Path $path) { continue }
-        if (-not $ver) { Stop-Tool "資料夾裡缺少 $f，又不知道要下載哪一版。" @('請加上 -Version 2.0.0（替換為欲安裝的版本號）再執行一次。') }
+        if (-not $ver) { Stop-Tool "資料夾裡缺少 $f，又不知道要下載哪一版。" @('請加上 -Version 2.0.1（替換為欲安裝的版本號）再執行一次。') }
         $url = "$($Script:ReleaseBase)/v$ver/$f"
         Note "下載 $f ..."
         try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $path -ErrorAction Stop }
@@ -356,8 +356,8 @@ function Cmd-Setup {
 
     # 2. 版本與映像檔
     $ver = Get-DefaultVersion
-    if (-not $ver) { $ver = Ask '要安裝哪一版（到 GitHub 的 Releases 頁看，不含開頭的 v，例如 2.0.0）' '' }
-    if (-not $ver) { Stop-Tool '需要版本號才能安裝。' @('請加上 -Version 2.0.0（替換為欲安裝的版本號）再執行一次。') }
+    if (-not $ver) { $ver = Ask '要安裝哪一版（到 GitHub 的 Releases 頁看，不含開頭的 v，例如 2.0.1）' '' }
+    if (-not $ver) { Stop-Tool '需要版本號才能安裝。' @('請加上 -Version 2.0.1（替換為欲安裝的版本號）再執行一次。') }
     $img = Resolve-Image $ver
 
     # 3. 網址
@@ -442,7 +442,7 @@ function Cmd-Setup {
     # 6. 第一個管理員
     if (-not $NoCreateAdmin -and -not $Yes) {
         Title '建立第一個管理員'
-        Note '系統一開始沒有任何帳號，要先建立一個管理員才能登入。帳號建議用 Email；密碼至少 12 個字元，要有大寫、小寫、數字與符號。'
+        Note '系統一開始沒有任何帳號，要先建立一個管理員才能登入。帳號建議用 Email；密碼至少 12 個字元，要有大寫、小寫、數字與符號。建立後將接著詢問是否建立一般使用者（User）；資料處理應使用 User 帳號。'
         & docker exec -it $container python /opt/openpets/openpets_server.py create-admin
         if ($LASTEXITCODE -ne 0) { Note '（如果顯示「已經有帳號了」，代表這個資料夾之前已經建立過，可以直接登入。）' }
     }
@@ -644,7 +644,7 @@ function Cmd-Update {
     if ($cfg.Mode -eq 'online') { Stop-RemovedOnline }   # 新版不含線上用的設定檔，先切換模式再更新
     $newVersion = $Arg1
     if (-not $newVersion) { $newVersion = $Version }
-    if (-not $newVersion) { Stop-Tool '請指定要更新到哪一版。' @('例如：.\open-pets.ps1 update 2.0.0（版本號到 GitHub 的 Releases 頁看，不含開頭的 v）') }
+    if (-not $newVersion) { Stop-Tool '請指定要更新到哪一版。' @('例如：.\open-pets.ps1 update 2.0.1（版本號到 GitHub 的 Releases 頁看，不含開頭的 v）') }
     Title "更新：$($cfg.Version) → $newVersion"
     Say '  資料不會不見；更新前會先自動備份。' 'Green'
     if (-not (Confirm-Step '要更新嗎')) { Say '已取消，沒有做任何變更。' 'Yellow'; return }
@@ -668,7 +668,7 @@ function Cmd-Help {
     Say '  忘記管理員密碼　　.\open-pets.ps1 reset-password' 'White'
     Say '  使用者憑證與說明檔.\open-pets.ps1 export-ca    （內網模式）' 'White'
     Say '  備份　　　　　　　.\open-pets.ps1 backup' 'White'
-    Say '  更新版本　　　　　.\open-pets.ps1 update 2.0.0' 'White'
+    Say '  更新版本　　　　　.\open-pets.ps1 update 2.0.1' 'White'
     Say ''
     Say '  全部採用預設值、不詢問：加上 -Yes。進階參數見檔案開頭的說明。' 'Gray'
 }
