@@ -33,7 +33,7 @@ RUN mkdir -p /out/swagger-ui \
     done
 
 # ---------- 第二階段：依 uv.lock 建出後端執行相依（與後端自己的 Dockerfile 相同做法）----------
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b AS backend-deps
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS backend-deps
 
 COPY --from=ghcr.io/astral-sh/uv:0.11.15@sha256:e590846f4776907b254ac0f44b5b380347af5d90d668138ca7938d1b0c2f98d3 /uv /usr/local/bin/uv
 
@@ -56,7 +56,7 @@ RUN mkdir -p /licenses \
  && cat /tmp/header.txt /tmp/python-licenses.txt > /licenses/THIRD_PARTY_NOTICES.txt
 
 # ---------- 第四階段：交付映像檔（不含 node、uv、建置工具）----------
-FROM python:3.12-slim@sha256:5e2bdb1b0d542d5039cffb8181c65930093949194a65c365dfb1b0fe13a4fa5b
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ARG OPEN_PETS_VERSION=dev
 ARG OPEN_PETS_SOURCE_URL=https://github.com/TTCWei016/Open-PETs
