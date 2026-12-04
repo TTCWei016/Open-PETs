@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:40887d77-b2d9-4164-aa9e-b1958f1dd168",
+  "serialNumber": "urn:uuid:84b24bcb-e274-4e56-8379-05edc6cef228",
   "version": 1,
   "metadata": {
     "tools": [
@@ -45,7 +45,7 @@
         "value": "npm run sbom（scripts/gen-sbom.mjs，@cyclonedx/cyclonedx-npm）"
       }
     ],
-    "timestamp": "2026-12-01T10:06:32Z"
+    "timestamp": "2026-12-04T06:34:40Z"
   },
   "components": [
     {
@@ -71,7 +71,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@ant-design/colors/-/colors-8.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "7e83d5974f92588b25194b43ff106bd69f54e002b33e135812c797611468e504b318009866b41b7b5d406096d87c05a7592a46071e898c19927ae814b03f6fa9"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ant-design/ant-design-colors.git",
@@ -111,7 +117,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@ant-design/cssinjs/-/cssinjs-2.1.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "d87cbc0670841f7d713de48b6e1841d9cb423d7136667012762f8a6d2792efd04d6d484bf610047b6d1291493e051f1a2939aa6faf85285aee93bc3ccf456845"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/ant-design/cssinjs.git",
@@ -151,7 +163,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@ant-design/cssinjs-utils/-/cssinjs-utils-2.1.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "e5f4c7435e7c8c9279742fc409ec887595332b113f9a910c459c6d8721b5b30fc02911ca809060d34622e800955e0c9c7637bb29a85136f3444ffb8171cc029c"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ant-design/cssinjs-util.git",
@@ -192,7 +210,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@ant-design/fast-color/-/fast-color-3.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "7ac2897a0a56e27724874a3a915dd391becd3c86586cf9e71719900d498bd3cba45d902f57ce53641afbd1e1ae91efc2200acb68fe9ac3c96df4a20b8e75ae3b"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ant-design/fast-color.git",
@@ -235,7 +259,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@ant-design/icons/-/icons-6.3.4.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "903a14969a5ccd5c8251316d845e9c1e63f330162a359421bbd8fa132217fd821d33d8fd099359a09523cd5c3bff5bf554ef16c153263e9d79affbb02004b401"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ant-design/ant-design-icons.git#master",
@@ -279,7 +309,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@ant-design/icons-svg/-/icons-svg-4.6.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "3d1a2653bdb900131ffe59d0a791e207b9b2d648c46c56340f5d0de255d8c4ae93201d602a32150f93114e1a4369eccb830d43efbe09f1e39e78307433ac07ad"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ant-design/ant-design-icons.git",
@@ -320,7 +356,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@ant-design/react-slick/-/react-slick-2.0.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "1cc4bdb11a049997b2f0bb04fd8a3afa4961973535d8f8ac8eb55cc9d5b74a8ed176497211ddaa7a1c94e9aed8a7e39837bda682c62cdcd142c8fda508f155aa"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ant-design/react-slick.git",
@@ -361,7 +403,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.7.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "36af0e8465a264864657a84b1e8c8028b2dc26284fff115e04c189a14af14d7da9b08f1d0a27f32e16484856fe5564b7c053110e6086c3947e74ec920aa3cb87"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/babel/babel.git#packages/babel-runtime",
@@ -406,7 +454,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@babel/runtime/-/runtime-8.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "310c9efe953b8335deaccce5852705347d6ee097baad1f1ca895928007c3fab2306dbb701bcb550de82823bb167dc5e47d5456d3d1bbbe4daf8f1188b8a15fc2"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/babel/babel.git#packages/babel-runtime",
@@ -447,7 +501,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@babel/runtime/-/runtime-8.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "310c9efe953b8335deaccce5852705347d6ee097baad1f1ca895928007c3fab2306dbb701bcb550de82823bb167dc5e47d5456d3d1bbbe4daf8f1188b8a15fc2"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/babel/babel.git#packages/babel-runtime",
@@ -488,7 +548,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@babel/runtime/-/runtime-8.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "310c9efe953b8335deaccce5852705347d6ee097baad1f1ca895928007c3fab2306dbb701bcb550de82823bb167dc5e47d5456d3d1bbbe4daf8f1188b8a15fc2"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/babel/babel.git#packages/babel-runtime",
@@ -528,7 +594,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@emotion/hash/-/hash-0.8.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "90126d7fb3c7e9a5b067a7e46b7cd0d29e92058cf1e1f9752e865713646b9d8493f579639bb59f289ad4e20fd7af705e83bd8c2eba750163549ae6094cbec2a3"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/emotion-js/emotion.git#master",
@@ -568,7 +640,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@emotion/unitless/-/unitless-0.7.5.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "3963913697e332c49250156b44154610292159c50b380273f595bcb8af6a8310fef3b33b8c745cbe1fc0f7a5d73615d32e629ca18490b41117ee51cc3bb611c2"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/emotion-js/emotion.git#master",
@@ -608,7 +686,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/async-validator/-/async-validator-6.0.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "0f7006430772139f209afc7ac1a5525c9f342463be218e4bd8ef070e748e7b1ec9365cc1dc6b8dff88721cd4dd872daab4e864a5b22399e00dded2fdf77c0a6c"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/async-validator.git",
@@ -653,7 +737,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/cascader/-/cascader-1.26.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "c7c9fbfcb2b374e72ea34fabce62e5308ee6c28d9b90ecd74b40524fcfd7d17c83ecd541742df16d7bcbdff647eb0b0b016050026926255acadc329e0e0a8331"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/cascader.git",
@@ -693,7 +783,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/checkbox/-/checkbox-2.0.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "dc25c63e9011f60b0f29e3b637bf0700f3b3537d1475e983e87189a165493a96ba5a579a181e64cd98f7bfa6dd4d969bdf562e5a063f47157754a3dcb67d03c1"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/checkbox.git",
@@ -733,7 +829,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/collapse/-/collapse-1.3.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "d6916fed5d3cd18d9b6be3255ba4796ab05bc73e048a90bb61999bc874fd79c7d6b5bd453c2073f5a38a2ae5f970106a76933e8c60d234e46e5b838cfd058872"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/collapse.git",
@@ -773,7 +875,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/color-picker/-/color-picker-3.1.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "3876821cb1eccc27a0757988ab665121904dfc4b694fa5a6f121bf829ccb0131db54a73f6afbee2a2fb394eba4d391535af81a326a71024a38e2e449dccfb6a6"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/color-picker.git",
@@ -813,7 +921,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/context/-/context-2.0.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "ba21a90256e508d9738873f08f84b8232fe87a67aecff851d3799b8848d3097c2ca8e20ddc13b3b113320f0a723b9166d2f2041094547fd66d6d12db864b2e4c"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/context.git",
@@ -854,7 +968,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/dialog/-/dialog-1.10.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "783ba4365cfdbcdb33006bfb8b7cca5ddc44777c20566371b898a362df33bd3875ed0c13bbc28afdb75445177f954e2a68cce13b51ca2a632bc0e9e46b0d01bd"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/dialog.git",
@@ -895,7 +1015,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/drawer/-/drawer-1.4.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "ee0aa19aff4ae15427a4e47c2507f0054d90c608de44fff532ba0aa9783b083bebb7c760848a50f6e9e00fd265ac0969c98995e338b04597b273692cfbef4be2"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/drawer.git",
@@ -935,7 +1061,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/dropdown/-/dropdown-2.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "6599dc37c99635b0b953e60051050d5d3fd1e60385ec7c699449caf7bf421a35552ef7e9fd42dbf08a84f2c2d4f1b29593ba16aaff1c02de032f4886a06bcdac"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/dropdown.git",
@@ -976,7 +1108,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/form/-/form-1.8.6.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "d445d5b1228f642ea41ab22ac55724ee401633a4fae5be9eb7f9f9c0873289a21ae3556b0ec843d2754b1e804310866bd804d0b0e3fa89c6f85d090d14c2c103"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/field-form.git",
@@ -1020,7 +1158,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/image/-/image-1.10.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "06379909143e870fb858086faf0f2b26fcb97dc900db1a5ffd7d974043800541ef2d3341f629c1f7c5f7329e788d843b835d037d61114161d7782e32971a7553"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/image.git",
@@ -1060,7 +1204,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/input/-/input-1.4.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "359178d363cd8b19b9e86ebbf770d2cf4ce00cbb547f578547a5cc2347016ec46bef5a1d276f7907f6890f6a748658982679ba5f9a58c4430b71ab510a94e351"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/input.git",
@@ -1101,7 +1251,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/input-number/-/input-number-1.8.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "ea1c88d7b24667f3f72d712a0d9ddf46671d3554c04ba6816d9fdcbcabb4c42cf7bf7205e6df0ec4275d8f2fe848248172efa22e1f3bf016c71207aa2811d0dc"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/input-number.git",
@@ -1141,7 +1297,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/listy/-/listy-1.4.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "7a736d1f60f79d4d34aaa3fe605c46dd5deb9da5e937a1de70550873f4394a3c459a0f006f6d28b35a1d9fdd016a6e72f992223a1e761d4aafbb81f066ff2991"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/listy.git",
@@ -1181,7 +1343,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/mentions/-/mentions-1.14.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "45ae38eb628a6a2024c119252696193f39d6b2c09fd0b8c52888476b1ba16b5af076b4d8d5405e612cdfaa3eeec7b4b6fc0aa347d93ad14e4f8a3153a0d99afd"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/mentions.git",
@@ -1221,7 +1389,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/menu/-/menu-1.6.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "4b8bd1e4f1217c38d5f168b76cc4021a1335e4cb908ed4d390bad48ff9d501a1ab983d3f91c059e95df3d1fe7e40c223d35b05f79751a2104a361d20cbf0285d"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/menu.git",
@@ -1262,7 +1436,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/mini-decimal/-/mini-decimal-1.1.4.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "c62b9771a0b0c8e5a90fc6bcb1c744c4597e6e7b4da61016f1779e9cbd628367a7d000196343dca78a42d1d236daa27e36fc4a9fd468348a1176a614dc12c7e3"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/mini-decimal.git",
@@ -1306,7 +1486,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/motion/-/motion-1.4.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "120d96a29e7a33c652d4aacd8411d90f6f60160f96393dd6f9c927709bae2d2195f7911a6c0c9ec091faa76f01149af2092a91b2e5d11f7fe232200863b76d9f"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/motion.git",
@@ -1347,7 +1533,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/mutate-observer/-/mutate-observer-2.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "0326ab8e82d4e58971b956a5462fb0f09447d99f384c16c53b6468196cfd77c6d2bb416a4fc0edba01f7c42dc157b994c259913856aec96b9716eab82056c7fb"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/mutate-observer.git",
@@ -1391,7 +1583,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/notification/-/notification-2.1.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "1c3f86c7f1d48e2bc123a199b5f3d52e3bce259c9b484228136ba99e6a15838c3dbd940731a20f58fe81e7670758e1a0faee3c1c16cef879f254d37c00a43181"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/notification.git",
@@ -1435,7 +1633,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/overflow/-/overflow-1.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "b327e68000016870a7083ccfc0767fdadbaf21ca4e3b78de7d864c99f90dfa99a8f07293cec7e14b9eefc68e24b0f74dd01cbeb9654984958d168ccd0718b678"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/overflow.git",
@@ -1475,7 +1679,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/pagination/-/pagination-1.7.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "6c6dc7ea0353001017f702118e89f195dd9253c0b8c2fa6affc5e0837d28416b2e9d14ed51e22533b27ef54bc9002d025e01bd645a68890faf6f23ae5c272f78"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/pagination.git",
@@ -1515,7 +1725,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/picker/-/picker-1.17.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "afe7c96a309e4f6808573b8e497f8cda38cc8250982dad9bec44996c3d4862b84e0619c73771f4ad2adb713862fd746e9a5cf5a963277270b5587413ccfa254a"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/picker.git",
@@ -1560,7 +1776,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/portal/-/portal-2.2.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "724fabd645bf252bf4c313e38b728ddacb3d2ba674aaac2eb30fe67ffd09a1b5e167c842d9e8d9c0224e6d6fd2bc38b4ba10345739829f1d02682722f79b5c98"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/portal.git",
@@ -1604,7 +1826,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/progress/-/progress-1.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "e088ef970724601c69ea46ae2248d218d357288a6e5393e8067008304e1f628400041b741c0cf23344b3d041276898a27d1bb7c133b0139185cb887326d841c4"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/progress.git",
@@ -1644,7 +1872,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/qrcode/-/qrcode-2.0.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "680bf74213cfd71c9a7ee4d93b1b9be9ae78a427819cddc8c10929113ac1b6d86ae012f9220c6709bba80563c3a5d2f0d72d63e8180150200a57ddbec97d3a0f"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/qrcode.git",
@@ -1688,7 +1922,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/rate/-/rate-1.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "6e45f1781a83a65e48382ef22fb19c4988d0c7d1bc1feea42d842735959e058ab639822fd4c38d77a9aa2938e79c9629574710214db3ddab5d5b48f592db694f"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/rate.git",
@@ -1732,7 +1972,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/resize-observer/-/resize-observer-1.1.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "b7f05bd16f2ebcbe0f60a001dd8702842f839478745ade6433babf27ed2aa5511430b7bb1e4e73baf73d926d213274c53d2c7967b5aefdfcc22cde9ead52c4f1"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/resize-observer.git",
@@ -1772,7 +2018,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/segmented/-/segmented-1.4.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "3599692864a994e625985e6e9141757c22ebd27b3959f8cda2a3253247f80073f48aef74c3288fee19f6a992911c4b91946e02bc4133fe517da918989cb4e87d"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/segmented.git",
@@ -1812,7 +2064,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/select/-/select-1.12.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "4b7602aa1e869d72f8ecc900ec96f54907628a77d47b2801902a568561551f79eb3b339b3a23686e45fc1cf1e89a38698954436bff444acce13e77f2bae6c517"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/select.git",
@@ -1856,7 +2114,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/slider/-/slider-1.2.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "be2614ff7572f1d5df4ce001ff9acd90d1c8b07250ec3c0afac750e4befaa831e12fc46d2dfc2c47ba584d415f98a520480852cc44289667ee0de231dff7c125"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/slider.git",
@@ -1900,7 +2164,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/steps/-/steps-1.2.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "fdbf601dcbc31a34c3589656efed64285bf3b348eb11e43c985bef2205fe87bc4d4f416c3983832582a3c894787cf6ef30109f08e12a6812bae87071a2fe4140"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/steps.git",
@@ -1944,7 +2214,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/switch/-/switch-1.0.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "2608be11b381aae8defd735da1fafbc5b25064f6093fe0653df47487e58de3316476d076116a847ef9172567a2a5f9708d68a9d3fd7bacd6f1100aacf215477f"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/switch.git",
@@ -1984,7 +2260,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/table/-/table-1.12.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "bb2ae7503b9c38a47b05e5d1b70defd8233f2e4b978dbbc584cd7e1c5754735d5591f7386845e01e33d7be2ea328af0db92dd8b78c0c801b8b5484533c9a2ac1"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/table.git",
@@ -2029,7 +2311,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/tabs/-/tabs-2.0.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "829927a69ae68323d77432784c9d8d21535b1dcf92e376dbe06d620044aae436024304facc6511584ff5b86b42a3240167ec929364f1f9f7a4a5bc3d19a7efa1"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/tabs.git",
@@ -2073,7 +2361,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/tooltip/-/tooltip-1.5.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "54bab805c954dcb8117b8ea0da14ebd9b76c33cb4562cedd570a6e0fcf2b3cd360e250867bc981492e05891cd8cd2f9f7e7678eb2e1223c2982a8f4aeea06787"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/tooltip.git",
@@ -2114,7 +2408,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/tour/-/tour-2.4.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "6ae8b8af84ea993cf068181c4311d87a9f2433c3d38d916e7e3a2439ba72df929f15e67493d02baae58566a7a04251f6e0fd78b7e174a8ed2619383395abf5ca"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/tour.git",
@@ -2159,7 +2459,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/tree/-/tree-1.5.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "524e0016edc5420f967de15af8ab5f42db909a057a59cf9941d78978ea6c272bbae5b706029e373e21e5c7dc615b4e814be394cb351cd29bf033d3ea159bc1f9"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/tree.git",
@@ -2204,7 +2510,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/tree-select/-/tree-select-1.19.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "2e5653b274a1664489a4e27b5ee2e6852354ab26989753946dd4737606aa73267263274ec966fc182d30c4731ec8bdea6aede4360febddfa3a82a0121d0daea2"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/tree-select.git",
@@ -2244,7 +2556,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/trigger/-/trigger-3.10.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "99794337421776d57c62aaa6f35f791020b2adb99fbef7cabf056f4a51f4faabca0fa05417c8118448d2cb414e703d7e09c0d11e04e25fdf4ba317d0ae68770b"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/trigger.git",
@@ -2288,7 +2606,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/upload/-/upload-1.1.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "1af61648a79a2533b1c42e69ebe9ce49a7737ef5c0d61f02fe21c53c5657faccc7dc9517aefb3e0cb896f18513060bcc87c9bade625e1eb958949cc0960fa90c"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/react-component/upload.git",
@@ -2328,7 +2652,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/util/-/util-1.14.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "a7208aa49f8bd8470db291692811b5d02d5dc8cbf4c3d17370cfa033714ae21ebf36d319cdd8a6af98980d1f29b5fa78c098fd967607837393bcb544d44b936d"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/util.git",
@@ -2369,7 +2699,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@rc-component/virtual-list/-/virtual-list-1.6.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "6873e54d656d7e00e6cdbe2824daea056d727847457884b6f04a092d0fdd1818193d196b43ce1cd9193f225e89c43515e4fec50ed3450f469773b101db6911dd"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react-component/virtual-list.git",
@@ -2414,7 +2750,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/@scarf/scarf/-/scarf-1.4.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "c7179aa4f8945dd6401377217ba7f7c6882824f79982283aa261c4cb5ac8639595b01dc7d811cd9d91fe8071bac7dd52096c900b3586b2e2f61e1dc294ee7fa9"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/scarf-sh/scarf-js.git",
@@ -2454,7 +2796,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/agent-base/-/agent-base-6.0.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "45937035c945efe312ffc6c383bd1a9a0df6772799199c620ee42667128b025423af78c6c8bc7ee0a924e7c50eec3d90760148402a2fb92b991129dee911ba5d"
+            }
+          ]
         },
         {
           "url": "git://github.com/TooTallNate/node-agent-base.git",
@@ -2497,7 +2845,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/antd/-/antd-6.7.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "a4e61b957c2154d4d432945ca76efae58616e22f1aabcb3748e65894fd08fc02c8ee5f73ca75c27e87cb9fea1a11ecd079996f1501495d79b32b8aabd1d5c72f"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ant-design/ant-design.git",
@@ -2537,7 +2891,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/asynckit/-/asynckit-0.4.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "39e8bd387e2d461d18a94dc6c615fbf5d33f9b0560bdb64969235a464f9bb21923d12e5c7c772061a92b7818eb1f06ad5ca6f3f88a087582f1aca8a6d8c8d6d1"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/alexindigo/asynckit.git",
@@ -2577,7 +2937,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/axios/-/axios-1.21.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "e9e23943f638bbf526f5d0e5b11a2ae69636af19d44eff8be0fa4b8ad9db93f8b88dbdccc4b6790ac379221dc8cac6de4582b8a51f8feea7ccb0e425f5fc3015"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/axios/axios.git",
@@ -2617,7 +2983,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/call-bind-apply-helpers/-/call-bind-apply-helpers-1.0.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "4a9d5a6e52748af0e44b38dc68977112e9cde7f5ef92c149dac30115fabac74af285057fd9bfcac057b6d5c329987b4f3928a3f0af7dff049fa04b9339b9ae31"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ljharb/call-bind-apply-helpers.git",
@@ -2661,7 +3033,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/clsx/-/clsx-2.1.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "7989b441606d52b0566561b4777f3a386030d7a67df793e2395a3607b6e35926c779d1a5e5ed1959aabae6438681448d7ac1080e407d2126d383f24af5d84264"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/lukeed/clsx.git",
@@ -2705,7 +3083,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/combined-stream/-/combined-stream-1.0.8.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "1503783117ee25e1dfedc05b04c2455e12920eafb690002b06599106f72f144e410751d9297b5214048385d973f73398c3187c943767be630e7bffb971da0476"
+            }
+          ]
         },
         {
           "url": "git://github.com/felixge/node-combined-stream.git",
@@ -2749,7 +3133,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/compute-scroll-into-view/-/compute-scroll-into-view-3.2.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "5fe8dfdf2da3dd36edc40ddfab7fe404d8929c3d509480a188841d01cd98a352ed39cd328ced53ce0c5625ff0fc2d28f1a04af49f594955beb6fbbc6c7579858"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/scroll-into-view/compute-scroll-into-view.git",
@@ -2789,7 +3179,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/cookie/-/cookie-1.1.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "7a2f00a2cee36b4c1e469173267100f541c9ffb5d09aa8256d1c277f60138dc07d5aaf3be15287f647e38e2acce94854dbf1397c561a77297284595d72a4a275"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/jshttp/cookie.git",
@@ -2833,7 +3229,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/crypto-js/-/crypto-js-4.2.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "2802c3c84620a58f919686ff8ab894b6357a77912af98d7dd40e60e14a8b022f02c863fd375f857556e47354b129cdabe18018a86f09cced8a18bf808b30fbd1"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/brix/crypto-js.git",
@@ -2873,7 +3275,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/csstype/-/csstype-3.2.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "cf51c629c632db103c00641fc2b9f43c0cbe3c1ed7fc64a3dd45495bda8aca7e37c566be825e675e6538aaa2cc4735952c50bc2aeb145fc4ffd240a2398a4021"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/frenic/csstype.git",
@@ -2913,7 +3321,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/dayjs/-/dayjs-1.11.23.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "4034c25343343314778507e794325fc1e91089a6a79b5b9b383db7d6eef758172443f7ec6a6c112e2136181cfa0f76bfc45d4d81f8832c98d705ad6160e613b5"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/iamkun/dayjs.git",
@@ -2953,7 +3367,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/debug/-/debug-4.4.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "446c305a7c10be455f6af295b76d8518bc3ec5849dcc04709b4aeee83853540dee994e6165cdbc57790ee2cb6062bcab4e52e9baf808f468a28e5b408cd6dca8"
+            }
+          ]
         },
         {
           "url": "git://github.com/debug-js/debug.git",
@@ -2997,7 +3417,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/delayed-stream/-/delayed-stream-1.0.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "672483ecd7fdd5a2c1d11c4be0a1ab28705797b11db350c098475ca156b05e72c3ed20e1a4d82db88236680920edaed04b8d63c4f499d7ba7855d1a730793731"
+            }
+          ]
         },
         {
           "url": "git://github.com/felixge/node-delayed-stream.git",
@@ -3041,7 +3467,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/dunder-proto/-/dunder-proto-1.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "28837f9c3241411717c3430b561644f62407986ebca80548060f42aa65188e64088608a3f54e4c16faea9142f915bb72cb366e39e3add3375e45ee1463b72df8"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/es-shims/dunder-proto.git",
@@ -3084,7 +3516,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/echarts/-/echarts-6.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "ab4c9a14f8200bd15476c587e1b95abd15859b176b22875b92828d02326e74023a080f6034fc47b55d917193447a9655964e32bc16243a46e4e87215a48c8764"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/apache/echarts.git",
@@ -3124,7 +3562,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/echarts-for-react/-/echarts-for-react-3.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "3ff36a49d20317ba0592d9aa28b3f619af7e7b9875836ca317c93f94b0262638de5c4167ed4180d729d94aba8574c47a4732835edfaf11e4da5a7a2d2bb7af6a"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/hustcc/echarts-for-react.git",
@@ -3164,7 +3608,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/es-define-property/-/es-define-property-1.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "7b79d17e07d4678acd18bdb7da05205f4e90372c9ecf4e0a76316b17e2d34683979ab3a014a0e0e0109db235bc1274faf5ea9d606991a49c223d560dac2696de"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ljharb/es-define-property.git",
@@ -3208,7 +3658,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/es-errors/-/es-errors-1.3.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "65fe47d8ac6ddb18d3bdb26f3f66562c4202c40ea3fa1026333225ca9cb8c5c060d6f2959f1f3d5b2d066d2fa47f9730095145cdd0858765d20853542d2e9cb3"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ljharb/es-errors.git",
@@ -3252,7 +3708,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/es-object-atoms/-/es-object-atoms-1.1.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "1d6701a0de8d8a57aab52c9d2b616a1db4bf2e80ddda9aab9d01cbc89cc18f890ea7f932d8c58c37af78c4e7e42bcfd29d4b16d831fb11fc9597274a0ac9b567"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ljharb/es-object-atoms.git",
@@ -3296,7 +3758,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/es-set-tostringtag/-/es-set-tostringtag-2.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "8fabd6cdfac655fc97c607be3b4c79b21e9cbf10288346bfe1175dd8adfacc2315e5e27effeb4e0278113bc70e0cc3566d545d5659866502f6612df247c6c850"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/es-shims/es-set-tostringtag.git",
@@ -3340,7 +3808,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/fast-deep-equal/-/fast-deep-equal-3.1.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "7f7a90f68432f63d808417bf1fd542f75c0b98a042094fe00ce9ca340606e61b303bb04b2a3d3d1dce4760dcfd70623efb19690c22200da8ad56cd3701347ce1"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/epoberezkin/fast-deep-equal.git",
@@ -3380,7 +3854,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/follow-redirects/-/follow-redirects-1.16.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "fe454fd94f33e7de886b483016bc3221ea3be2d6b9695992794d457c050c0267043f910fef3c9d99a83748b88deb835a44a79fde5c6cabb8bf83b96d2500c6a3"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/follow-redirects/follow-redirects.git",
@@ -3424,7 +3904,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/form-data/-/form-data-4.0.6.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "bca6ad021e129557e06eff98b66862463844309b18a6c1b5636acc42d47e49549bcadb120f5606cc321cac026674579cf3cbbff95a069b19e5fbcd202f5b5109"
+            }
+          ]
         },
         {
           "url": "git://github.com/form-data/form-data.git",
@@ -3468,7 +3954,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/function-bind/-/function-bind-1.1.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "ed71cdc47eea5fdc46e66230c6486e993a31fcc21135c3a00ebc56b0cb76a40af6dd61e9e8cad194dec50521690a9afea153b417be38894811f369c931f1b648"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/Raynos/function-bind.git",
@@ -3508,7 +4000,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/get-intrinsic/-/get-intrinsic-1.3.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "f5f4a349aa2cfdf448548a7ec5226513a95fc21112ecb36d29a08121a987b23af69dad418800493e8d263a38f3f062435116ab9823c6a9a89583999f8dbf7c09"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ljharb/get-intrinsic.git",
@@ -3552,7 +4050,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/get-proto/-/get-proto-1.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "b1349f063a17069f3d26f20a21e7eac3b53608279bb1cef892263a6b0886a202ada1219b823604fc6ffe97db05dcc5853cd73d21ca0e0b83837ca1dfc459a9d2"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ljharb/get-proto.git",
@@ -3596,7 +4100,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/gopd/-/gopd-1.2.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "65429187afe4505a0089302d4d83d9277870f70371c7e04804e8a39e51bd3e7ac9b027128ecd70cb20fabc9a5a62d827cc3aca6114aa7f738ee917daf77c6c46"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ljharb/gopd.git",
@@ -3640,7 +4150,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/has-symbols/-/has-symbols-1.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "d5c0cd77027625aa2199bdec8383a629a301c2e0b8f2c6278b91d4c360efb02f0b8c64cb2bd87e79bd57e91cae3877b8853d142c25baf22a26863528294aa53d"
+            }
+          ]
         },
         {
           "url": "git://github.com/inspect-js/has-symbols.git",
@@ -3684,7 +4200,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/has-tostringtag/-/has-tostringtag-1.0.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "36a00307c5633c52ccd95d15bc751ec30c2cc3465605a21d828fa2787b4ade16ac2f3e2a78246361ca9f07a010ac182044aa69285f0be76fd5a9d56c3b8ec397"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/inspect-js/has-tostringtag.git",
@@ -3728,7 +4250,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/hasown/-/hasown-2.0.4.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "4f651b7db044177db089ea5722c3254d6f7e743602eb0321fedfef600e2db8e30aa96cff9f7bebd4d152c508b23fece4da65eca0c03f8bfeea57a2cabadd6dd4"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/inspect-js/hasOwn.git",
@@ -3772,7 +4300,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/html-parse-stringify/-/html-parse-stringify-4.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "d331ec649acaed2dcad9ab9c5d62fac9ca1827f88db487051c2fe76108059253edaefe4ba4972d222482ae859959eba85efbb215dce9e8ace3250f8e4f931f17"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/i18next/html-parse-stringify.git",
@@ -3812,7 +4346,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/https-proxy-agent/-/https-proxy-agent-5.0.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "7457008e94d0160a0b3330b657053e0bf09b4bbb912f49569b10c84e6aa6ec2fbb17439d9a3eacf65e9a95973a0042d786b9e080cd827964971c639d5f662dc0"
+            }
+          ]
         },
         {
           "url": "git://github.com/TooTallNate/node-https-proxy-agent.git",
@@ -3856,7 +4396,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/i18next/-/i18next-26.7.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "46c398dc179a083764939d8d78948501710b436ad05c13bfb4eb9be8bf2e7b62023df47f1510d60ce7c40e0e3130f7754aa3b982855843a8bbdaa584501fcf3f"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/i18next/i18next.git",
@@ -3896,7 +4442,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/is-mobile/-/is-mobile-5.0.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "4f3ff29ddc92bcb0045e1f9493c962142c4ec151fa62eb6e47be2eb6f39cbbb23d0e2f83c0cd26b5d3d564d695bef054336397c677bf3613acd7300eeeb8aeb1"
+            }
+          ]
         },
         {
           "url": "git://github.com/juliangruber/is-mobile.git",
@@ -3936,7 +4488,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/json2mq/-/json2mq-0.2.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "4b3a1183bbb1e43593208f49daa92b66ba95d60b7ead36a8b9f3311335db4b6e9489dd0dc1a25dd76dc772807cd1382e6c4a69c7120674dc42c79d1f12811640"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/akiran/json2mq.git",
@@ -3976,7 +4534,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.79.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "3031cac735286cf472420b788473b5cfea5440929832f7a787cab0fa7756404d1683e1db8e58bf66b9195c11a6441accbefa83463926423d19e516de2ffa2037"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/lucide-icons/lucide.git#packages/lucide-react",
@@ -4016,7 +4580,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/math-intrinsics/-/math-intrinsics-1.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "fc85ed6f0124e474cfc84c32297ea11a4617c4cf676e3eb807e8a55499c2fd1e81d291f91b85776f4a556cbec3063e2d921040a696d05257fa17a5e5f4b1eed6"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/es-shims/math-intrinsics.git",
@@ -4059,7 +4629,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/mime-db/-/mime-db-1.52.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "b0f538b95edd625bed589c70c311c3d0fba285536213b4f201b439496c43081f66518bce82ba103b061040e28f27c0886c4fb51135653a82b5502da7537818be"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/jshttp/mime-db.git",
@@ -4102,7 +4678,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/mime-types/-/mime-types-2.1.35.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "64363e6cf9b9cd34c5f98a42ac053d9cad148080983d3d10b53d4d65616fe2cfbe4cd91c815693d20ebee11dae238323423cf2b07075cf1b962f9d21cda7978b"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/jshttp/mime-types.git",
@@ -4145,7 +4727,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/ms/-/ms-2.1.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "e85973b9b4cb646dc9d9afcd542025784863ceae68c601f268253dc985ef70bb2fa1568726afece715c8ebf5d73fab73ed1f7100eb479d23bfb57b45dd645394"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/vercel/ms.git",
@@ -4185,7 +4773,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/papaparse/-/papaparse-5.7.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "a8e47e5035afe83de13319d658e93466905d0a477e930e5887b69739a352414f00fbbdc40366e15bb122522c7f858d32ba5522e4546fb7b3e9612236543bd8d2"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/mholt/PapaParse.git",
@@ -4225,7 +4819,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/proxy-from-env/-/proxy-from-env-2.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "709fa81d35b554011af1c26c96099466b73eb2344a8002a5dd9cac7baf8f577f2165efd5e99d784db0ae5dc6a7f45f60865cf842b16bd9cf764cd17cd949181c"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/Rob--W/proxy-from-env.git",
@@ -4268,7 +4868,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "40d85676dee7ae05565901b9f10b86b004778efdc76dee266f8bf3ef0d9cb271dabdc89926075ad423cd6a5745e9e571bfdd2e7778d45e92a51cbebd80edfccb"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react/react.git#packages/react",
@@ -4311,7 +4917,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "6346c0473e77961102d4d302012b34fe3f9f681ff3aaddd1f21a6f8357bcfbad59549e142f451d0b87016d77d931c22e86b7e07882d32def9978109abd03ed29"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react/react.git#packages/react-dom",
@@ -4351,7 +4963,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/react-i18next/-/react-i18next-17.1.13.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "67184e4a5c8a48a3ed6d434f2f060c984df0ddb8687348da64967a6dcef018e4fa70b6eb6ecfffea6d351f108bb457528c7bc5a70170a0f871c732251d2b3d73"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/i18next/react-i18next.git",
@@ -4390,7 +5008,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/react-is/-/react-is-19.3.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "45189e17a232c5006470aea93fcc4e1e9acb4cf5ba4234646c67489ada8d99efbf85857009990b40b7656463a152a5f0912f481329da1af3c9b6fe9707f733d1"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react/react.git#packages/react-is",
@@ -4430,7 +5054,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/react-router/-/react-router-7.18.6.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "48ff0aa8a7d12e5273ab33ec782fabeb2605b2a3c46afb50082e01295f35d2d0468a38c448bb7054f6a6fa03ce3bec18797ad837f4cdcb6080ca441570d83889"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/remix-run/react-router.git#packages/react-router",
@@ -4474,7 +5104,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/react-router-dom/-/react-router-dom-7.18.6.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "6bc27316c284637118f502fbb784f56f53a1b98d278047f03335d036004eff672e216f74dbc25b56adee936aca9e32eb79dcdc2280ca2f352482e22ae9f9e414"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/remix-run/react-router.git#packages/react-router-dom",
@@ -4517,7 +5153,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "8eea2b7c2988908c3cb53fa9e415d29ba3c98d017fc9c11898acb3511088b7f45a64884bf8fba56d0f58bb6cf51dd3890dda834e5c40d7ec4a0661d726c73303"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/react/react.git#packages/scheduler",
@@ -4557,7 +5199,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/scroll-into-view-if-needed/-/scroll-into-view-if-needed-3.2.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "760789bc985257d318ea1ca1b6c8af6d2c47a19566fa5ba6b164ce6ed51d01c8497e5c0e1a628a1cd904a54f29558328999f21ff2adfcd542470f94e6d034359"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/scroll-into-view/scroll-into-view-if-needed.git",
@@ -4597,7 +5245,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/set-cookie-parser/-/set-cookie-parser-2.7.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "8ab647b53aaeacb9dae7b2901bfb3e7f33b0bff27a5d21f872cf0cfefb2b637b82690dd2ebe40982e007d1674de3b497964f36be8319e276963107fc7dd12822"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/nfriedly/set-cookie-parser.git",
@@ -4637,7 +5291,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/size-sensor/-/size-sensor-1.0.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "fa4f66276feb40c89199051c8e7faace7721dbad257885d8f2be05c9828ac9104efece54a1e3001c690227213547fe30ac885324e35fca5a18e794a413bbdedc"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/hustcc/size-sensor.git",
@@ -4676,7 +5336,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/string-convert/-/string-convert-0.2.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "bbfd6d74f978c909cf0639d5ae674ba3d82db8bbc42cab00a116a97a45a081d89036fbefba6fa3605df6f5df383406baeb4290c3ba41da7dfa2ab20a5685dadc"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/akiran/string-convert.git",
@@ -4716,7 +5382,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/stylis/-/stylis-4.4.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "e59f59a51cdfb87ea5fd402f08f00f528dfaeb9364db02da654df1f932c7295cc8cf7dfeb1b26a6edad8a02dca0f8fee54eaf6669f8bd0bc927b33fd38757dc8"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/thysultan/stylis.js.git",
@@ -4754,7 +5426,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/swagger-ui-dist/-/swagger-ui-dist-5.36.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "2edebf29bd205e62dd89a6cb86fb28e157493fd57ba89581d33874833797515dfe08c393ccc9afa494525cdec40237f08b1c26a22f5ecc36cb1e27b10bb940f4"
+            }
+          ]
         },
         {
           "url": "git+ssh://git@github.com/swagger-api/swagger-ui.git",
@@ -4794,7 +5472,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/throttle-debounce/-/throttle-debounce-5.0.2.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "07bd7fe28ca3eb588d1f429e09a98bb84dab98ab933b96f24ce495c0408ce4503b4e2022016f94a93299f4446e782e2abe04adb5485d9aad665c2de426a197ec"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/niksy/throttle-debounce.git",
@@ -4838,7 +5522,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/tslib/-/tslib-2.3.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "37cda8a32c55366ea1d6b88b0a8c92f5eddfb89dc0306db3219b3619dd404dc4858d2036dd0d1fce38d97a1d236c9bd65436747094fcc9a34d69a5c7cee78d8e"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/Microsoft/tslib.git",
@@ -4878,7 +5568,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/tslib/-/tslib-2.9.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "6b8531f552ae20c1ec392ec435b12aea12b66466084f6ed1b65d04e1e0fd2aac3184a89078c644ffdc5bdc8758c166923b220140b1318508170d3628882c6758"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/Microsoft/tslib.git",
@@ -4918,7 +5614,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/tslib/-/tslib-2.3.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "37cda8a32c55366ea1d6b88b0a8c92f5eddfb89dc0306db3219b3619dd404dc4858d2036dd0d1fce38d97a1d236c9bd65436747094fcc9a34d69a5c7cee78d8e"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/Microsoft/tslib.git",
@@ -4957,7 +5659,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/use-sync-external-store/-/use-sync-external-store-1.6.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "3e9e864b018ffcdacf22bc551402243907b2c3c9457a73878a34169144eb0efac5e002eaca53f60bf28291e4bd76950cdcabd84508676b9bedec82fde7e650f7"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/facebook/react.git#packages/use-sync-external-store",
@@ -4997,7 +5705,13 @@
       "externalReferences": [
         {
           "url": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "a0b0eade3c3b01c2ea2961f60210a9553665f267fa5f661178ff8d7a1d12254cd5fc1759623b61f78b46e6da22301d4f3eb62dc4e09f6a850292fb6e1fedc024"
+            }
+          ]
         },
         {
           "url": "https://git.sheetjs.com/SheetJS/sheetjs",
@@ -5041,7 +5755,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/yaml/-/yaml-2.9.1.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "dcdc4df3eefc39dcdb4fb0bf5a31acc9f3c0b4968ddc5343b16c6fed8ee6703b13fe83a6816f01a72410145067bd91378fd63649dcf550b14b7b32fb11bdb217"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/eemeli/yaml.git",
@@ -5084,7 +5804,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/zrender/-/zrender-6.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "a0418c0c1ea938fd92e8ec114783dd56feb5d33ae39c0dc187e267486d767d826504a8ed340a046f97d252808e3883651fde88d9f537f3f03652944ab3aef161"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/ecomfe/zrender.git",
@@ -5124,7 +5850,13 @@
       "externalReferences": [
         {
           "url": "https://registry.npmjs.org/zustand/-/zustand-5.1.0.tgz",
-          "type": "distribution"
+          "type": "distribution",
+          "hashes": [
+            {
+              "alg": "SHA-512",
+              "content": "72225994fe3c3353d341b550abcd421951711d32e964dac58caab08ed094df8016b974d94ff8eb177a7df9f23ce027f579208c2daa71a81cbf48d4dfc0e06ea8"
+            }
+          ]
         },
         {
           "url": "git+https://github.com/pmndrs/zustand.git",
