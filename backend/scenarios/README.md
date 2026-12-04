@@ -9,7 +9,7 @@
 
 ## 前置準備
 
-環境建置方式與 `docs/manual_test/README.md` 相同（`uv sync` 或 `pip install -r requirements.txt`）。第四節的權限控管檢查另需 `requests`（服務本身不使用，不隨映像檔散布）：用 uv 請加 `--group scripts`（即 `uv sync --group scripts`），`requirements.txt` 已包含。
+環境建置方式與 `docs/manual_test/README.md` 相同（`uv sync` 或 `pip install -r requirements.txt`）。第四節的權限控管檢查僅使用 Python 標準庫呼叫 API，不需額外安裝套件，亦可直接於發行之 Docker 映像檔內執行。
 以 uv 執行者，下列 `python ...` 指令前加 `uv run`。
 
 K-匿名化之假名化鹽值由 `.env` 之 `OPEN_PETS_DEFAULT_SALT` 提供；未設定時不加鹽，照常執行。
@@ -68,6 +68,8 @@ python scenarios/check_access_control.py
 
 登入相關端點需簽章金鑰才啟用，本腳本會自行為受測伺服器帶入一組僅供檢查使用的金鑰，
 故不必先於 `.env` 設定 `OPEN_PETS_JWT_SECRET`；若已設定則沿用該值。
+稽核軌跡之鏈式校驗（最末一項）需 `OPEN_PETS_SYSTEM_MASTER_KEY`，未設定時稽核紀錄不簽章、該項會判為未通過；
+於映像檔內執行時請將含此金鑰之 `.env` 掛載至 `/srv/.env`（唯讀）。
 
 ## 執行時間參考
 
