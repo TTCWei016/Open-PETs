@@ -16,7 +16,7 @@
   # 方式二（僅用 pip）：自建虛擬環境後安裝
   python -m venv .venv
   .venv\Scripts\activate            # Windows PowerShell；macOS/Linux 為 source .venv/bin/activate
-  pip install -r requirements.txt
+  pip install --no-deps -r requirements.txt   # --no-deps：清單已含完整相依樹與雜湊值；setuptools 於 uv.lock 標記為不安裝，不加此參數 pip 會因無法解析而中止
   ```
   > 下方所有 `python ...` 與 `uvicorn ...` 指令：若用 uv，請在前面加 `uv run`（例如 `uv run uvicorn app.api.server:app --reload`）；或先啟用虛擬環境後直接執行。
 - 兩種測試途徑，擇一即可：

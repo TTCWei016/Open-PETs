@@ -25,8 +25,9 @@
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# 2. 安裝相依套件
-pip install -r requirements.txt
+# 2. 安裝相依套件（--no-deps：requirements.txt 已含完整相依樹與雜湊值；
+#    setuptools 於 uv.lock 標記為不安裝，不加此參數 pip 會因無法解析而中止）
+pip install --no-deps -r requirements.txt
 ```
 
 ### 2.1 部署設定：假名化鹽值(.env，選填)
