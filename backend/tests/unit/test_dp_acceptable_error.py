@@ -53,7 +53,7 @@ def test_bundle_with_acceptable_error_percent_parses():
     raw = (
         '{"version":"1.0","differential_privacy":{"enabled":true,"column_budgets":{"年齡":{"type":"continuous",'
         '"epsilon_budget":1.0,"sensitivity":10,"acceptable_error_percent":8}}}}'
-    ).encode("utf-8")
+    ).encode()
     cfgs = parse_bundled_config_from_bytes(raw, "dp.json", "dp")
     assert cfgs.dp.column_budgets["年齡"].acceptable_error_percent == 8
 
