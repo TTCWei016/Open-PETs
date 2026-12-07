@@ -181,7 +181,7 @@ def test_chunked_upload_then_job(sample_csv_bytes, bundle, monkeypatch):
 
     done, result = _run(scenario())
     assert done["state"] == "done", done
-    assert result.content.startswith("姓名".encode("utf-8")) or b"," in result.content.splitlines()[0]
+    assert result.content.startswith("姓名".encode()) or b"," in result.content.splitlines()[0]
 
 
 def test_upload_validation(monkeypatch):

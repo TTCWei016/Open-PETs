@@ -20,7 +20,6 @@ import logging
 import re
 import threading
 from collections.abc import Callable
-from typing import TypeVar
 
 from fastapi import APIRouter, Depends, Request
 from starlette.concurrency import run_in_threadpool
@@ -28,7 +27,6 @@ from starlette.concurrency import run_in_threadpool
 from app.core.cancellation import CANCELLED_MESSAGE, run_with_cancel_event
 from app.core.errors import PetsError
 
-T = TypeVar("T")
 logger = logging.getLogger(__name__)
 
 CLIENT_RUN_ID_HEADER = "X-Client-Run-Id"
@@ -89,7 +87,7 @@ def _log_watcher_failure(task: asyncio.Task) -> None:
         logger.warning("斷線偵測意外結束，此次運算僅能經取消端點取消：%r", task.exception())
 
 
-async def run_compute(request: Request, fn: Callable[..., T], *args, **kwargs) -> T:
+async def run_compute[T](request: Request, fn: Callable[..., T], *args, **kwargs) -> T:
     """在執行緒池執行 fn；用戶端離線或呼叫取消端點時，引擎於下一個斷點停下。"""
     event = threading.Event()
     handle = _client_handle(request)

@@ -1,7 +1,6 @@
 """★ TTC 2026-11-02：程式碼審查發現的 API／帳號安全問題（併發、無效輸入）
 每項對應審查報告編號（B1…B17），修正前應失敗。
 """
-import json
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
@@ -182,7 +181,7 @@ def _run_id_for(username):
 def test_b6_history_with_nan_rejected_and_listing_still_works(client, api_auth, login):
     headers = login("user", "user123")
     run_id = _run_id_for("user")
-    body = '{"runId": "%s", "id": "r1", "x": NaN}' % run_id
+    body = f'{{"runId": "{run_id}", "id": "r1", "x": NaN}}'
     resp = client.post(
         f"{BASE}/history", content=body, headers={**headers, "Content-Type": "application/json"}
     )
