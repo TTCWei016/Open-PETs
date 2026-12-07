@@ -8,12 +8,12 @@ requires-python = ">=3.12"
 dependencies = [
     # === 核心 (Core) ===
     # 網頁框架與非同步
-    "fastapi==0.165.0",
-    "uvicorn==0.54.0",
+    "fastapi==0.165.1",
+    "uvicorn==0.55.0",
     "starlette==1.10.0",  # ★ TTC 2026-11-02：資安掃描 2-3（form 上限遭忽略 DoS）
     
     # 資料處理與科學運算
-    "pandas==3.1.1",
+    "pandas==3.1.2",
     # ★ 2026-11-17：pandas 3 的字串欄位（str）有 pyarrow 才以緊湊的欄式格式存放；沒裝時每格都是獨立的
     #   Python 字串物件，500 萬列的字串資料集（車牌、證號、時間）會吃掉十幾 GB 記憶體。
     "pyarrow==26.0.1",
@@ -35,7 +35,7 @@ dependencies = [
     "sqlalchemy==2.1.9",
     
     # CLI 工具
-    "typer==0.29.2",
+    "typer==0.29.3",
     "click==8.5.1",
     "rich==15.0.0",
     
@@ -53,7 +53,7 @@ dependencies = [
 # === 開發用 (Development) ===
 dev = [
     "ruff==0.17.6",
-    "pylint==4.1.4",
+    "pylint==4.1.5",
     "isort==8.0.1",
 ]
 
@@ -61,7 +61,7 @@ dev = [
 test = [
     "pytest==9.2.0",
     "pytest-mock==3.17.0",  # mocker fixture（抑制率超限等錯誤路徑測試使用）
-    "httpx==0.28.1",  # FastAPI TestClient 使用
+    "httpx==0.29.0",  # FastAPI TestClient 使用
 ]
 
 # === 跑特定獨立腳本使用的 (Scripts) ===
