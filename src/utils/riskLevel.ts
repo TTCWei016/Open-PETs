@@ -6,8 +6,9 @@
  * ★ 2026-10-06 QA 回饋：CAP、三攻擊只有百分比，使用者看不出高低，改以等級圖示呈現。
  * ★ 2026-11-04：原本 L1／L2／L3 三級（門檻 5%／20% 為前端自訂、無出處）改為依 Anonymeter 與 PETsARD
  *   「保護力參數設定—風險分數解讀」判定「通過／不通過」：
- *   - 三項風險（指認性、連結性、推論性）皆為 Anonymeter 的「超額風險」：主要攻擊成功率扣除基線（隨機猜測）後標準化為 0~1，
- *     後端 app/engines/risk/formula.py 同此算法（Giomi et al., 2023, PoPETs 2023(2)）。
+ *   - 三項風險（指認性、連結性、推論性）皆為 Anonymeter 的「超額風險」：主要攻擊成功率扣除基線後標準化為 0~1，
+ *     後端 app/engines/risk/formula.py 同此算法（Giomi et al., 2023, PoPETs 2023(2)），
+ *     惟比較基礎取 max(S_ctrl, S_base)（原文僅用 S_ctrl），差異與理由見該檔 risk_score 之 docstring。
  *   - 門檻 risk < 0.09：PETsARD 參考新加坡 PDPC《Guide on Synthetic Data Generation》（2023），三種攻擊皆適用。
  *   - 已評估的每一項都 < 0.09 才通過，任一項 ≥ 0.09 即不通過；未評估者不列入。
  *     「能否猜出敏感資料」沿用推論性攻擊與扣除亂猜基線後 CAP 的較高者（較保守，見 complianceReport.ts）。
