@@ -737,6 +737,12 @@ export default function SystemPreferences(): React.ReactElement
 							<Tag color="warning" style={{ margin: 0 }}>{translate('admin.status_locked', '鎖定中')}</Tag>
 						</Tooltip>
 					)}
+					{/* 首次登入強制變更密碼：管理員建立或重設後，使用者尚未變更密碼 */}
+					{userRecordItem.mustChangePassword && (
+						<Tooltip title={translate('admin.must_change_pwd_tip', '管理員建立或重設後，使用者尚未變更密碼；變更前無法使用其他功能')}>
+							<Tag color="processing" style={{ margin: 0 }}>{translate('admin.status_must_change_pwd', '待變更密碼')}</Tag>
+						</Tooltip>
+					)}
 				</Space>
 			)
 		},

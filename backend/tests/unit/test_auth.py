@@ -350,7 +350,10 @@ def test_list_users_never_exposes_password_hash(auth_manager):
     """列出帳號不得帶出密碼雜湊"""
     users = auth_manager.list_users()
     assert [u["username"] for u in users] == ["admin", "user"]
-    assert all("password" not in key for user in users for key in user)
+    # must_change_password 只是布林旗標，不是密碼資料；其餘含 password 的欄位（如 password_hash）一律不得出現
+    assert all(
+        "password" not in key for user in users for key in user if key != "must_change_password"
+    )
 
 
 # ──────────────────────────────────────────────────────────────

@@ -288,6 +288,12 @@ def prompt_new_password(min_length: int) -> str:
         return pw1
 
 
+def ask_require_change(subject: str) -> bool:
+    """詢問是否要求該帳號首次登入後先變更密碼；直接按 Enter 視同要求。"""
+    answer = input(f"  {subject}首次登入後須先變更密碼？[Y/n]：").strip().lower()
+    return answer not in ("n", "no")
+
+
 def reset_password_interactive() -> int:
     from app.core.errors import PetsError
     from app.governance.auth import get_auth_manager, get_password_min_length
@@ -303,12 +309,15 @@ def reset_password_interactive() -> int:
         print(f"  - {user['username']}  [{user['role']}]{state}")
     username = input("要重設密碼的帳號：").strip()
     password = prompt_new_password(get_password_min_length())
+    must_change = ask_require_change("該帳號下次登入後")
     try:
-        manager.reset_password(username, password)
+        manager.reset_password(username, password, must_change_password=must_change)
     except PetsError as exc:
         print(f"重設失敗：{exc}")
         return 1
     print(f"已重設 [{username}] 的密碼（同時解除登入鎖定）。")
+    if must_change:
+        print("該帳號下次登入後須先變更密碼。")
     return 0
 
 
@@ -349,8 +358,9 @@ def offer_first_user(manager, min_length: int) -> None:
             print("  帳號不可空白。")
             continue
         password = prompt_new_password(min_length)
+        must_change = ask_require_change("此使用者")
         try:
-            manager.create_user(username, password, "user")
+            manager.create_user(username, password, "user", must_change_password=must_change)
         except PetsError as exc:
             print(f"  建立失敗：{exc}")
             retry = input("  是否重新輸入？[Y/n]：").strip().lower()
@@ -358,7 +368,7 @@ def offer_first_user(manager, min_length: int) -> None:
                 print("已略過。日後可登入網頁新增使用者。")
                 return
             continue
-        print(f"已建立使用者 [{username}]。")
+        print(f"已建立使用者 [{username}]。" + ("首次登入後須先變更密碼。" if must_change else ""))
         return
 
 

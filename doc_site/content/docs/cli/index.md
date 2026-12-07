@@ -62,7 +62,7 @@ docker run --rm -v "${PWD}:/work" -v open-pets_open-pets-data:/data open-pets-ap
 | `risk-cap` | CAP 前後對比：比較原始資料與已去識別的資料 | `-i` 原始資料、`-p` 處理後資料、`-c` 設定檔；`--table`、`--processed-table` |
 | `report` | 由風險報告 JSON 產生 PDF | `-o` 輸出 PDF（必填）、`--attack-report`／`--cap-report`（至少一個）、`-t` 任務名稱（預設 `risk-report`） |
 | `verify-log` | 檢查稽核紀錄的雜湊鏈，確認未遭竄改、刪除或插入 | 無 |
-| `create-user` | 建立帳號 | `-u` 帳號、`-p` 密碼（皆必填）、`-r` 角色 `admin`／`user`（預設 `user`） |
+| `create-user` | 建立帳號 | `-u` 帳號、`-p` 密碼（皆必填）、`-r` 角色 `admin`／`user`（預設 `user`）；`--require-password-change` 要求該帳號首次登入後先變更密碼（預設不要求） |
 
 - **輸入格式：** CSV、Excel（.xlsx）、JSON、JSONL，或 SQLite 連線字串 `sqlite:///…`（需搭配 `--table`）。
 - **輸出格式：** 和輸入相同；SQLite 來源一律輸出為 CSV。
@@ -201,7 +201,7 @@ docker exec open-pets python /opt/openpets/openpets_server.py create-user -u adm
 - 密碼至少 12 個字元，並同時包含大寫、小寫、數字與符號。不符合時會顯示 `執行失敗［ERR_INVALID_PARAM］：密碼長度至少需 12 個字元。`，結束代碼為 2。
 - 帳號已存在時會顯示 `執行失敗［ERR_USER_EXISTS］`，結束代碼為 10。
 - 密碼請用單引號包起來，避免 `$` 等符號被 PowerShell 當成變數。
-- 用 `-p` 帶入的密碼會留在 PowerShell 的歷史紀錄裡。建議建立後請對方登入網頁，到「個人設定」自行變更密碼。
+- 用 `-p` 帶入的密碼會留在 PowerShell 的歷史紀錄裡。建議加上 `--require-password-change`，使對方首次登入後須先變更密碼；未加時，請對方登入網頁後到「個人設定」自行變更。適用版本：v2.0.1 之後的版本；v2.0.1 及更早版本沒有此機制。
 
 ### 重設密碼並解除鎖定
 
@@ -211,7 +211,7 @@ docker exec open-pets python /opt/openpets/openpets_server.py create-user -u adm
 docker exec -it open-pets python /opt/openpets/openpets_server.py reset-password
 ```
 
-重設後，帳號之鎖定一併解除。第一個管理員用 `create-admin` 建立（只有在系統還沒有任何帳號時可以執行），見[安裝教學第 7 節](../deploy/#7-啟動後建立管理員並確認)。
+指令會詢問「該帳號下次登入後須先變更密碼？[Y/n]」，直接按 Enter 即要求（回答 n 則不要求）；重設後，帳號之鎖定一併解除。第一個管理員用 `create-admin` 建立（只有在系統還沒有任何帳號時可以執行），見[安裝教學第 7 節](../deploy/#7-啟動後建立管理員並確認)。
 
 ## 結束代碼
 

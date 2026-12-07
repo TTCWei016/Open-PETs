@@ -137,6 +137,7 @@ const translationResourcesDictionary = {
 				msg_unlocked: "已解除鎖定",
 				status_locked: "鎖定中",
 				status_must_change_pwd: "待變更密碼",
+				must_change_pwd_tip: "管理員建立或重設後，使用者尚未變更密碼；變更前無法使用其他功能",
 				never_logged_in: "尚未登入",
 				action_unlock: "解除鎖定",
 				initial_password: "初始密碼",
@@ -213,6 +214,14 @@ const translationResourcesDictionary = {
 				dp_sensitive: "DP 敏感資料",
 				retained: "保留欄位",
 				non_sensitive: "非敏感資料"
+			},
+			force_pwd: {
+				title: "請先變更密碼",
+				notice: "首次登入或密碼經管理員重設，須先變更密碼才能使用系統。",
+				notice_detail: "請輸入管理員提供的目前密碼，並設定只有您知道的新密碼；新密碼不得與目前密碼相同。",
+				account: "帳號",
+				submit: "變更密碼並繼續",
+				logout: "登出"
 			},
 			login: {
 				welcome: "歡迎回來",
@@ -1201,6 +1210,7 @@ const translationResourcesDictionary = {
 				msg_unlocked: "Account unlocked",
 				status_locked: "LOCKED",
 				status_must_change_pwd: "Must change password",
+				must_change_pwd_tip: "Created or reset by an administrator; the user has not changed the password yet and cannot use other features until they do",
 				never_logged_in: "Never",
 				action_unlock: "Unlock",
 				initial_password: "Initial password",
@@ -1277,6 +1287,14 @@ const translationResourcesDictionary = {
 				dp_sensitive: "DP Sensitive",
 				retained: "Retained",
 				non_sensitive: "Non-sensitive"
+			},
+			force_pwd: {
+				title: "Please change your password",
+				notice: "This is your first sign-in, or an administrator reset your password. You must change it before using the system.",
+				notice_detail: "Enter the current password provided by the administrator, then set a new password that only you know. The new password must differ from the current one.",
+				account: "Account",
+				submit: "Change password and continue",
+				logout: "Sign out"
 			},
 			login: {
 				welcome: "Welcome Back",
