@@ -104,7 +104,8 @@ export default function Login(): React.ReactElement
 			const memberSession = await memberLogin(usernameInputString, formValuesObj.password || '');
 
 			executeLoginAction(
-				{ name: memberSession.username, email: memberSession.username, role: memberSession.role }
+				{ name: memberSession.username, email: memberSession.username, role: memberSession.role },
+				{ mustChangePassword: memberSession.mustChangePassword }
 			);
 
 			messageApi.success(

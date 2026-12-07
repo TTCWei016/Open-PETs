@@ -71,13 +71,18 @@ export interface MemberAccount
 	failedLoginCount: number;
 	lockedUntil: number | null; // epoch ms；null 表示未鎖定
 	createdAt: number | null;   // epoch ms
-}
-
-export interface MemberSession
-{
+	mustChangePassword: boolean; // 待變更密碼（管理員建立或重設後尚未變更；首次登入強制變更密碼功能）
+	}
+	
+	export interface MemberSession
+	{
 	username: string;
 	role: FrontendRole;
-}
+	mustChangePassword: boolean; // 登入後須先變更密碼才能使用其他功能
+	}
+	
+	/** 後端回應：須先變更密碼才能呼叫其他端點（HTTP 403） */
+	export const PASSWORD_CHANGE_REQUIRED_ERROR_CODE = 'ERR_PASSWORD_CHANGE_REQUIRED';
 
 // ============================================================================
 // Token 保存
@@ -89,6 +94,21 @@ let accessTokenInMemory: string | null = null;
 let loginGeneration = 0;
 export const getLoginGeneration = (): number => loginGeneration;
 let sessionExpiredListener: (() => void) | null = null;
+// 首次登入強制變更密碼：目前這次登入是否須先變更密碼（登入／換發回應帶入；改密碼成功或清除 Session 時歸零）
+let passwordChangePending = false;
+let passwordChangeRequiredListener: (() => void) | null = null;
+export const isPasswordChangePending = (): boolean => passwordChangePending;
+/** 後端回 ERR_PASSWORD_CHANGE_REQUIRED（例如使用者登入期間被管理員重設密碼）時要執行的動作；由 useAuthStore 註冊 */
+export const setPasswordChangeRequiredListener = (listenerFn: (() => void) | null): void =>
+{
+	passwordChangeRequiredListener = listenerFn;
+};
+/** 收到 ERR_PASSWORD_CHANGE_REQUIRED：記下狀態並通知畫面切到強制變更密碼 */
+export const notifyPasswordChangeRequired = (): void =>
+{
+	passwordChangePending = true;
+	passwordChangeRequiredListener?.();
+};
 
 const readSessionStorage = (storageKey: string): string | null =>
 {
@@ -190,6 +210,7 @@ const withTokenRefreshLock = async <ResultType>(task: () => Promise<ResultType>)
 export const clearMemberSession = (): void =>
 {
 	loginGeneration += 1;
+	passwordChangePending = false;
 	accessTokenInMemory = null;
 	refreshTokenInMemory = null;
 	writeSessionStorage(REFRESH_TOKEN_STORAGE_KEY, null);
@@ -266,7 +287,7 @@ const pickString = (sourceObj: Record<string, unknown>, ...candidateKeys: string
 };
 
 /** 解析 token 回應：{ access_token, refresh_token, role?, username? } */
-const parseTokenResponse = (responseData: unknown): { accessToken: string; refreshToken: string; role?: string; username?: string } =>
+const parseTokenResponse = (responseData: unknown): { accessToken: string; refreshToken: string; role?: string; username?: string; mustChangePassword: boolean } =>
 {
 	const dataObj = (responseData && typeof responseData === 'object') ? responseData as Record<string, unknown> : {};
 	const accessToken = pickString(dataObj, 'access_token', 'accessToken');
@@ -281,7 +302,9 @@ const parseTokenResponse = (responseData: unknown): { accessToken: string; refre
 		refreshToken,
 		role: pickString(dataObj, 'role') ?? pickString(userObj, 'role'),
 		username: pickString(dataObj, 'username') ?? pickString(userObj, 'username'),
-	};
+		// 舊版後端沒有這個欄位：視為不須變更
+		mustChangePassword: dataObj.must_change_password === true,
+		};
 };
 
 /** 解析 JWT payload（僅讀取顯示用的帳號與角色，不驗章；驗章由後端負責） */
@@ -357,6 +380,7 @@ export const refreshTokensOnce = (): Promise<void> =>
 			{
 				const parsedTokens = parseTokenResponse(responseObj.data);
 				storeTokens(parsedTokens.accessToken, parsedTokens.refreshToken);
+				passwordChangePending = parsedTokens.mustChangePassword;
 				announceTokenRotation(refreshToken, parsedTokens.refreshToken, parsedTokens.accessToken);
 			}
 			catch (parseErrorValue)
@@ -388,6 +412,7 @@ export const authorizedRequest = async <ResponseType>(requestConfig: AxiosReques
 	catch (firstErrorValue)
 	{
 		const firstMemberErrorObj = toMemberApiError(firstErrorValue);
+		if (firstMemberErrorObj.errorCode === PASSWORD_CHANGE_REQUIRED_ERROR_CODE) notifyPasswordChangeRequired();
 		// 401 可能是 access token 過期 → 換發後重送一次；變更密碼的 401 則是舊密碼錯誤，不換發
 		if (firstMemberErrorObj.status !== 401 || requestConfig.url === '/auth/password') throw firstMemberErrorObj;
 		const requestLoginGeneration = loginGeneration;
@@ -455,8 +480,10 @@ export const memberLogin = async (username: string, password: string): Promise<M
 		const sessionUsername = resolveSessionUsername(parsedTokens.accessToken, parsedTokens.username, username);
 		loginGeneration += 1;
 		storeTokens(parsedTokens.accessToken, parsedTokens.refreshToken, sessionUsername);
+		passwordChangePending = parsedTokens.mustChangePassword;
+		// 待變更密碼者其他端點一律 403：角色須由登入回應或 JWT 取得，不可走 GET /users 探測（後端登入回應與 JWT 皆帶 role）
 		const sessionRole = await resolveSessionRole(parsedTokens.accessToken, parsedTokens.role);
-		return { username: sessionUsername, role: sessionRole };
+		return { username: sessionUsername, role: sessionRole, mustChangePassword: parsedTokens.mustChangePassword };
 	}
 	catch (loginErrorValue)
 	{
@@ -474,7 +501,8 @@ export const restoreMemberSession = async (): Promise<MemberSession | null> =>
 		const accessToken = accessTokenInMemory ?? '';
 		const sessionUsername = resolveSessionUsername(accessToken);
 		const sessionRole = await resolveSessionRole(accessToken);
-		return sessionUsername ? { username: sessionUsername, role: sessionRole } : null;
+		// 換發回應已更新 passwordChangePending：重新整理頁面後仍停在強制變更密碼畫面
+		return sessionUsername ? { username: sessionUsername, role: sessionRole, mustChangePassword: passwordChangePending } : null;
 	}
 	catch
 	{
@@ -507,6 +535,8 @@ export const changeOwnPassword = async (oldPassword: string, newPassword: string
 	// 送出前先換發一次（換發被拒時會丟出 401 並通知登出）
 	await refreshTokensOnce();
 	await authorizedRequest({ method: 'PATCH', url: '/auth/password', data: { current_password: oldPassword, new_password: newPassword, refresh_token: getRefreshToken() } });
+	// 變更成功即解除「須變更密碼」（後端同一筆 UPDATE 清除旗標，不須重新登入）
+	passwordChangePending = false;
 };
 
 // ============================================================================
@@ -545,7 +575,8 @@ export const normalizeMemberAccount = (rawValue: unknown): MemberAccount | null 
 		failedLoginCount: Number.isFinite(failedCountValue) ? failedCountValue : 0,
 		lockedUntil: parseBackendTimestamp(rawObj.login_locked_until ?? rawObj.loginLockedUntil),
 		createdAt: parseBackendTimestamp(rawObj.created_at ?? rawObj.createdAt),
-	};
+		mustChangePassword: rawObj.must_change_password === true || rawObj.mustChangePassword === true,
+		};
 };
 
 export const isMemberAccountLocked = (accountObj: MemberAccount, nowMs: number = Date.now()): boolean =>
@@ -565,9 +596,14 @@ export const listMemberAccounts = async (): Promise<MemberAccount[]> =>
 const encodeUsername = (username: string): string => encodeURIComponent(username);
 
 /** POST /users */
-export const createMemberAccount = async (username: string, password: string, role: FrontendRole): Promise<void> =>
+export const createMemberAccount = async (username: string, password: string, role: FrontendRole, mustChangePassword?: boolean): Promise<void> =>
 {
-	await authorizedRequest({ method: 'POST', url: '/users', data: { username, password, role: toBackendRole(role) } });
+	// mustChangePassword 省略時由後端預設為 true（首次登入須先變更密碼）；只有明示 false 才送出
+	await authorizedRequest({
+		method: 'POST',
+		url: '/users',
+		data: { username, password, role: toBackendRole(role), ...(mustChangePassword === false ? { must_change_password: false } : {}) },
+	});
 };
 
 /** PATCH /users/{username}/role */
@@ -582,9 +618,13 @@ export const changeMemberRole = async (username: string, role: FrontendRole, cur
 };
 
 /** POST /users/{username}/reset-password（不能重設 admin 的密碼） */
-export const resetMemberPassword = async (username: string, newPassword: string): Promise<void> =>
+export const resetMemberPassword = async (username: string, newPassword: string, mustChangePassword?: boolean): Promise<void> =>
 {
-	await authorizedRequest({ method: 'POST', url: `/users/${encodeUsername(username)}/reset-password`, data: { new_password: newPassword } });
+	await authorizedRequest({
+		method: 'POST',
+		url: `/users/${encodeUsername(username)}/reset-password`,
+		data: { new_password: newPassword, ...(mustChangePassword === false ? { must_change_password: false } : {}) },
+	});
 };
 
 /** PATCH /users/{username}/active */
@@ -605,7 +645,9 @@ export const __resetMemberApiStateForTest = (): void =>
 	clearMemberSession();
 	refreshInFlightPromise = null;
 	sessionExpiredListener = null;
-};
+	passwordChangeRequiredListener = null;
+	passwordChangePending = false;
+	};
 
 /** 僅供單元測試：取得 axios 實例以掛 mock adapter */
 /** ★ 2026-10-29：免登入的請求（GET /settings：登入前讀閒置登出時間、檢查後端是否連得上） */

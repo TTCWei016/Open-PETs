@@ -64,6 +64,7 @@ Authorization: Bearer <access_token>
 | 登出 | `POST /auth/logout`，body 帶 `{"refresh_token": "…"}`，作廢該 refresh_token。已發出的 access_token 會在到期前持續有效。 |
 | 變更密碼 | `PATCH /auth/password`，body 帶 `{"current_password", "new_password", "refresh_token"}`。保留帶來的這組登入，其他登入一律作廢。 |
 | 登入失敗鎖定 | 180 秒內累計失敗 5 次，鎖定 15 分鐘。鎖定期間與密碼錯誤相同，都回 401。 |
+| 首次登入強制變更密碼 | 由管理員建立帳號（`POST /users`）或重設密碼（`POST /users/{帳號}/reset-password`）後，該帳號登入回應的 `must_change_password` 為 `true`；變更密碼前，除 `POST /auth/refresh`、`POST /auth/logout`、`PATCH /auth/password` 外，所有需登入的端點一律回 403（`error_code` 為 `ERR_PASSWORD_CHANGE_REQUIRED`）。以 `PATCH /auth/password` 變更成功後即解除，不須重新登入。建立或重設時可明示 `"must_change_password": false` 略過（例如供系統介接的服務帳號），此選擇會記入稽核紀錄。既有帳號升級後不受影響。適用版本：v2.0.1 之後的版本；v2.0.1 及更早版本沒有此機制。 |
 
 ## 端點總覽
 
@@ -75,10 +76,10 @@ Authorization: Bearer <access_token>
 | 認證 | `POST /auth/refresh` | 換發憑證 | 公開（需 refresh_token） |
 | 認證 | `POST /auth/logout` | 登出 | 公開（需 refresh_token） |
 | 認證 | `PATCH /auth/password` | 變更自己的密碼 | 登入 |
-| 帳號管理 | `GET /users` | 帳號清單（含失敗次數與鎖定時間） | Admin |
-| 帳號管理 | `POST /users` | 建立帳號 `{username, password, role}` | Admin |
+| 帳號管理 | `GET /users` | 帳號清單（含失敗次數、鎖定時間與 `must_change_password` 待變更狀態） | Admin |
+| 帳號管理 | `POST /users` | 建立帳號 `{username, password, role, must_change_password?}`（`must_change_password` 預設 `true`） | Admin |
 | 帳號管理 | `PATCH /users/{帳號}/role` | 變更角色（把 Admin 降級時需帶 `current_password`） | Admin |
-| 帳號管理 | `POST /users/{帳號}/reset-password` | 重設密碼並解除鎖定 `{new_password}` | Admin |
+| 帳號管理 | `POST /users/{帳號}/reset-password` | 重設密碼並解除鎖定 `{new_password, must_change_password?}`（`must_change_password` 預設 `true`） | Admin |
 | 帳號管理 | `PATCH /users/{帳號}/active` | 啟用或停用 `{is_active}` | Admin |
 | 帳號管理 | `DELETE /users/{帳號}` | 刪除帳號 | Admin |
 | 設定 | `GET /settings` | 閒置登出時間、密碼長度下限 | 公開 |
@@ -255,7 +256,7 @@ curl -H "Authorization: Bearer <access_token>" -H "Range: bytes=0-33554431" -o p
 | --- | --- |
 | 400 | 參數、設定檔或資料內容有誤 |
 | 401 | 沒帶登入憑證、憑證過期，或帳號密碼錯誤（`ERR_UNAUTHORIZED`） |
-| 403 | 權限不足（例如 User 呼叫帳號管理端點） |
+| 403 | 權限不足（例如 User 呼叫帳號管理端點）；或帳號須先變更密碼（`ERR_PASSWORD_CHANGE_REQUIRED`，見上方「首次登入強制變更密碼」）。程式判讀請依 `error_code`，不要只看狀態碼 |
 | 404 | 找不到資源；非同步任務不存在、已過期、非建立者本人，或因伺服器重啟而消失（`ERR_JOB_NOT_FOUND`） |
 | 409 | 資料已存在（例如帳號重複）；非同步任務尚未完成即取用結果（`ERR_JOB_NOT_READY`） |
 | 413 | 上傳超過上限（預設 1 GB，`OPEN_PETS_MAX_UPLOAD_MB`） |

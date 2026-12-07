@@ -41,6 +41,7 @@ import { getRoleDisplayName } from './utils/roleLabel';
 // ★ 2026-10-29：API 失敗改寫入後端系統維運日誌（見 apiErrorInterceptor.ts），不再送 Google 表單。
 
 import Login from './features/login/Login';
+import ForcePasswordChange from './features/login/ForcePasswordChange';
 import ProfileSettings from './features/settings/ProfileSettings';
 import SystemPreferences from './features/settings/SystemPreferences';
 import AuditLogHub from './features/audit_logs/AuditLogHub';
@@ -124,6 +125,7 @@ const RequireAuth = ({ children: childComponentsNode }: RequireAuthProps): React
     const isUserAuthenticatedStatus = useAuthStore((state) => state.isAuthenticated);
     // ★ 2026-10-27：重新整理頁面後，正向後端接續登入（refresh token 換發）時先顯示載入中，不要立刻踢回登入頁
     const isRestoringSessionStatus = useAuthStore((state) => state.isRestoringSession);
+    const mustChangePasswordStatus = useAuthStore((state) => state.mustChangePassword);
     if (!isUserAuthenticatedStatus && isRestoringSessionStatus) {
         return (
             <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -133,6 +135,10 @@ const RequireAuth = ({ children: childComponentsNode }: RequireAuthProps): React
     }
     if (!isUserAuthenticatedStatus) {
         return <Navigate to="/login" replace />;
+    }
+    // 首次登入強制變更密碼：變更前不顯示任何功能頁面（後端其他端點也一律 403）
+    if (mustChangePasswordStatus) {
+        return <ForcePasswordChange />;
     }
     return <>{childComponentsNode}</>;
 };

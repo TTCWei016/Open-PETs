@@ -176,7 +176,7 @@ pytest tests
 
 | 指令 | 用途 | 必要參數 |
 |---|---|---|
-| `create-user` | 建立使用者帳號 | `-u` 帳號、`-p` 密碼(`-r` 角色為選填，`admin` 或 `user`，預設 `user`) |
+| `create-user` | 建立使用者帳號 | `-u` 帳號、`-p` 密碼(`-r` 角色為選填，`admin` 或 `user`，預設 `user`；`--require-password-change` 為選填，要求該帳號首次登入後先變更密碼，預設不要求) |
 | `preprocess` | 資料前處理(十一項功能) | `-i`、`-c`、`-o` |
 | `k-anonymity` | K-匿名化去識別 | `-i`、`-c`、`-o` |
 | `dp` | 差分隱私去識別 | `-i`、`-c`、`-o` |

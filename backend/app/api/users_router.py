@@ -27,6 +27,10 @@ class CreateUserRequest(BaseModel):
     username: str = Field(..., min_length=1, max_length=MAX_USERNAME_LENGTH)
     password: str = Field(..., min_length=1, max_length=MAX_PASSWORD_LENGTH)
     role: str = Field(..., description=_ROLE_HELP)
+    # 預設為真：新帳號首次登入後須先變更密碼；服務帳號等例外須明示 false（稽核留痕）
+    must_change_password: bool = Field(
+        True, description="是否要求該帳號首次登入後先變更密碼（預設 true）"
+    )
 
 
 class ChangeRoleRequest(BaseModel):
@@ -37,6 +41,9 @@ class ChangeRoleRequest(BaseModel):
 
 class ResetPasswordRequest(BaseModel):
     new_password: str = Field(..., min_length=1, max_length=MAX_PASSWORD_LENGTH)
+    must_change_password: bool = Field(
+        True, description="是否要求該帳號下次登入後先變更密碼（預設 true）"
+    )
 
 
 class SetActiveRequest(BaseModel):
@@ -52,17 +59,28 @@ def list_users(admin: dict = Depends(require_role("admin"))):
 
 @router.post("/users", status_code=status.HTTP_201_CREATED)
 def create_user(req: CreateUserRequest, admin: dict = Depends(require_role("admin"))):
-    """建立帳號。帳號已存在回 409，角色不合法回 400。"""
-    get_auth_manager().create_user(req.username, req.password, req.role)
+    """建立帳號。帳號已存在回 409，角色不合法回 400。
+
+    預設（must_change_password=true）該帳號首次登入後須先變更密碼，變更前呼叫其他端點回
+    403 ERR_PASSWORD_CHANGE_REQUIRED。
+    """
+    get_auth_manager().create_user(
+        req.username, req.password, req.role, must_change_password=req.must_change_password
+    )
     get_audit_logger().log_operation(
         "create_user",
         "success",
-        {"target": req.username, "role": req.role.strip().lower()},
+        {
+            "target": req.username,
+            "role": req.role.strip().lower(),
+            "must_change_password": req.must_change_password,
+        },
         user=admin["username"],
     )
     return {
         "username": req.username,
         "role": req.role.strip().lower(),
+        "must_change_password": req.must_change_password,
         "message": f"已建立使用者 [{req.username}]。",
     }
 
@@ -130,11 +148,15 @@ def reset_password(
             "不得重設管理員（含 24 小時內被降級者）的密碼；管理員請以 PATCH /auth/password 自行變更。",
         )
 
-    manager.reset_password(username, req.new_password)
+    manager.reset_password(
+        username, req.new_password, must_change_password=req.must_change_password
+    )
     # 密碼換了，既發出的 refresh token 一律作廢——否則舊密碼的持有者仍能繼續換發 access token。
     get_token_manager().revoke_all(username)
     get_audit_logger().log_operation(
-        "reset_password", "success", {"target": username}, user=admin["username"]
+        "reset_password", "success",
+        {"target": username, "must_change_password": req.must_change_password},
+        user=admin["username"],
     )
     return {"message": f"已重設使用者 [{username}] 的密碼，該帳號需重新登入。"}
 
