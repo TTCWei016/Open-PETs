@@ -165,8 +165,15 @@ class DPProcessor:
                 if units.dropna().nunique() <= 1 < df_out[col].dropna().nunique():
                     coarse_unit.append(col)
                 # sensitivity 使用者申報優先，缺席才自動推導；單位一律是「整數個最小單位」
+                # ★ 專家回饋 P-07：有截斷範圍時，未申報的 sensitivity 取範圍寬度（刻度數），不看資料實際 max−min
+                clip_width_units = (
+                    math.floor(budget.clipping_bounds[1] / minimum_unit)
+                    - math.ceil(budget.clipping_bounds[0] / minimum_unit)
+                    if budget.clipping_bounds is not None
+                    else None
+                )
                 sensitivity = self._sensitivity.resolve(
-                    units, budget.sensitivity, minimum_unit
+                    units, budget.sensitivity, minimum_unit, clip_width_units
                 )
                 noised = self._numeric.apply(
                     units, budget.epsilon_budget, delta, sensitivity

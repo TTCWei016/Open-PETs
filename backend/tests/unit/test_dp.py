@@ -950,6 +950,31 @@ def test_dp_no_warning_without_declared_sensitivity_or_bounds(sample_df):
     assert all(d.effective_epsilon is None for d in report.per_column)
 
 
+def test_dp_undeclared_sensitivity_uses_clipping_width_not_data_range(sample_df):
+    """P-07：沒申報 sensitivity 但有截斷範圍 → 取範圍寬度（0～120 → 120），不是夾過資料自己的 max−min（資料沒撐滿範圍時較小）。"""
+    config = DPColumnConfig(
+        column_budgets={
+            "年齡": {"type": "continuous", "epsilon_budget": 1.0, "clipping_bounds": [0, 120]},
+        },
+    )
+    _, report = run_dp(sample_df, config)
+    detail = report.per_column[0]
+    assert detail.sensitivity == 120
+    assert detail.sensitivity_source == "system"
+    assert detail.effective_epsilon is None  # 與寬度相等，沒有偏小
+
+
+def test_dp_undeclared_sensitivity_without_bounds_still_uses_data_range(sample_df):
+    """沒有截斷範圍時維持原行為：以資料 max−min 推導，並標為系統推導。"""
+    config = DPColumnConfig(
+        column_budgets={"年齡": {"type": "continuous", "epsilon_budget": 1.0}},
+    )
+    _, report = run_dp(sample_df, config)
+    detail = report.per_column[0]
+    assert detail.sensitivity_source == "system"
+    assert detail.sensitivity == max(1, int(sample_df["年齡"].max() - sample_df["年齡"].min()))
+
+
 def test_dp_datetime_warns_when_sensitivity_is_below_time_clipping_width(sample_df):
     """日期欄：邊界寬度以 noise_unit（天）計；1930～2026 約 35,000 天，敏感度 365 天偏小。"""
     config = DPColumnConfig(
