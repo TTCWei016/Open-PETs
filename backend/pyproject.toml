@@ -88,3 +88,8 @@ override-dependencies = ["setuptools; sys_platform == 'never'"]
 # 只剩我們自己寫的訊息，除錯時看不到真正的失敗點。只取這一條而非整組 B：
 # B008 會把 FastAPI 的 File()/Form() 參數預設值當成問題，那是該框架的標準寫法。
 select = ["E4", "E7", "E9", "F", "UP", "B904"]
+
+[tool.pytest.ini_options]
+markers = [
+    "privacy_audit: 差分隱私隱私稽核（以 canary 估實際 ε 下界），發布前執行：uv run pytest -m privacy_audit",
+]

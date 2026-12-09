@@ -35,7 +35,7 @@ import { detectConfigPrivacyMode } from '../../utils/configModeDetect';
 import { importPreprocessFromConfig } from '../../utils/preprocessConfigImport';
 import { applyPreprocessImportToWorkspace, applyRiskImportToWorkspace } from './preprocessImportMessages';
 import { importRiskFromConfig } from '../../utils/riskConfigImport';
-import { buildDatasetColumnNameSet, isFieldNameInDataset, findFieldsNotInDataset, findDatasetColumnsNotConfigured, excludeColumnsDroppedByPreprocess, describeFieldsNotInDatasetError, normalizeDatasetColumnName } from '../../utils/datasetFieldConsistency';
+import { buildDatasetColumnNameSet, isFieldNameInDataset, findFieldsNotInDataset, findDatasetColumnsNotConfigured, findRawPassthroughColumns, excludeColumnsDroppedByPreprocess, describeFieldsNotInDatasetError, normalizeDatasetColumnName } from '../../utils/datasetFieldConsistency';
 
 import { scaleFontSize } from '../../utils/fontScale';
 /**
@@ -292,6 +292,22 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 			preprocessingRulesMap
 		),
 		[currentDpFieldsList, datasetColumnsList, preprocessingRulesMap]
+	);
+	// ★ 2026-12-09 專家回函：已列入設定但未啟用加噪的欄位同樣原樣輸出，與「尚未設定」的欄位一併提醒；
+	//   只要有欄位未加噪，整份輸出即不具差分隱私保證（以實際加噪欄位為準，見 findRawPassthroughColumns）
+	const datasetColumnsDisabledList = useMemo(
+		() => {
+			const notConfiguredNameSet = new Set(datasetColumnsNotConfiguredList.map(normalizeDatasetColumnName));
+			// 前處理「刪除整欄」的欄位不會出現在輸出，不算未加噪
+			return excludeColumnsDroppedByPreprocess(
+				findRawPassthroughColumns(
+					currentDpFieldsList.filter((fieldItemRecord) => fieldItemRecord.enabled).map((fieldItemRecord) => fieldItemRecord.fieldName),
+					datasetColumnsList
+				),
+				preprocessingRulesMap
+			).filter((columnNameString) => !notConfiguredNameSet.has(normalizeDatasetColumnName(columnNameString)));
+		},
+		[currentDpFieldsList, datasetColumnsList, datasetColumnsNotConfiguredList, preprocessingRulesMap]
 	);
 
 	/**
@@ -1381,9 +1397,21 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 					style={{ marginBottom: '16px', padding: '8px 16px', borderRadius: '8px' }}
 					title={translate('step2.dataset_columns_not_configured_warning_dp', {
 						names: datasetColumnsNotConfiguredList.map((columnNameString) => `「${columnNameString}」`).join('、'),
-						defaultValue: `資料中的 ${datasetColumnsNotConfiguredList.map((columnNameString) => `「${columnNameString}」`).join('、')} 尚未設定，執行時不會加噪、原樣輸出。`
+						defaultValue: `資料中的 ${datasetColumnsNotConfiguredList.map((columnNameString) => `「${columnNameString}」`).join('、')} 尚未設定，執行時不會加噪、原樣輸出；含原樣輸出欄位時，整份輸出不具差分隱私保證。`
 					})}
 					action={<Button size="small" onClick={addDatasetColumnsNotConfigured}>{translate('step2.btn_add_columns_not_configured', '補上缺漏欄位')}</Button>}
+				/>
+			)}
+			{datasetColumnsDisabledList.length > 0 && (
+				<Alert
+					data-testid="dp-disabled-columns-warning"
+					type="warning"
+					showIcon
+					style={{ marginBottom: '16px', padding: '8px 16px', borderRadius: '8px' }}
+					title={translate('step2.dataset_columns_disabled_warning_dp', {
+						names: datasetColumnsDisabledList.map((columnNameString) => `「${columnNameString}」`).join('、'),
+						defaultValue: `${datasetColumnsDisabledList.map((columnNameString) => `「${columnNameString}」`).join('、')} 已列入設定但未啟用加噪，執行時原樣輸出；含原樣輸出欄位時，整份輸出不具差分隱私保證。`
+					})}
 				/>
 			)}
 			{boundRangeCoverageWarningList.length > 0 && (

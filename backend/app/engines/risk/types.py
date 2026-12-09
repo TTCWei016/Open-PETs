@@ -55,6 +55,11 @@ class AttackReport(BaseModel):
     sample_size: int
     # 連結性實際評估筆數（0＝未執行）；如實揭露跑了幾筆。
     linkability_evaluated: int = 0
+    # 補充指標（不列入通過判定）：處理後資料中，全部保留欄位的值組合只出現一次的紀錄比例。
+    # 不依賴使用者標記的欄位；計算範圍見 AttackAssessor._unique_ratio_columns（unique_record_columns），
+    # 並以每輪 train 切分之處理結果計算，多輪取平均。None＝未計算（降級報告或舊資料）。
+    unique_record_ratio: float | None = None
+    unique_record_columns: list[str] | None = None
     # 執行參數揭露：重複實驗輪數（預設 1＝單輪）與跨輪重疊比例。
     n_repeats: int = 1
     overlap_ratio: float = 0.0

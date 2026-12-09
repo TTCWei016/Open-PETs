@@ -14,6 +14,8 @@ export interface SimulationResult
     linkability: { risk: number };  // 後端回傳的連結性風險（同上）
     inference: { risk: number };    // 後端回傳的推斷性風險（同上）
     overallRiskPercent: string;
+    /** 補充指標（不列入通過判定）：保留欄位組合下的唯一紀錄比例（0~1）與計算所涵蓋的欄位；後端未回傳時省略 */
+    uniqueRecord?: { ratio: number; columns: string[] };
 }
 
 export type PipelinePhase = 'uploading' | 'processing' | 'auditing' | 'completed';
@@ -70,7 +72,11 @@ export const computeSimulationMetrics = (attackReport: AttackReport | null): Sim
         singling: { risk: singlingRiskValue },
         linkability: { risk: linkabilityRiskValue },
         inference: { risk: inferenceRiskValue },
-        overallRiskPercent: (overallMaxRiskValue * 100).toFixed(1)
+        overallRiskPercent: (overallMaxRiskValue * 100).toFixed(1),
+        // ★ 2026-12-09：不列入整體風險等級與通過判定，只供參考
+        ...(typeof attackReport?.unique_record_ratio === 'number' && Number.isFinite(attackReport.unique_record_ratio) && attackReport.unique_record_ratio >= 0
+            ? { uniqueRecord: { ratio: attackReport.unique_record_ratio, columns: [...(attackReport.unique_record_columns ?? [])] } }
+            : {})
     };
 };
 

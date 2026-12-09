@@ -32,7 +32,8 @@ import { confirmIfBackendBusy } from '../workspace/backendBusyConfirm';
 import { PipelineElapsedText } from './PipelineElapsedText';
 import BackendReportDetails from './BackendReportDetails';
 import ComplianceReportDocument, { type ComplianceReportEntry } from '../../components/ComplianceReportDocument';
-import { buildComplianceReportSnapshot, formatEpsilonForDisplay, isCapEvaluated, resolveComplianceStatus, resolveSensitiveGuessRisk } from '../../utils/complianceReport';
+import { findRawPassthroughColumns, excludeColumnsDroppedByPreprocess } from '../../utils/datasetFieldConsistency';
+import { buildComplianceReportSnapshot, describeNoDpGuaranteeText, describeUniqueRecordText, formatEpsilonForDisplay, isCapEvaluated, resolveComplianceStatus, resolveSensitiveGuessRisk } from '../../utils/complianceReport';
 import { useAuthStore } from '../../store/useAuthStore';
 import { RiskSummaryCard, UtilitySummaryCard, type RiskQuestionRow, type PlainCardColors } from '../../components/PlainResultSummary';
 import { DpUtilityCard } from '../../components/DpUtilityCard';
@@ -96,6 +97,7 @@ export default function Step4_Result(): React.ReactElement
     const dpAccumulatedDeltaValue = useWorkspaceStore((state) => state.dpAccumulatedDelta);
 
     const currentDpFieldsListArray = useWorkspaceStore((state) => state.dpFields);
+    const currentPreprocessingRulesMapDict = useWorkspaceStore((state) => state.preprocessingRules);
     const columnPrivacyRolesMapDict = useWorkspaceStore((state) => state.columnRoles);
     
 
@@ -134,6 +136,19 @@ export default function Step4_Result(): React.ReactElement
             return [];
         }, 
         [datasetColumnsListArray, kAnonymityFieldsList]
+    );
+
+    // ★ 2026-12-09 專家回函：差分隱私保證的是整份輸出；有欄位未加噪（含雜湊）時，整份輸出不具保證，
+    //   摘要不再單獨強調 ε，改標示「不具差分隱私保證」。與歷史紀錄用同一算法（resolveDpUnnoisedColumns）。
+    const dpUnnoisedColumnsList = useMemo(
+        () => currentPrivacyModeTypeStr === 'differential-privacy'
+            ? findRawPassthroughColumns(
+                (currentDpFieldsListArray || []).filter((field: DpStoreField) => field.enabled).map((field: DpStoreField) => field.fieldName),
+                // 前處理「刪除整欄」的欄位不會出現在輸出，不算未加噪（與處理紀錄的欄位快照一致）
+                excludeColumnsDroppedByPreprocess(actualProcessedColumnsList, currentPreprocessingRulesMapDict)
+            )
+            : [],
+        [currentPrivacyModeTypeStr, currentDpFieldsListArray, actualProcessedColumnsList, currentPreprocessingRulesMapDict]
     );
 
     const sampleRawDataRowsList = useMemo(
@@ -575,8 +590,12 @@ export default function Step4_Result(): React.ReactElement
         ? {
             // ★ 2026-10-14：不再下「雜訊較少／中等／較多」的判定，只列出隱私預算
             question: translate('step4.utility.q_budget', '隱私預算'),
-            tooltip: translate('step4.utility.q_budget_tooltip', '差分隱私會在每個加噪欄位加入隨機雜訊。ε 越小，雜訊越多、保護越強，數字和原值差得越多。'),
-            answer: translate('step4.utility.budget_answer', 'ε 合計 {{epsilon}}', { epsilon: formatEpsilonForDisplay(dpReport.consumed_epsilon) })
+            tooltip: dpUnnoisedColumnsList.length > 0
+                ? translate('step4.utility.q_budget_unnoised_tooltip', '{{note}}各加噪欄位的隱私預算合計為 ε {{epsilon}}，僅適用於已加噪欄位，不代表整份輸出的隱私保證。', { note: describeNoDpGuaranteeText(dpUnnoisedColumnsList), epsilon: formatEpsilonForDisplay(dpReport.consumed_epsilon) })
+                : translate('step4.utility.q_budget_tooltip', '差分隱私會在每個加噪欄位加入隨機雜訊。ε 越小，雜訊越多、保護越強，數字和原值差得越多。'),
+            answer: dpUnnoisedColumnsList.length > 0
+                ? translate('step4.utility.budget_unnoised_answer', '含 {{count}} 個未加噪欄位，不具差分隱私保證', { count: dpUnnoisedColumnsList.length })
+                : translate('step4.utility.budget_answer', 'ε 合計 {{epsilon}}', { epsilon: formatEpsilonForDisplay(dpReport.consumed_epsilon) })
         }
         : null;
 
@@ -626,7 +645,8 @@ export default function Step4_Result(): React.ReactElement
                 consumedEpsilon: dpReport ? dpReport.consumed_epsilon : null,
                 deidentifiedColumnsCount: deidentifiedColumnsCountValue,
                 totalColumnsCount: actualProcessedColumnsList.length,
-                fidelity: kAnonymityFidelityData
+                fidelity: kAnonymityFidelityData,
+                uniqueRecord: attackSimulationMetricsData?.uniqueRecord ?? null
             })
         });
     })();
@@ -642,6 +662,7 @@ export default function Step4_Result(): React.ReactElement
         consumedEpsilon: dpReport ? dpReport.consumed_epsilon : null,
         // ★ 專家回饋 P-01：原樣輸出的欄位寫進注意事項（取自報告快照；舊紀錄沒有則不列）
         rawOutputColumns: complianceReportEntry?.reportSnapshot?.outputScope?.rawColumns,
+        unnoisedColumns: dpUnnoisedColumnsList,
     };
 
     /** 按「下載處理後資料」：先開注意事項視窗，確認後才下載 */
@@ -1038,7 +1059,10 @@ export default function Step4_Result(): React.ReactElement
                                         })()}
                                         {currentPrivacyModeTypeStr === 'differential-privacy' && dpReport && (
                                             <>
-                                                <div>{translate('step4.alert.epsilon_detail', '消耗預算')}：{formatEpsilonForDisplay(dpReport.consumed_epsilon)} ε（{translate('step4.alert.epsilon_limit', '門檻')} {formatEpsilonForDisplay(budgetLimitEpsilonValue)} ε）</div>
+                                                {dpUnnoisedColumnsList.length > 0 && (
+                                                    <div data-testid="dp-unnoised-alert">{describeNoDpGuaranteeText(dpUnnoisedColumnsList)}</div>
+                                                )}
+                                                <div>{dpUnnoisedColumnsList.length > 0 ? translate('step4.alert.epsilon_detail_noised_only', '已加噪欄位的預算合計') : translate('step4.alert.epsilon_detail', '消耗預算')}：{formatEpsilonForDisplay(dpReport.consumed_epsilon)} ε（{translate('step4.alert.epsilon_limit', '門檻')} {formatEpsilonForDisplay(budgetLimitEpsilonValue)} ε）</div>
                                                 <div style={{ marginTop: 4 }}>{translate('step4.alert.suggest_label', '建議')}：{translate('step4.alert.suggest_dp_detail', '提高預算上限，或減少啟用差分隱私的欄位數後重新運算。')}</div>
                                             </>
                                         )}
@@ -1160,6 +1184,12 @@ export default function Step4_Result(): React.ReactElement
                                         </Tooltip>
                                     )}
                                 />
+                                {attackSimulationMetricsData?.uniqueRecord && (
+                                    // ★ 2026-12-09 專家回函：補充指標，不依賴使用者標記的欄位，不列入通過判定
+                                    <div data-testid="unique-record-ratio" style={{ marginTop: '8px', fontSize: scaleFontSize(12), color: token.colorTextDescription }}>
+                                        {translate('step4.risk.unique_record_label', '保留欄位組合下的唯一紀錄比例')}：{describeUniqueRecordText(attackSimulationMetricsData.uniqueRecord)}
+                                    </div>
+                                )}
                                 {!attackSimulationMetricsData && (
                                     <div style={{ marginTop: '8px', fontSize: scaleFontSize(12), color: token.colorTextDescription }}>
                                         {translate('step4.risk.attacks_not_evaluated', '未評估（尚未設定「敏感欄位」，本次已略過三攻擊風險評估；不影響去識別化結果本身）')}
@@ -1393,7 +1423,7 @@ export default function Step4_Result(): React.ReactElement
                         <span style={{ fontWeight: 600 }}>{describeProcessingMethod(dataUsageNotesContext)}</span>
                     </div>
                     <ol data-testid="usage-notes-list" style={{ paddingLeft: 22, margin: 0, background: token.colorFillQuaternary, borderRadius: 8, padding: '10px 12px 10px 32px' }}>
-                        {getDataUsageNotes(dataUsageNotesContext.mode, dataUsageNotesContext.rawOutputColumns).map((noteText) => (
+                        {getDataUsageNotes(dataUsageNotesContext.mode, dataUsageNotesContext.rawOutputColumns, dataUsageNotesContext.unnoisedColumns).map((noteText) => (
                             <li key={noteText} style={{ marginBottom: 4 }}>{noteText}</li>
                         ))}
                     </ol>

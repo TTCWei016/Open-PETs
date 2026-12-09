@@ -386,6 +386,10 @@ export interface AttackReport {
   processing_config: ProcessingConfig | null;
   message: string;
   elapsed_seconds?: number;           // ★ 2026-10-29 後端回傳的運算秒數
+  // ★ 2026-12-09 專家回函：補充指標（不列入通過判定）——全部保留欄位的值組合只出現一次的紀錄比例（0~1）。
+  //   舊版後端或降級報告沒有此欄位（缺值＝不顯示）。
+  unique_record_ratio?: number | null;
+  unique_record_columns?: string[] | null;
 }
 
 // 對應後端 CapReport（CAP 前後對比，/risk/cap 專用）
