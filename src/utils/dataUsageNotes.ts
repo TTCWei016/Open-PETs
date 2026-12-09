@@ -21,9 +21,18 @@ export interface DataUsageNotesContext
     consumedEpsilon?: number | string | null;
     /** ★ 專家回饋 P-01：未經去識別化處理、原樣輸出的欄位（檢測結論不涵蓋它們，請使用者自行確認是否為非隱私資料） */
     rawOutputColumns?: string[];
+    /**
+     * ★ 專家回饋 P-09：本次資料未達標（K-匿名抑制率超過上限）但使用者選了「仍產出」而放行下載。
+     *   有值時，文字檔第一段先寫明未達標，避免檔案離開系統後被當成達標資料。
+     */
+    unmetSuppression?: { ratePercent: number; limitPercent: number } | null;
     /** 產出時間（預設為現在） */
     generatedAt?: Date;
 }
+
+/** 未達標放行時的警語（文字檔第一段與下載確認視窗共用同一句） */
+export const describeUnmetSuppressionWarning = (unmet: { ratePercent: number; limitPercent: number }): string =>
+    `本資料未達標：抑制率 ${Number(unmet.ratePercent.toFixed(3))}% 超過設定上限 ${Number(unmet.limitPercent.toFixed(3))}%，部分紀錄被刪除或遮蔽的比例偏高，資料可用性可能不佳；k-匿名等隱私檢查與風險評估仍通過。`;
 
 /** 兩種模式共通的注意事項 */
 export const COMMON_DATA_USAGE_NOTES: readonly string[] = [
@@ -80,6 +89,7 @@ export const describeProcessingMethod = (context: DataUsageNotesContext): string
 export const buildDataUsageNotesText = (context: DataUsageNotesContext): string =>
 {
     const lines: string[] = [
+        ...(context.unmetSuppression ? ['【未達標】' + describeUnmetSuppressionWarning(context.unmetSuppression), ''] : []),
         '資料使用注意事項',
         '====================',
         ...(context.sourceFileName ? [`原始資料：${context.sourceFileName}`] : []),

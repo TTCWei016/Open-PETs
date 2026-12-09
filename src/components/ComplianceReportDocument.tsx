@@ -31,9 +31,11 @@ interface ComplianceReportDocumentProps {
     /** 列印（另存為 PDF）時擷取用的 DOM id */
     containerId: string;
     containerRef?: Ref<HTMLDivElement>;
+    /** ★ 專家回饋 P-09：本次未達標但僅因抑制率超限、且使用者選了「仍產出」而可下載（Step4 判定）；提示文字改為說明可下載與須標示 */
+    isUnmetDownloadAllowed?: boolean;
 }
 
-export default function ComplianceReportDocument({ entry, isExportingPdf, containerId, containerRef }: ComplianceReportDocumentProps): ReactElement {
+export default function ComplianceReportDocument({ entry, isExportingPdf, containerId, containerRef, isUnmetDownloadAllowed = false }: ComplianceReportDocumentProps): ReactElement {
     const { t: translate } = useTranslation();
     const translateText = (key: string, defaultValue: string): string => translate(key, defaultValue);
 
@@ -257,7 +259,9 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
                     <div style={{ margin: '12px 0 4px', padding: '10px 14px', border: '1px solid #fca5a5', background: '#fef2f2', color: '#b91c1c', borderRadius: '4px', fontSize: scaleFontSize(13) }}>
                         {isUnassessed
                             ? translate('step4.report.unassessed_notice', '本次處理未完成風險評估，無法確認再識別風險，此紀錄僅供檢視與調整設定參考，不提供去識別化資料與 PDF 下載。')
-                            : translate('step4.report.non_compliant_notice', '本次處理結果未達標，此紀錄僅供檢視與調整設定參考，不提供去識別化資料與 PDF 下載。')}
+                            : isUnmetDownloadAllowed
+                                ? translate('step4.report.unmet_allowed_notice', '本次處理結果未達標：刪除比例超過設定上限（k、l／t 與風險評估皆通過）。因已選「仍產出」，資料經確認後可下載，惟檔名與注意事項已標明「未達標」，使用前請評估資料可用性。')
+                                : translate('step4.report.non_compliant_notice', '本次處理結果未達標，此紀錄僅供檢視與調整設定參考，不提供去識別化資料與 PDF 下載。')}
                     </div>
                 )}
 
