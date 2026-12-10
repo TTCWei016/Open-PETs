@@ -6,7 +6,7 @@ weight: 2
 本頁說明從零開始安裝 Open-PETs 的完整流程，無須具備程式背景，約需 15～30 分鐘。各步驟均列示操作內容與預期結果。
 
 {{< callout type="info" >}}
-安裝所需之映像檔版本編號為 **`2.0.1`**（不含開頭之 v）。下列指令已包含此編號，依序執行即可。
+安裝所需之映像檔版本編號為 **`2.1.0`**（不含開頭之 v）。下列指令已包含此編號，依序執行即可。
 {{< /callout >}}
 
 ## 名詞說明
@@ -127,7 +127,7 @@ Open-PETs 提供安裝工具 `open-pets.ps1`，以問答方式完成安裝與模
 ```powershell
 New-Item -ItemType Directory -Force C:\open-pets-app | Out-Null
 cd C:\open-pets-app
-$v = '2.0.1'
+$v = '2.1.0'
 Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/open-pets.ps1" -OutFile open-pets.ps1
 Unblock-File .\open-pets.ps1
 ```
@@ -139,7 +139,7 @@ Unblock-File .\open-pets.ps1
 {{< tab name="Linux（bash）" >}}
 ```bash
 mkdir -p ~/open-pets-app && cd ~/open-pets-app
-v=2.0.1
+v=2.1.0
 curl -fsSLO "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/open-pets.sh"
 chmod +x open-pets.sh
 ```
@@ -181,10 +181,10 @@ powershell -ExecutionPolicy Bypass -File .\open-pets.ps1 setup
 | 工具提問 | 回答 |
 | --- | --- |
 | 要怎麼使用 | 輸入 `1`，按 Enter |
-| 要安裝哪一版（有提問時才需回答） | 輸入 `2.0.1` |
+| 要安裝哪一版（有提問時才需回答） | 輸入 `2.1.0` |
 | 要開始安裝嗎 | 輸入 `Y` |
 | 建立管理員：帳號、密碼 | 帳號建議使用 Email。密碼至少 12 個字元，須包含大寫、小寫、數字、符號（輸入時畫面不顯示字元，此為正常現象），並再輸入一次確認 |
-| 是否建立一般使用者 | 資料處理應使用一般使用者（User）帳號。按 Enter 即建立（密碼規則同上，帳號須與管理員不同）；輸入 `n` 則略過 |
+| 是否建立一般使用者 | 資料處理應使用一般使用者（User）帳號。按 Enter 即建立（密碼規則同上，帳號須與管理員不同）；輸入 `n` 則略過。建立時會再詢問該使用者首次登入後是否須先變更密碼，直接按 Enter 即要求 |
 
 **預期結果：**
 
@@ -316,7 +316,7 @@ New-NetFirewallRule -DisplayName "Open-PETs HTTPS 443" -Direction Inbound -Proto
 | 重新啟動 | `.\open-pets.ps1 start` |
 | 建立管理員 | `.\open-pets.ps1 create-admin` |
 | 管理員忘記密碼 | `.\open-pets.ps1 reset-password` |
-| 一般使用者忘記密碼 | 由管理員登入網頁，至「系統設定 → 帳號與權限管理」重設 |
+| 一般使用者忘記密碼 | 由管理員登入網頁，至「系統設定 → 帳號與權限管理」重設；該使用者下次登入時須先變更密碼 |
 | 備份（建議定期執行） | `.\open-pets.ps1 backup`（備份存放於 `backups` 資料夾，內含帳號與金鑰，須列為機密保管） |
 | 更新至新的版本號 | `.\open-pets.ps1 update 新版本號`（更新前自動備份） |
 | 產生憑證與使用者說明檔（內網） | `.\open-pets.ps1 export-ca` |
@@ -330,7 +330,7 @@ New-NetFirewallRule -DisplayName "Open-PETs HTTPS 443" -Direction Inbound -Proto
 | 「已停用指令碼執行」 | Windows 安全設定 | 指令改為 `powershell -ExecutionPolicy Bypass -File .\open-pets.ps1 指令`（見第 3 步） |
 | 「Docker 沒有在執行」 | Docker Desktop 未開啟，或尚未就緒 | 開啟 Docker Desktop，待顯示綠色 Engine running 後重新執行 |
 | 「找不到 Docker」 | 尚未安裝 | 回到第 2 步 |
-| 「下載映像檔失敗」 | 無法連線網路，或編號輸入錯誤 | 確認網路連線；編號填入 `2.0.1`（不含開頭的 v） |
+| 「下載映像檔失敗」 | 無法連線網路，或編號輸入錯誤 | 確認網路連線；編號填入 `2.1.0`（不含開頭的 v） |
 | 瀏覽器無法開啟網址 | 埠已變更，或系統尚未就緒 | 執行 `.\open-pets.ps1 status` 查詢正確網址 |
 | 登入頁沒有可選的帳號 | 尚未建立管理員 | 執行 `.\open-pets.ps1 create-admin` |
 | 登入失敗次數過多而被鎖定 | 180 秒內失敗 5 次會鎖定 15 分鐘 | 等待 15 分鐘，或由管理員重設密碼 |

@@ -1,8 +1,8 @@
-# OpenPETs 2.0.1 前端第三方元件授權清單
+# OpenPETs 2.1.0 前端第三方元件授權清單
 
 SBOM（CycloneDX 1.5）：前端 `frontend-sbom.cdx.json`（依 `package-lock.json` 產生，僅含執行期相依）。
 各 npm 套件授權全文見 `FRONTEND_LICENSES_FULLTEXT.txt`（映像檔 `/licenses` 與交付包都附；原始碼內的檔名是 `3.2_附件一_開源元件授權全文_前端.txt`，內容相同，版面比照廠商《第三階段執行報告書》附件一）。
-共 119 筆（SBOM 共 122 個元件；同名同版本但安裝在不同位置的元件，授權只列一次）。
+共 118 筆（SBOM 共 121 個元件；同名同版本但安裝在不同位置的元件，授權只列一次）。
 
 ## 前端 npm 套件（執行期）
 
@@ -66,7 +66,7 @@ SBOM（CycloneDX 1.5）：前端 `frontend-sbom.cdx.json`（依 `package-lock.js
 | agent-base | 6.0.2 | MIT | https://github.com/TooTallNate/node-agent-base |
 | antd | 6.7.2 | MIT | https://ant.design |
 | asynckit | 0.4.0 | MIT | https://github.com/alexindigo/asynckit |
-| axios | 1.21.1 | MIT | https://axios-http.com |
+| axios | 1.22.0 | MIT | https://axios-http.com |
 | call-bind-apply-helpers | 1.0.2 | MIT | https://github.com/ljharb/call-bind-apply-helpers |
 | clsx | 2.1.1 | MIT | https://github.com/lukeed/clsx |
 | combined-stream | 1.0.8 | MIT | https://github.com/felixge/node-combined-stream |
@@ -99,19 +99,18 @@ SBOM（CycloneDX 1.5）：前端 `frontend-sbom.cdx.json`（依 `package-lock.js
 | i18next | 26.7.2 | MIT | https://www.i18next.com |
 | is-mobile | 5.0.0 | MIT | https://github.com/juliangruber/is-mobile |
 | json2mq | 0.2.0 | MIT | https://github.com/akiran/json2mq |
-| lucide-react | 1.79.0 | ISC | https://lucide.dev |
+| lucide-react | 1.88.0 | ISC | https://lucide.dev |
 | math-intrinsics | 1.1.0 | MIT | https://github.com/es-shims/math-intrinsics |
 | mime-db | 1.52.0 | MIT | https://github.com/jshttp/mime-db |
 | mime-types | 2.1.35 | MIT | https://github.com/jshttp/mime-types |
 | ms | 2.1.3 | MIT | https://github.com/vercel/ms |
 | papaparse | 5.7.1 | MIT | https://www.papaparse.com/ |
-| proxy-from-env | 2.1.0 | MIT | https://github.com/Rob--W/proxy-from-env |
 | react | 19.3.1 | MIT | https://react.dev/ |
 | react-dom | 19.3.1 | MIT | https://react.dev/ |
 | react-i18next | 17.1.13 | MIT | https://github.com/i18next/react-i18next |
 | react-is | 19.3.1 | MIT | https://react.dev/ |
-| react-router | 7.18.6 | MIT | https://github.com/remix-run/react-router |
-| react-router-dom | 7.18.6 | MIT | https://github.com/remix-run/react-router |
+| react-router | 7.18.7 | MIT | https://github.com/remix-run/react-router |
+| react-router-dom | 7.18.7 | MIT | https://github.com/remix-run/react-router |
 | scheduler | 0.28.0 | MIT | https://react.dev/ |
 | scroll-into-view-if-needed | 3.2.1 | MIT | https://scroll-into-view.dev |
 | set-cookie-parser | 2.7.3 | MIT | https://github.com/nfriedly/set-cookie-parser |

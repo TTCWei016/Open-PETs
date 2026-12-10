@@ -4,7 +4,8 @@
 sensitivity 也必須是整數個最小單位，否則雜訊尺度就算錯了。故：
 
     使用者申報 → 除以最小單位（他填的是原始單位），除不盡一律無條件進位。
-    未申報     → 以換算後資料的 max−min 推導；資料本身已是整數，推導值自然是整數，不必再除。
+    未申報     → 有截斷範圍：取範圍寬度（P-07）；沒有截斷範圍：以換算後資料的 max−min 推導
+                 （資料本身已是整數，推導值自然是整數，不必再除）。
 
 進位而非四捨五入是刻意的：低估 sensitivity 等於雜訊加不足、隱私保證跳票，
 寧可高估（多加一點雜訊）也不冒這個險。
@@ -24,11 +25,20 @@ class SensitivityResolver:
     """
 
     def resolve(
-        self, series: pd.Series, declared: float | None, minimum_unit: float = 1.0
+        self,
+        series: pd.Series,
+        declared: float | None,
+        minimum_unit: float = 1.0,
+        clip_width_units: int | None = None,
     ) -> int:
         if declared is not None:
             # 申報值以原始單位計，換算成刻度數；除不盡無條件進位。
             return max(1, math.ceil(declared / minimum_unit))
+
+        # ★ 專家回饋 P-07：欄位有截斷範圍時，一個人的值最多可差到整個範圍寬度，sensitivity 取該寬度（已是刻度數）。
+        #   不能用夾過範圍的資料自己的 max−min：資料沒撐滿範圍時會比寬度小，等於雜訊少加。
+        if clip_width_units is not None:
+            return max(1, clip_width_units)
 
         # 以下 series 已是換算後的刻度數，推導值即為整數，不需除以最小單位。
         if pd.api.types.is_numeric_dtype(series):

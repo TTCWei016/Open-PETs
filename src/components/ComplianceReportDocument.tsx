@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import type { AuditLogItem } from '../store/useAuditStore';
 import AuditIntegrityPanel from './AuditIntegrityPanel';
 import { OverallRiskLevelPanel } from './RiskLevelBadge';
-import { computeReportOverallRisk, formatEpsilonForDisplay, isCapEvaluated, resolveAuditLogComplianceStatus, resolveReportColumnTechText, type ComplianceReportEntry, type DeidentificationCheck } from '../utils/complianceReport';
+import { computeReportOverallRisk, describeNoDpGuaranteeText, describeUniqueRecordText, formatEpsilonForDisplay, isCapEvaluated, resolveAuditLogComplianceStatus, resolveDpUnnoisedColumns, resolveReportColumnTechText, type ComplianceReportEntry, type DeidentificationCheck } from '../utils/complianceReport';
 import { DP_DEVIATION_LABELS, describeDpColumnUtility } from '../utils/dpUtility';
 import { scaleFontSize } from '../utils/fontScale';
 import { formatHashAlgorithmLabel } from '../utils/reportDescriptions';
@@ -31,9 +31,11 @@ interface ComplianceReportDocumentProps {
     /** 列印（另存為 PDF）時擷取用的 DOM id */
     containerId: string;
     containerRef?: Ref<HTMLDivElement>;
+    /** ★ 專家回饋 P-09：本次未達標但僅因抑制率超限、且使用者選了「仍產出」而可下載（Step4 判定）；提示文字改為說明可下載與須標示 */
+    isUnmetDownloadAllowed?: boolean;
 }
 
-export default function ComplianceReportDocument({ entry, isExportingPdf, containerId, containerRef }: ComplianceReportDocumentProps): ReactElement {
+export default function ComplianceReportDocument({ entry, isExportingPdf, containerId, containerRef, isUnmetDownloadAllowed = false }: ComplianceReportDocumentProps): ReactElement {
     const { t: translate } = useTranslation();
     const translateText = (key: string, defaultValue: string): string => translate(key, defaultValue);
 
@@ -43,6 +45,11 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
     const isNonCompliant = complianceStatus !== 'passed';
     const isUnassessed = complianceStatus === 'unassessed';
     const isKAnonymity = entry.privacyMode === 'k-anonymity';
+    // ★ 2026-12-09 專家回函：差分隱私保證的是整份輸出；含未加噪欄位（含雜湊）時整份輸出不具保證，
+    //   報告標示警語，ε 數值改註明「僅就已加噪欄位」，避免機關誤以為資料已受差分隱私保護。
+    const dpUnnoisedColumns = isKAnonymity ? [] : resolveDpUnnoisedColumns(entry);
+    const hasDpUnnoisedColumns = dpUnnoisedColumns.length > 0;
+    const epsilonScopeSuffix = hasDpUnnoisedColumns ? translate('step4.report.epsilon_noised_only_suffix', '（僅就已加噪欄位）') : '';
     const notSavedText = translate('step4.report.not_saved_legacy', '此紀錄建立於舊版，未保存此項');
     // ★ 2026-10-31：δ=0 代表純 ε-DP（數值欄位改用離散 Laplace），加註以免誤以為漏填
     const formatDeltaText = (deltaValue: number, zeroKey: string, zeroText: string): string =>
@@ -90,9 +97,12 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
         ]
         : [
             { label: translate('step4.report.deid_technique', '去識別技術'), value: translate('step4.report.dp_value', '差分隱私化') },
+            ...(hasDpUnnoisedColumns
+                ? [{ label: translate('step4.report.dp_guarantee_label', '差分隱私保證'), value: translate('step4.report.dp_no_guarantee_value', '不具保證（含未加噪欄位）') }]
+                : []),
             ...(dpConfig
                 ? [
-                    { label: translate('step4.report.accumulated_epsilon_label', '已累計 ε'), value: formatEpsilonForDisplay(dpConfig.accumulatedEpsilon) },
+                    { label: `${translate('step4.report.accumulated_epsilon_label', '已累計 ε')}${epsilonScopeSuffix}`, value: formatEpsilonForDisplay(dpConfig.accumulatedEpsilon) },
                     { label: translate('step4.report.accumulated_delta_label', '已累計 δ'), value: String(dpConfig.accumulatedDelta) },
                     { label: translate('step4.report.default_delta_label', '預設 δ'), value: formatDeltaText(dpConfig.defaultDelta, 'step4.report.default_delta_zero', '0（未設定，純 ε-DP）') }
                 ]
@@ -164,7 +174,12 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
             { label: translate('step4.report.dp_utility_note_label', '資料變化說明'), value: translate('step4.report.dp_utility_note', '逐欄比較處理前後，僅供參考，不代表資料能不能用；欄位之間的關聯（例如年齡與生日）未檢查。') }
         ]
         : [];
-    const privacyConfigRowsList = [...preprocessingRowsList, ...deidConfigRowsList, ...deidCheckRowsList, ...outputScopeRowsList, ...dpUtilityRowsList, ...riskAttackParamRowsList];
+    // ★ 專家回饋 P-07：申報敏感度小於截斷寬度的欄位，實際保護力較宣稱低；沒有這類欄位與舊紀錄不列
+    const dpEffectiveEpsilonRowsList: { label: string; value: string }[] = (snapshot?.dpEffectiveEpsilon ?? []).map((item) => ({
+        label: `${translate('step4.report.dp_effective_epsilon_prefix', '有效 ε')}：${item.column}`,
+        value: `ε ${formatEpsilonForDisplay(item.epsilon)} → ${translate('step4.report.dp_effective_epsilon_value', '有效 ε 約')} ${Number(item.effectiveEpsilon.toFixed(1))}${translate('step4.report.dp_effective_epsilon_note', '（敏感度小於截斷範圍寬度，實際隱私損失高於設定值）')}`
+    }));
+    const privacyConfigRowsList = [...preprocessingRowsList, ...deidConfigRowsList, ...deidCheckRowsList, ...outputScopeRowsList, ...dpUtilityRowsList, ...dpEffectiveEpsilonRowsList, ...riskAttackParamRowsList];
 
     // ★ 2026-10-28：風險評估對象（評估欄位依據、間接識別、敏感欄位、族群條件、連結性分組）
     const riskTargets = snapshot?.riskTargets;
@@ -257,7 +272,9 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
                     <div style={{ margin: '12px 0 4px', padding: '10px 14px', border: '1px solid #fca5a5', background: '#fef2f2', color: '#b91c1c', borderRadius: '4px', fontSize: scaleFontSize(13) }}>
                         {isUnassessed
                             ? translate('step4.report.unassessed_notice', '本次處理未完成風險評估，無法確認再識別風險，此紀錄僅供檢視與調整設定參考，不提供去識別化資料與 PDF 下載。')
-                            : translate('step4.report.non_compliant_notice', '本次處理結果未達標，此紀錄僅供檢視與調整設定參考，不提供去識別化資料與 PDF 下載。')}
+                            : isUnmetDownloadAllowed
+                                ? translate('step4.report.unmet_allowed_notice', '本次處理結果未達標：刪除比例超過設定上限（k、l／t 與風險評估皆通過）。因已選「仍產出」，資料經確認後可下載，惟檔名與注意事項已標明「未達標」，使用前請評估資料可用性。')
+                                : translate('step4.report.non_compliant_notice', '本次處理結果未達標，此紀錄僅供檢視與調整設定參考，不提供去識別化資料與 PDF 下載。')}
                     </div>
                 )}
 
@@ -280,6 +297,13 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
                                 </>
                             ) : (
                                 <div style={mutedTextStyle}>{riskNotEvaluatedText}</div>
+                            )}
+                            {snapshot.uniqueRecord && (
+                                // ★ 2026-12-09 專家回函：補充指標，不列入通過判定
+                                <div data-testid="compliance-report-unique-record" style={keyValueRowStyle}>
+                                    <span>{translate('step4.report.unique_record_label', '保留欄位組合下的唯一紀錄比例：')}</span>
+                                    <span>{describeUniqueRecordText(snapshot.uniqueRecord)}</span>
+                                </div>
                             )}
                             {cap && isCapEvaluatedStatus ? (
                                 <>
@@ -338,8 +362,13 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
                 <div className="pdf-page-break" data-testid="compliance-report-utility" style={{ marginBottom: '20px', pageBreakInside: 'avoid' }}>
                     {utility ? (
                         <>
+                            {hasDpUnnoisedColumns && (
+                                <div data-testid="compliance-report-dp-no-guarantee" style={{ ...mutedTextStyle, color: '#a8071a', fontWeight: 600 }}>
+                                    {describeNoDpGuaranteeText(dpUnnoisedColumns)}
+                                </div>
+                            )}
                             <div style={keyValueRowStyle}>
-                                <span>{isKAnonymity ? translate('step4.report.suppression', '資料紀錄抑制率：') : translate('step4.report.total_epsilon', '總消耗隱私預算 (Epsilon)：')}</span>
+                                <span>{isKAnonymity ? translate('step4.report.suppression', '資料紀錄抑制率：') : `${translate('step4.report.total_epsilon', '總消耗隱私預算 (Epsilon)：')}${epsilonScopeSuffix}`}</span>
                                 <span>{isKAnonymity ? `${(utility.suppressionRatePercent ?? 0).toFixed(3)}%` : `${formatEpsilonForDisplay(utility.consumedEpsilon ?? 0)} ε`}</span>
                             </div>
                             {!isKAnonymity && typeof utility.consumedDelta === 'number' && (

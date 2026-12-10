@@ -61,6 +61,9 @@ def test_attacks_kanon_success(client, files):
     assert "cap_after" not in data
     # 回報本次執行耗時
     assert data["elapsed_seconds"] >= 0
+    # 補充指標：保留欄位組合的唯一紀錄比例（不列入判定）
+    assert 0.0 <= data["unique_record_ratio"] <= 1.0
+    assert isinstance(data["unique_record_columns"], list) and data["unique_record_columns"]
 
 
 def test_attacks_kanon_subgroup_filters(client, files):

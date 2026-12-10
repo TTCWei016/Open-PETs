@@ -104,3 +104,15 @@ export const describeFieldsNotInDatasetError = (missingFieldNamesList: readonly 
  */
 export const describeBlankFieldNamesError = (blankFieldCount: number): string =>
     `有 ${blankFieldCount} 列尚未選擇欄位名稱，請選擇欄位或刪除該列後再進入下一步。`;
+
+/**
+ * 函數名稱: findRawPassthroughColumns
+ * 函數功能: 差分隱私：列出資料中「未加噪」的欄位 (回傳資料中的原始欄位名稱，依資料欄位順序)。
+ *   差分隱私保證的對象是整份輸出，不是個別欄位 (Dwork, 2006)。依合成定理，只要有一個欄位未加噪
+ *   (含原樣輸出，以及雜湊這類對原值的確定性轉換)，整份輸出即不具差分隱私保證
+ *   (Dwork & Roth, 2014, Theorem 3.16)。報告與畫面據此決定是否標示「不具差分隱私保證」。
+ *   與 findDatasetColumnsNotConfigured 不同：此處以「實際加噪的欄位」為準，
+ *   已列入設定但未啟用加噪 (enabled = false) 的欄位同樣算未加噪。
+ */
+export const findRawPassthroughColumns = (noisedFieldNamesList: readonly unknown[], datasetColumnNamesList: readonly string[] | null | undefined): string[] =>
+    findDatasetColumnsNotConfigured(noisedFieldNamesList, datasetColumnNamesList);

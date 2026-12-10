@@ -32,16 +32,19 @@ import { confirmIfBackendBusy } from '../workspace/backendBusyConfirm';
 import { PipelineElapsedText } from './PipelineElapsedText';
 import BackendReportDetails from './BackendReportDetails';
 import ComplianceReportDocument, { type ComplianceReportEntry } from '../../components/ComplianceReportDocument';
-import { buildComplianceReportSnapshot, formatEpsilonForDisplay, isCapEvaluated, resolveComplianceStatus, resolveSensitiveGuessRisk } from '../../utils/complianceReport';
+import { findRawPassthroughColumns, excludeColumnsDroppedByPreprocess } from '../../utils/datasetFieldConsistency';
+import { buildDownloadFilenameSuffix, resolveDownloadPolicy } from '../../utils/downloadPolicy';
+import { buildComplianceReportSnapshot, buildDeidentificationChecks, describeNoDpGuaranteeText, describeUniqueRecordText, extractDpEffectiveEpsilon, formatEpsilonForDisplay, isCapEvaluated, resolveComplianceStatus, resolveSensitiveGuessRisk } from '../../utils/complianceReport';
 import { useAuthStore } from '../../store/useAuthStore';
 import { RiskSummaryCard, UtilitySummaryCard, type RiskQuestionRow, type PlainCardColors } from '../../components/PlainResultSummary';
 import { DpUtilityCard } from '../../components/DpUtilityCard';
 import { DpDeviationReminder } from '../../components/DpDeviationReminder';
+import { DpEffectiveEpsilonHint } from '../../components/DpEffectiveEpsilonHint';
 import { classifyKAnonymityFidelity, resolveColumnTreatment, resolveReleaseDecision, pickExampleValue } from '../../utils/plainResultSummary';
 import { computeOverallRiskLevel } from '../../utils/riskLevel';
 import { useAuditStore } from '../../store/useAuditStore';
 import { looksLikeQuasiIdentifierByName } from '../../utils/columnNameRole';
-import { getDataUsageNotes, describeProcessingMethod, buildDataUsageNotesText, type DataUsageNotesContext } from '../../utils/dataUsageNotes';
+import { getDataUsageNotes, describeProcessingMethod, buildDataUsageNotesText, describeUnmetSuppressionWarning, type DataUsageNotesContext } from '../../utils/dataUsageNotes';
 
 // ★ 2026-10-02：使用者要求暫不顯示「後端處理報告明細」（內容偏技術，一般使用者看了反而更混淆），
 //   元件與單元測試保留，日後要恢復顯示把此旗標改回 true 即可。說明見專案文件「修改建議整理」。
@@ -96,6 +99,7 @@ export default function Step4_Result(): React.ReactElement
     const dpAccumulatedDeltaValue = useWorkspaceStore((state) => state.dpAccumulatedDelta);
 
     const currentDpFieldsListArray = useWorkspaceStore((state) => state.dpFields);
+    const currentPreprocessingRulesMapDict = useWorkspaceStore((state) => state.preprocessingRules);
     const columnPrivacyRolesMapDict = useWorkspaceStore((state) => state.columnRoles);
     
 
@@ -118,6 +122,8 @@ export default function Step4_Result(): React.ReactElement
     const [isExportingPdfStatus, setIsExportingPdfStatus] = useState<boolean>(false);
     // ★ 2026-10-08 諮詢會：下載前先顯示「資料使用注意事項」，可勾選一併下載成文字檔交給資料使用方
     const [isUsageNotesModalOpenStatus, setIsUsageNotesModalOpenStatus] = useState<boolean>(false);
+    // ★ 專家回饋 P-09：未達標放行時，下載前要勾選「我了解此資料未達標」；每次開視窗都重新勾
+    const [isUnmetAcknowledgedStatus, setIsUnmetAcknowledgedStatus] = useState<boolean>(false);
 
     const pdfReportContainerRef = useRef<HTMLDivElement>(null);
     const simulationLogsEndRef = useRef<HTMLDivElement>(null);
@@ -134,6 +140,19 @@ export default function Step4_Result(): React.ReactElement
             return [];
         }, 
         [datasetColumnsListArray, kAnonymityFieldsList]
+    );
+
+    // ★ 2026-12-09 專家回函：差分隱私保證的是整份輸出；有欄位未加噪（含雜湊）時，整份輸出不具保證，
+    //   摘要不再單獨強調 ε，改標示「不具差分隱私保證」。與歷史紀錄用同一算法（resolveDpUnnoisedColumns）。
+    const dpUnnoisedColumnsList = useMemo(
+        () => currentPrivacyModeTypeStr === 'differential-privacy'
+            ? findRawPassthroughColumns(
+                (currentDpFieldsListArray || []).filter((field: DpStoreField) => field.enabled).map((field: DpStoreField) => field.fieldName),
+                // 前處理「刪除整欄」的欄位不會出現在輸出，不算未加噪（與處理紀錄的欄位快照一致）
+                excludeColumnsDroppedByPreprocess(actualProcessedColumnsList, currentPreprocessingRulesMapDict)
+            )
+            : [],
+        [currentPrivacyModeTypeStr, currentDpFieldsListArray, actualProcessedColumnsList, currentPreprocessingRulesMapDict]
     );
 
     const sampleRawDataRowsList = useMemo(
@@ -435,6 +454,21 @@ export default function Step4_Result(): React.ReactElement
     const resultComplianceStatus = resolveComplianceStatus(isComplianceValidStatus, overallRiskSummary);
     const isResultUnassessedStatus = !pipelineFailedMessage && Boolean(apiReport) && resultComplianceStatus === 'unassessed';
     const isResultNonCompliantStatus = !pipelineFailedMessage && Boolean(apiReport) && resultComplianceStatus !== 'passed';
+    // ★ 專家回饋 P-09：只有「抑制率超過上限」且使用者選了「仍產出」時，未達標的資料才可下載（需勾選確認、檔名與注意事項標明未達標）；
+    //   k／l／t 未達標、輸出 0 筆、風險未評估或不通過、差分隱私一律仍不提供下載。判定見 utils/downloadPolicy.ts。
+    const downloadDecision = resolveDownloadPolicy({
+        privacyMode: currentPrivacyModeTypeStr,
+        limitExceededAction: currentLimitExceededActionStr,
+        complianceStatus: resultComplianceStatus,
+        checks: buildDeidentificationChecks({ privacyMode: currentPrivacyModeTypeStr, kReport, dpReport, lRequested: isEnableLDiversityStatus, tRequested: isEnableTClosenessStatus, maxSuppressionPercent: currentMaxSuppressionNumber ?? 20, budgetLimitEpsilon: budgetLimitEpsilonValue }),
+        isRiskAssessmentPassed: overallRiskSummary?.info.level === 1
+    });
+    const isUnmetDownloadAllowedStatus = isResultNonCompliantStatus && downloadDecision === 'allowed_unmet';
+    const isDownloadBlockedStatus = isResultNonCompliantStatus && !isUnmetDownloadAllowedStatus;
+    const downloadFilenameSuffix = buildDownloadFilenameSuffix(isUnmetDownloadAllowedStatus ? downloadDecision : 'allowed');
+    const unmetSuppressionInfo = isUnmetDownloadAllowedStatus && kReport
+        ? { ratePercent: kReport.suppression_rate_percent, limitPercent: currentMaxSuppressionNumber ?? 20 }
+        : null;
     const nonCompliantDownloadBlockedText = isResultUnassessedStatus
         ? translate('step4.btn.unassessed_blocked', '未完成風險評估，無法下載。請回上一步設定風險評估欄位後重新計算。')
         : translate('step4.btn.non_compliant_blocked', '未達標，無法下載。請依上方建議調整設定後重新運算。');
@@ -575,8 +609,12 @@ export default function Step4_Result(): React.ReactElement
         ? {
             // ★ 2026-10-14：不再下「雜訊較少／中等／較多」的判定，只列出隱私預算
             question: translate('step4.utility.q_budget', '隱私預算'),
-            tooltip: translate('step4.utility.q_budget_tooltip', '差分隱私會在每個加噪欄位加入隨機雜訊。ε 越小，雜訊越多、保護越強，數字和原值差得越多。'),
-            answer: translate('step4.utility.budget_answer', 'ε 合計 {{epsilon}}', { epsilon: formatEpsilonForDisplay(dpReport.consumed_epsilon) })
+            tooltip: dpUnnoisedColumnsList.length > 0
+                ? translate('step4.utility.q_budget_unnoised_tooltip', '{{note}}各加噪欄位的隱私預算合計為 ε {{epsilon}}，僅適用於已加噪欄位，不代表整份輸出的隱私保證。', { note: describeNoDpGuaranteeText(dpUnnoisedColumnsList), epsilon: formatEpsilonForDisplay(dpReport.consumed_epsilon) })
+                : translate('step4.utility.q_budget_tooltip', '差分隱私會在每個加噪欄位加入隨機雜訊。ε 越小，雜訊越多、保護越強，數字和原值差得越多。'),
+            answer: dpUnnoisedColumnsList.length > 0
+                ? translate('step4.utility.budget_unnoised_answer', '含 {{count}} 個未加噪欄位，不具差分隱私保證', { count: dpUnnoisedColumnsList.length })
+                : translate('step4.utility.budget_answer', 'ε 合計 {{epsilon}}', { epsilon: formatEpsilonForDisplay(dpReport.consumed_epsilon) })
         }
         : null;
 
@@ -626,7 +664,9 @@ export default function Step4_Result(): React.ReactElement
                 consumedEpsilon: dpReport ? dpReport.consumed_epsilon : null,
                 deidentifiedColumnsCount: deidentifiedColumnsCountValue,
                 totalColumnsCount: actualProcessedColumnsList.length,
-                fidelity: kAnonymityFidelityData
+                fidelity: kAnonymityFidelityData,
+                uniqueRecord: attackSimulationMetricsData?.uniqueRecord ?? null,
+                dpEffectiveEpsilon: extractDpEffectiveEpsilon(dpReport?.per_column)
             })
         });
     })();
@@ -642,17 +682,21 @@ export default function Step4_Result(): React.ReactElement
         consumedEpsilon: dpReport ? dpReport.consumed_epsilon : null,
         // ★ 專家回饋 P-01：原樣輸出的欄位寫進注意事項（取自報告快照；舊紀錄沒有則不列）
         rawOutputColumns: complianceReportEntry?.reportSnapshot?.outputScope?.rawColumns,
+        unnoisedColumns: dpUnnoisedColumnsList,
+        // ★ 專家回饋 P-09：未達標放行時，注意事項文字檔第一段寫明未達標
+        unmetSuppression: unmetSuppressionInfo,
     };
 
     /** 按「下載處理後資料」：先開注意事項視窗，確認後才下載 */
     const handleDownloadCSV = () =>
     {
-        if (isResultNonCompliantStatus) return; // 未達標不提供下載（按鈕已停用，此處再防一次）
+        if (isDownloadBlockedStatus) return; // 不提供下載的未達標（按鈕已停用，此處再防一次）
         if (!processedCsvBlob)
         {
             messageApi.error(translate('step4.msg.download_failed', '無法取得脫敏檔案，請重新運算。'));
             return;
         }
+        setIsUnmetAcknowledgedStatus(false); // 每次開視窗都要重新勾選確認
         setIsUsageNotesModalOpenStatus(true);
     };
 
@@ -665,14 +709,15 @@ export default function Step4_Result(): React.ReactElement
     /** 注意事項視窗按「下載資料」：只下載 CSV（一次點擊一個檔案，瀏覽器不會把第二個下載當成連續下載而攔截） */
     const handleConfirmDownloadCSV = () =>
     {
-        if (isResultNonCompliantStatus) return;
+        if (isDownloadBlockedStatus) return;
+        if (isUnmetDownloadAllowedStatus && !isUnmetAcknowledgedStatus) return; // 未達標放行：未勾選確認不能下載
         if (!processedCsvBlob)
         {
             setIsUsageNotesModalOpenStatus(false);
             messageApi.error(translate('step4.msg.download_failed', '無法取得脫敏檔案，請重新運算。'));
             return;
         }
-        triggerBlobDownload(processedCsvBlob, `deidentified_dataset_${usageNotesDownloadStampRef.current}.csv`);
+        triggerBlobDownload(processedCsvBlob, `deidentified_dataset_${usageNotesDownloadStampRef.current}${downloadFilenameSuffix}.csv`);
         setIsUsageNotesModalOpenStatus(false);
         messageApi.success(translate('step4.msg.download_success', '已成功匯出全量脫敏 CSV 數據！'));
     };
@@ -682,7 +727,7 @@ export default function Step4_Result(): React.ReactElement
     {
         // 加 UTF-8 BOM，Windows 記事本開啟中文不會亂碼
         const usageNotesBlob = new Blob(['\uFEFF' + buildDataUsageNotesText(dataUsageNotesContext)], { type: 'text/plain;charset=utf-8' });
-        triggerBlobDownload(usageNotesBlob, `deidentified_dataset_${usageNotesDownloadStampRef.current}_使用注意事項.txt`);
+        triggerBlobDownload(usageNotesBlob, `deidentified_dataset_${usageNotesDownloadStampRef.current}${downloadFilenameSuffix}_使用注意事項.txt`);
         messageApi.success(translate('step4.msg.download_notes_success', '已下載使用注意事項，請一併提供給資料使用方。'));
     };
 
@@ -690,7 +735,7 @@ export default function Step4_Result(): React.ReactElement
     //   改交給瀏覽器列印：在列印視窗選「另存為 PDF」會保留真正的文字，見 utils/printReport.ts。
     const handleDownloadPDF = async () =>
     {
-        if (isResultNonCompliantStatus) return; // 未達標不提供 PDF 匯出
+        if (isDownloadBlockedStatus) return; // 不提供下載的未達標，也不提供 PDF 匯出
         const targetPdfPrintHtmlElement = document.getElementById('printable-audit-report');
         if (!targetPdfPrintHtmlElement) return;
         setIsExportingPdfStatus(true);
@@ -821,6 +866,7 @@ export default function Step4_Result(): React.ReactElement
                                         <div style={{ marginTop: 4 }}>{releaseDecision.adviceText}</div>
                                         {/* ★ 2026-11-30：差分隱私有欄位資料變化偏大時，在結論頂部提醒一句（細節在下方「各欄位資料變化」） */}
                                         {currentPrivacyModeTypeStr === 'differential-privacy' && <DpDeviationReminder result={dpUtilityData} color={token.colorWarning} />}
+                                        {currentPrivacyModeTypeStr === 'differential-privacy' && <DpEffectiveEpsilonHint items={extractDpEffectiveEpsilon(dpReport?.per_column)} color={token.colorWarning} />}
                                         {/* ★ 專家回饋 P-01／P-02：結論只適用已設定去識別化處理的欄位；原樣輸出的欄位請使用者自行確認 */}
                                         {(complianceReportEntry?.reportSnapshot?.outputScope?.rawColumns?.length ?? 0) > 0 && (
                                             <div data-testid="output-scope-note" style={{ marginTop: 4, color: token.colorTextSecondary }}>
@@ -1038,7 +1084,10 @@ export default function Step4_Result(): React.ReactElement
                                         })()}
                                         {currentPrivacyModeTypeStr === 'differential-privacy' && dpReport && (
                                             <>
-                                                <div>{translate('step4.alert.epsilon_detail', '消耗預算')}：{formatEpsilonForDisplay(dpReport.consumed_epsilon)} ε（{translate('step4.alert.epsilon_limit', '門檻')} {formatEpsilonForDisplay(budgetLimitEpsilonValue)} ε）</div>
+                                                {dpUnnoisedColumnsList.length > 0 && (
+                                                    <div data-testid="dp-unnoised-alert">{describeNoDpGuaranteeText(dpUnnoisedColumnsList)}</div>
+                                                )}
+                                                <div>{dpUnnoisedColumnsList.length > 0 ? translate('step4.alert.epsilon_detail_noised_only', '已加噪欄位的預算合計') : translate('step4.alert.epsilon_detail', '消耗預算')}：{formatEpsilonForDisplay(dpReport.consumed_epsilon)} ε（{translate('step4.alert.epsilon_limit', '門檻')} {formatEpsilonForDisplay(budgetLimitEpsilonValue)} ε）</div>
                                                 <div style={{ marginTop: 4 }}>{translate('step4.alert.suggest_label', '建議')}：{translate('step4.alert.suggest_dp_detail', '提高預算上限，或減少啟用差分隱私的欄位數後重新運算。')}</div>
                                             </>
                                         )}
@@ -1059,8 +1108,8 @@ export default function Step4_Result(): React.ReactElement
                             ? translate('step4.btn.view_report_non_compliant', '檢視檢測紀錄')
                             : translate('step4.btn.view_report_plain', '查看與下載報告')}
                     </Button>
-                    <Tooltip title={isResultNonCompliantStatus ? nonCompliantDownloadBlockedText : undefined}>
-                        <Button type="primary" icon={<DownloadOutlined />} disabled={isPipelineCalculatingStatus || !!pipelineFailedMessage || isResultNonCompliantStatus} onClick={handleDownloadCSV} size="large" style={isResultNonCompliantStatus ? undefined : { background: '#4F46E5', borderColor: '#4F46E5' }}>
+                    <Tooltip title={isDownloadBlockedStatus ? nonCompliantDownloadBlockedText : undefined}>
+                        <Button type="primary" icon={<DownloadOutlined />} disabled={isPipelineCalculatingStatus || !!pipelineFailedMessage || isDownloadBlockedStatus} onClick={handleDownloadCSV} size="large" style={isDownloadBlockedStatus ? undefined : { background: '#4F46E5', borderColor: '#4F46E5' }}>
                             {translate('step4.btn.download_csv_plain', '下載處理後資料')}
                         </Button>
                     </Tooltip>
@@ -1145,7 +1194,9 @@ export default function Step4_Result(): React.ReactElement
                                         type="warning"
                                         showIcon
                                         style={{ marginBottom: 12 }}
-                                        title={translate('step4.risk.processing_failed_note', '去識別化本身未達標，整體結論為「未達標」，不提供下載。下方的風險數字只是參考，不代表這份資料可以提供。')}
+                                        title={isUnmetDownloadAllowedStatus
+                                            ? translate('step4.risk.processing_unmet_allowed_note', '抑制率超過上限，整體結論為「未達標」。因您選了「仍產出」，仍可下載，但下載前須確認，檔名與注意事項文字檔會標明「未達標」；k／l／t 與風險評估皆通過。')
+                                            : translate('step4.risk.processing_failed_note', '去識別化本身未達標，整體結論為「未達標」，不提供下載。下方的風險數字只是參考，不代表這份資料可以提供。')}
                                     />
                                 )}
                                 {/* ★ 2026-10-06 白話版（見 components/PlainResultSummary.tsx）：結論＋三個白話問題，
@@ -1160,6 +1211,12 @@ export default function Step4_Result(): React.ReactElement
                                         </Tooltip>
                                     )}
                                 />
+                                {attackSimulationMetricsData?.uniqueRecord && (
+                                    // ★ 2026-12-09 專家回函：補充指標，不依賴使用者標記的欄位，不列入通過判定
+                                    <div data-testid="unique-record-ratio" style={{ marginTop: '8px', fontSize: scaleFontSize(12), color: token.colorTextDescription }}>
+                                        {translate('step4.risk.unique_record_label', '保留欄位組合下的唯一紀錄比例')}：{describeUniqueRecordText(attackSimulationMetricsData.uniqueRecord)}
+                                    </div>
+                                )}
                                 {!attackSimulationMetricsData && (
                                     <div style={{ marginTop: '8px', fontSize: scaleFontSize(12), color: token.colorTextDescription }}>
                                         {translate('step4.risk.attacks_not_evaluated', '未評估（尚未設定「敏感欄位」，本次已略過三攻擊風險評估；不影響去識別化結果本身）')}
@@ -1379,12 +1436,35 @@ export default function Step4_Result(): React.ReactElement
                 destroyOnHidden
                 footer={[
                     <Button key="cancel" onClick={() => setIsUsageNotesModalOpenStatus(false)}>{translate('common.cancel', '取消')}</Button>,
-                    <Button key="download" type="primary" icon={<DownloadOutlined />} data-testid="usage-notes-confirm-download" onClick={handleConfirmDownloadCSV} style={{ background: '#4F46E5', borderColor: '#4F46E5' }}>
+                    <Button key="download" type="primary" icon={<DownloadOutlined />} data-testid="usage-notes-confirm-download" disabled={isUnmetDownloadAllowedStatus && !isUnmetAcknowledgedStatus} onClick={handleConfirmDownloadCSV} style={{ background: '#4F46E5', borderColor: '#4F46E5' }}>
                         {translate('step4.usage_notes.confirm', '我已了解，下載資料（CSV）')}
                     </Button>
                 ]}
             >
                 <div data-testid="usage-notes-modal" style={{ fontSize: scaleFontSize(14), lineHeight: 1.7 }}>
+                    {/* ★ 專家回饋 P-09：抑制率超限但使用者選了「仍產出」：明確標示未達標，需勾選確認才能下載 */}
+                    {unmetSuppressionInfo && (
+                        <Alert
+                            type="warning"
+                            showIcon
+                            data-testid="usage-notes-unmet-alert"
+                            style={{ marginBottom: 12 }}
+                            title={translate('step4.usage_notes.unmet_title', '這份資料未達標')}
+                            description={(
+                                <div>
+                                    <div>{describeUnmetSuppressionWarning(unmetSuppressionInfo)}</div>
+                                    <Checkbox
+                                        data-testid="usage-notes-unmet-ack"
+                                        checked={isUnmetAcknowledgedStatus}
+                                        onChange={(changeEvent) => setIsUnmetAcknowledgedStatus(changeEvent.target.checked)}
+                                        style={{ marginTop: 8 }}
+                                    >
+                                        {translate('step4.usage_notes.unmet_ack', '我了解這份資料未達標，下載的檔名與注意事項會標明「未達標」')}
+                                    </Checkbox>
+                                </div>
+                            )}
+                        />
+                    )}
                     <div style={{ color: token.colorTextSecondary, marginBottom: 8 }}>
                         {translate('step4.usage_notes.intro', '處理後的資料與原始資料不同，若用錯統計方法可能得出錯誤結論。請將以下注意事項一併告知資料使用方。')}
                     </div>
@@ -1393,7 +1473,7 @@ export default function Step4_Result(): React.ReactElement
                         <span style={{ fontWeight: 600 }}>{describeProcessingMethod(dataUsageNotesContext)}</span>
                     </div>
                     <ol data-testid="usage-notes-list" style={{ paddingLeft: 22, margin: 0, background: token.colorFillQuaternary, borderRadius: 8, padding: '10px 12px 10px 32px' }}>
-                        {getDataUsageNotes(dataUsageNotesContext.mode, dataUsageNotesContext.rawOutputColumns).map((noteText) => (
+                        {getDataUsageNotes(dataUsageNotesContext.mode, dataUsageNotesContext.rawOutputColumns, dataUsageNotesContext.unnoisedColumns).map((noteText) => (
                             <li key={noteText} style={{ marginBottom: 4 }}>{noteText}</li>
                         ))}
                     </ol>
@@ -1418,8 +1498,8 @@ export default function Step4_Result(): React.ReactElement
                 open={isReportModalVisibleStatus} onCancel={() => setIsReportModalVisibleStatus(false)} width={'57em'} styles={{ body: { maxHeight: '72vh', overflowY: 'auto', paddingRight: '6px' } }}
                 footer={[
                     <Button key="close" onClick={() => setIsReportModalVisibleStatus(false)}>{translate('step4.modal.close', '關閉')}</Button>,
-                    <Tooltip key="download" title={isResultNonCompliantStatus ? nonCompliantDownloadBlockedText : undefined}>
-                        <Button type="primary" icon={<DownloadOutlined />} loading={isExportingPdfStatus} disabled={isResultNonCompliantStatus} onClick={handleDownloadPDF} style={isResultNonCompliantStatus ? undefined : { background: '#4F46E5' }}>{translate('step4.modal.export_pdf', '列印／另存 PDF')}</Button>
+                    <Tooltip key="download" title={isDownloadBlockedStatus ? nonCompliantDownloadBlockedText : undefined}>
+                        <Button type="primary" icon={<DownloadOutlined />} loading={isExportingPdfStatus} disabled={isDownloadBlockedStatus} onClick={handleDownloadPDF} style={isDownloadBlockedStatus ? undefined : { background: '#4F46E5' }}>{translate('step4.modal.export_pdf', '列印／另存 PDF')}</Button>
                     </Tooltip>
                 ]}
             >
@@ -1446,6 +1526,7 @@ export default function Step4_Result(): React.ReactElement
                         entry={complianceReportEntry}
                         isExportingPdf={isExportingPdfStatus}
                         containerId="printable-audit-report"
+                        isUnmetDownloadAllowed={isUnmetDownloadAllowedStatus}
                         containerRef={pdfReportContainerRef}
                     />
                 )}

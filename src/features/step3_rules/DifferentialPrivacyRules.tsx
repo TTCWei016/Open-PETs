@@ -853,7 +853,7 @@ export default function DifferentialPrivacyRules(): React.ReactElement
 							<div data-testid="dp-plain-sum-status" style={summaryTileStyle}>
 								<div style={summaryTileLabelStyle}>
 									{translate('step3_dp.plain_sum_status', '預算狀態')}
-									{helpIcon(translate('step3_dp.budget_center_tooltip', '此處顯示目前所有欄位的 ε 加總，佔您設定之預算上限的比例。顏色越紅代表用量越接近上限；一旦實際超過上限將無法進入下一步，建議調降部分欄位的 ε，或提高預算上限。用量夠低時不會顯示紅色警示。這只是和您設定的預算上限比較，不代表實際保護力。'))}
+									{helpIcon(translate('step3_dp.budget_center_tooltip', '此處顯示目前所有欄位的 ε 加總，佔您設定之預算上限的比例。各欄位 ε 相加（循序組合）即整份資料的隱私損失上限，加總越大保護越弱。顏色越紅代表用量越接近上限；一旦實際超過上限將無法進入下一步，建議調降部分欄位的 ε，或提高預算上限。用量夠低時不會顯示紅色警示。這只是和您設定的預算上限比較，不代表實際保護力。'))}
 								</div>
 								<div style={{ ...summaryTileValueStyle, color: budgetStatusColor }}>{budgetStatusText}</div>
 							</div>

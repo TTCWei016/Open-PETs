@@ -17,6 +17,7 @@ import { isDpBudgetExceeded } from './pipelineConfig';
 import { computeOverallRiskLevel, type OverallRiskSummary } from './riskLevel';
 import { getKAnonymityGeneralizationTechLabel } from './kAnonymityTechLabel';
 import type { AuditLogItem, ComplianceStatus } from '../store/useAuditStore';
+import { findRawPassthroughColumns } from './datasetFieldConsistency';
 
 /** 合規報告繪製所需的稽核紀錄（Step4 尚未寫入 store 時沒有 id） */
 export type ComplianceReportEntry = Omit<AuditLogItem, 'id'> & { id?: string };
@@ -102,7 +103,28 @@ export interface ComplianceReportSnapshot {
     outputScope?: OutputScope;
     /** ★ 專家回饋 P-06：差分隱私逐欄資料變化（實用性指標，僅供參考）；K-匿名與舊紀錄無此欄位 */
     dpUtility?: DpUtilityResult | null;
+    /** ★ 2026-12-09 專家回函：補充指標（不列入通過判定）——保留欄位組合下的唯一紀錄比例（0~1）與計算涵蓋的欄位；舊紀錄或後端未回傳時沒有 */
+    uniqueRecord?: { ratio: number; columns: string[] } | null;
+    /** ★ 專家回饋 P-07：申報敏感度小於截斷寬度的欄位，其有效 ε（實際保護力較宣稱低）；沒有這類欄位、K-匿名與舊紀錄無此欄位 */
+    dpEffectiveEpsilon?: DpEffectiveEpsilonItem[];
 }
+
+export interface DpEffectiveEpsilonItem {
+    column: string;
+    /** 使用者設定（宣稱）的 ε */
+    epsilon: number;
+    /** 依截斷寬度換算的有效 ε（ε × 截斷寬度 ÷ 申報敏感度） */
+    effectiveEpsilon: number;
+}
+
+/** 從後端逐欄明細取出有效 ε 非空的欄位（沒有「敏感度小於截斷寬度」問題的欄位為 null，不列） */
+export const extractDpEffectiveEpsilon = (
+    perColumn: { column: string; epsilon: number; effective_epsilon?: number | null }[] | null | undefined
+): DpEffectiveEpsilonItem[] => (perColumn ?? []).flatMap((columnDetail) =>
+    typeof columnDetail.effective_epsilon === 'number' && Number.isFinite(columnDetail.effective_epsilon)
+        ? [{ column: columnDetail.column, epsilon: columnDetail.epsilon, effectiveEpsilon: columnDetail.effective_epsilon }]
+        : []
+);
 
 export interface BuildComplianceReportSnapshotInput {
     privacyMode: string | null | undefined;
@@ -133,6 +155,8 @@ export interface BuildComplianceReportSnapshotInput {
     preprocessing?: { columnName: string; stepsText: string }[];
     riskTargets?: ComplianceReportSnapshot['riskTargets'];
     dpColumnEpsilon?: Record<string, number>;
+    /** ★ 專家回饋 P-07：有效 ε 較宣稱低的欄位（見 extractDpEffectiveEpsilon） */
+    dpEffectiveEpsilon?: DpEffectiveEpsilonItem[];
     backendNotes?: string[];
     /** ★ 專家回饋 P-03：各項去識別化檢查分別的結果（只列使用者選用的項目；未選用的標示為未檢查，不寫成通過）；舊紀錄無此欄位 */
     deidChecks?: DeidentificationCheck[];
@@ -140,6 +164,7 @@ export interface BuildComplianceReportSnapshotInput {
     outputScope?: OutputScope;
     /** ★ 專家回饋 P-06：差分隱私逐欄資料變化（實用性指標，僅供參考）；K-匿名與舊紀錄無此欄位 */
     dpUtility?: DpUtilityResult | null;
+    uniqueRecord?: { ratio: number; columns: string[] } | null;
 }
 
 const toFiniteOrNull = (value: unknown): number | null => {
@@ -208,9 +233,35 @@ export const buildComplianceReportSnapshot = (input: BuildComplianceReportSnapsh
         ...(input.deidChecks ? { deidChecks: input.deidChecks.map((checkItem) => ({ ...checkItem })) } : {}),
         ...(input.outputScope ? { outputScope: { processedColumns: [...input.outputScope.processedColumns], rawColumns: [...input.outputScope.rawColumns], unevaluatedRawColumns: [...input.outputScope.unevaluatedRawColumns] } } : {}),
         ...(input.dpUtility ? { dpUtility: input.dpUtility } : {}),
-        backendNotes: (input.backendNotes || []).filter((noteText) => typeof noteText === 'string' && noteText.trim() !== '')
+        ...(!isKAnonymity && input.dpEffectiveEpsilon && input.dpEffectiveEpsilon.length > 0 ? { dpEffectiveEpsilon: input.dpEffectiveEpsilon.map((item) => ({ ...item })) } : {}),
+        backendNotes: (input.backendNotes || []).filter((noteText) => typeof noteText === 'string' && noteText.trim() !== ''),
+        ...(input.uniqueRecord ? { uniqueRecord: { ratio: input.uniqueRecord.ratio, columns: [...input.uniqueRecord.columns] } } : {})
     };
 };
+
+/**
+ * 補充指標「保留欄位組合下的唯一紀錄比例」的標準說法（Step4 畫面與合規報告共用）。
+ *   準識別欄位難以事先標記完整，單看都不像識別碼的欄位組合起來仍可能唯一識別個人
+ *   （Narayanan & Shmatikov, 2008），故另以所有保留欄位計算，不依賴使用者標記的欄位。
+ */
+export const describeUniqueRecordText = (uniqueRecord: { ratio: number; columns: readonly string[] }): string =>
+    `${(uniqueRecord.ratio * 100).toFixed(2)}%（僅供參考，不列入通過判定；計算範圍：風險評估所載入之 ${uniqueRecord.columns.length} 個保留欄位）`;
+
+/**
+ * ★ 2026-12-09 專家回函（P-01 後續建議）：差分隱私保證的是整份輸出，只要有欄位未加噪，整份輸出就不具保證。
+ *   處理紀錄一律以「簽發當下的欄位快照」扣掉「已啟用加噪的欄位快照」算出，舊紀錄同樣適用，不需新增快照欄位。
+ *   K-匿名紀錄、或欄位快照不存在時回傳空陣列（無從判斷即不加警語）。
+ */
+export const resolveDpUnnoisedColumns = (
+    entry: Pick<AuditLogItem, 'privacyMode' | 'columnsSnapshot' | 'dpEnabledFieldNamesSnapshot'>
+): string[] =>
+    entry.privacyMode === 'differential-privacy'
+        ? findRawPassthroughColumns(entry.dpEnabledFieldNamesSnapshot || [], entry.columnsSnapshot || [])
+        : [];
+
+/** 「不具差分隱私保證」的標準說法（摘要、報告、注意事項共用，避免各處措辭不一） */
+export const describeNoDpGuaranteeText = (unnoisedColumns: readonly string[]): string =>
+    `本次輸出含 ${unnoisedColumns.length} 個未加噪欄位（${unnoisedColumns.map((columnName) => `「${columnName}」`).join('、')}），整體不具差分隱私保證。`;
 
 /** CAP 是否有評估結果（後端以負數表示未評估） */
 export const isCapEvaluated = (cap: Pick<CapReport, 'cap_before' | 'cap_after'> | null | undefined): boolean =>

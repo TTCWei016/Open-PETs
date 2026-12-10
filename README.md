@@ -4,7 +4,7 @@
 
 它裝在一台電腦或主機上，使用者用瀏覽器操作。**所有運算都在這台主機上進行，資料不會傳到其他地方。**
 
-> 安裝所需的映像檔編號為 **`2.0.1`**，可至 [Releases](https://github.com/TTCWei016/Open-PETs/releases) 下載。
+> 安裝所需的映像檔編號為 **`2.1.0`**，可至 [Releases](https://github.com/TTCWei016/Open-PETs/releases) 下載。
 
 📖 **完整手冊（有圖、有排解）：https://ttcwei016.github.io/Open-PETs/**
 
@@ -19,7 +19,7 @@
 ```powershell
 New-Item -ItemType Directory -Force C:\open-pets-app | Out-Null
 cd C:\open-pets-app
-$v = '2.0.1'
+$v = '2.1.0'
 Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/open-pets.ps1" -OutFile open-pets.ps1
 Unblock-File .\open-pets.ps1
 ```
@@ -93,6 +93,7 @@ Unblock-File .\open-pets.ps1
 | 瀏覽器打不開網址 | `.\open-pets.ps1 status` 看正確網址（8080 被占用時工具會自動改埠） |
 | 登入頁沒有帳號可選 | `.\open-pets.ps1 create-admin` |
 | 登入失敗太多次被鎖住 | 等 15 分鐘，或請管理員重設密碼 |
+| 登入後出現「請先變更密碼」 | 帳號由管理員建立或重設密碼後，首次登入須先變更密碼；輸入管理員提供的密碼並設定新密碼即可（v2.0.1 之後的版本） |
 | 內網：「您的連線不是私人連線」 | 這台電腦尚未信任憑證，依 `open-pets-user-guide.txt` 執行一次 |
 | 內網：頁面持續載入 | 確認網址以 `https://` 開頭；防火牆是否已開放；使用者的電腦是否在同一個網路（手機熱點常隔離裝置） |
 
@@ -110,7 +111,7 @@ Unblock-File .\open-pets.ps1
 | 取得 | `ghcr.io/ttcwei016/open-pets-app:<版本>` | [Releases](https://github.com/TTCWei016/Open-PETs/releases) 的 `open-pets-app_<版本>.tar.gz` | Releases 的 `open-pets-source_<版本>.zip` 或本 repo |
 | 使用 | 安裝工具會自動下載 | `docker load -i` 匯入後以工具或 compose 啟動 | 依 [`docker/REBUILD.md`](docker/REBUILD.md) 建置 |
 
-版本號不含開頭的 `v`（例如 `2.0.1`）。系統不提供 `latest`，每次安裝或更新都要指定明確版本。
+版本號不含開頭的 `v`（例如 `2.1.0`）。系統不提供 `latest`，每次安裝或更新都要指定明確版本。
 
 ### 驗證下載的東西沒被動過
 

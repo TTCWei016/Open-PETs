@@ -3,7 +3,7 @@
 # Open-PETs 單一映像檔（前端＋後端同一個容器、同一個行程、同一個埠 8080）
 #
 # 建置（在本 repo 根目錄；後端原始碼在 backend/，不需要任何外部路徑）：
-#   docker buildx build -f docker/Dockerfile -t open-pets-app:2.0.1 --load .
+#   docker buildx build -f docker/Dockerfile -t open-pets-app:2.1.0 --load .
 # 一鍵建置、輸出離線交付包：docker\build_image.ps1；推 tag 時由 .github/workflows/docker-image.yml 自動建置
 #
 # 後端原始碼（backend/）不為了容器版而修改：前端靜態檔、SPA 路由、安全標頭由 docker/openpets_server.py
@@ -11,7 +11,7 @@
 # ============================================================================
 
 # ---------- 第一階段：建置前端 ----------
-FROM node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5 AS frontend
+FROM node:24-alpine@sha256:c20202e30389495313c0525dea9595a486ff2b09dda6bdf40bf95706e2498a54 AS frontend
 
 WORKDIR /app
 COPY package.json package-lock.json ./

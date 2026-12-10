@@ -61,7 +61,7 @@ describe('角色與格式轉換', () =>
 	it('帳號清單轉成前端格式（is_active 可為 0／1）', () =>
 	{
 		expect(normalizeMemberAccount({ username: 'amy', role: 'user', is_active: 0, failed_login_count: 2, login_locked_until: null, created_at: '2026-10-01T08:00:00Z' }))
-			.toEqual({ username: 'amy', role: 'data_owner', isActive: false, failedLoginCount: 2, lockedUntil: null, createdAt: Date.UTC(2026, 9, 1, 8) });
+			.toEqual({ username: 'amy', role: 'data_owner', isActive: false, failedLoginCount: 2, lockedUntil: null, createdAt: Date.UTC(2026, 9, 1, 8), mustChangePassword: false });
 		expect(normalizeMemberAccount({ role: 'admin' })).toBeNull();
 	});
 
@@ -80,7 +80,7 @@ describe('登入', () =>
 			? { status: 200, data: { access_token: makeJwt({ sub: 'admin1', role: 'admin' }), refresh_token: 'r1' } }
 			: { status: 404 });
 		const sessionObj = await memberLogin('admin1', 'pw');
-		expect(sessionObj).toEqual({ username: 'admin1', role: 'admin' });
+		expect(sessionObj).toEqual({ username: 'admin1', role: 'admin', mustChangePassword: false });
 		expect(window.sessionStorage.getItem(REFRESH_TOKEN_STORAGE_KEY)).toBe('r1');
 		expect(requestLog[0].data).toEqual({ username: 'admin1', password: 'pw' });
 	});
@@ -90,7 +90,7 @@ describe('登入', () =>
 		installFakeBackend((config) => config.url === '/auth/login'
 			? { status: 200, data: { access_token: makeJwt({ sub: 'amy' }), refresh_token: 'r1' } }
 			: { status: 403, data: { error_code: 'ERR_FORBIDDEN', message: '權限不足' } });
-		expect(await memberLogin('amy', 'pw')).toEqual({ username: 'amy', role: 'data_owner' });
+		expect(await memberLogin('amy', 'pw')).toEqual({ username: 'amy', role: 'data_owner', mustChangePassword: false });
 	});
 
 	it('423 鎖定：帶出 Retry-After 秒數', async () =>
@@ -185,7 +185,7 @@ describe('重新整理接續登入與登出', () =>
 		installFakeBackend((config) => config.url === '/auth/refresh'
 			? { status: 200, data: { access_token: makeJwt({ sub: 'amy', role: 'user' }), refresh_token: 'r9' } }
 			: { status: 404 });
-		expect(await restoreMemberSession()).toEqual({ username: 'amy', role: 'data_owner' });
+		expect(await restoreMemberSession()).toEqual({ username: 'amy', role: 'data_owner', mustChangePassword: false });
 	});
 
 	it('沒有 refresh token 時不呼叫後端', async () =>

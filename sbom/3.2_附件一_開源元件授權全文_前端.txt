@@ -8,7 +8,7 @@
 （devDependencies）不隨產品交付，不收錄。依 package-lock.json，同名同版本但安裝於不同位置者視為同一元件，
 只收錄一次。前端本身之授權見交付資料夾之 LICENSE。
 
-交付版本：2.0.1　　元件數：119
+交付版本：2.1.0　　元件數：118
 
 ==============================================================================
 元件索引
@@ -71,7 +71,7 @@
  56. agent-base 6.0.2　MIT（套件未附授權檔，授權全文取自上游原始碼庫）
  57. antd 6.7.2　MIT
  58. asynckit 0.4.0　MIT
- 59. axios 1.21.1　MIT
+ 59. axios 1.22.0　MIT
  60. call-bind-apply-helpers 1.0.2　MIT
  61. clsx 2.1.1　MIT
  62. combined-stream 1.0.8　MIT
@@ -104,34 +104,33 @@
  89. i18next 26.7.2　MIT
  90. is-mobile 5.0.0　MIT（套件未附授權檔，授權全文取自上游原始碼庫）
  91. json2mq 0.2.0　MIT
- 92. lucide-react 1.79.0　ISC
+ 92. lucide-react 1.88.0　ISC
  93. math-intrinsics 1.1.0　MIT
  94. mime-db 1.52.0　MIT
  95. mime-types 2.1.35　MIT
  96. ms 2.1.3　MIT
  97. papaparse 5.7.1　MIT
- 98. proxy-from-env 2.1.0　MIT
- 99. react 19.3.1　MIT
-100. react-dom 19.3.1　MIT
-101. react-i18next 17.1.13　MIT
-102. react-is 19.3.1　MIT
-103. react-router 7.18.6　MIT
-104. react-router-dom 7.18.6　MIT
-105. scheduler 0.28.0　MIT
-106. scroll-into-view-if-needed 3.2.1　MIT
-107. set-cookie-parser 2.7.3　MIT
-108. size-sensor 1.0.3　ISC（套件及上游原始碼庫均未附授權檔，僅列授權種類）
-109. string-convert 0.2.1　MIT
-110. stylis 4.4.0　MIT
-111. swagger-ui-dist 5.36.0　Apache-2.0
-112. throttle-debounce 5.0.2　MIT
-113. tslib 2.3.0　0BSD
-114. tslib 2.9.1　0BSD
-115. use-sync-external-store 1.6.0　MIT
-116. xlsx 0.20.3　Apache-2.0（取自 SheetJS 官方 CDN，網址 cdn.sheetjs.com/xlsx-0.20.3）
-117. yaml 2.9.1　ISC
-118. zrender 6.1.0　BSD-3-Clause
-119. zustand 5.1.0　MIT
+ 98. react 19.3.1　MIT
+ 99. react-dom 19.3.1　MIT
+100. react-i18next 17.1.13　MIT
+101. react-is 19.3.1　MIT
+102. react-router 7.18.7　MIT
+103. react-router-dom 7.18.7　MIT
+104. scheduler 0.28.0　MIT
+105. scroll-into-view-if-needed 3.2.1　MIT
+106. set-cookie-parser 2.7.3　MIT
+107. size-sensor 1.0.3　ISC（套件及上游原始碼庫均未附授權檔，僅列授權種類）
+108. string-convert 0.2.1　MIT
+109. stylis 4.4.0　MIT
+110. swagger-ui-dist 5.36.0　Apache-2.0
+111. throttle-debounce 5.0.2　MIT
+112. tslib 2.3.0　0BSD
+113. tslib 2.9.1　0BSD
+114. use-sync-external-store 1.6.0　MIT
+115. xlsx 0.20.3　Apache-2.0（取自 SheetJS 官方 CDN，網址 cdn.sheetjs.com/xlsx-0.20.3）
+116. yaml 2.9.1　ISC
+117. zrender 6.1.0　BSD-3-Clause
+118. zustand 5.1.0　MIT
 
 
 ==============================================================================
@@ -2170,7 +2169,7 @@ SOFTWARE.
 
 
 ==============================================================================
-59. axios 1.21.1
+59. axios 1.22.0
 ==============================================================================
 授權：MIT
 來源：https://axios-http.com
@@ -3320,7 +3319,7 @@ SOFTWARE.
 
 
 ==============================================================================
-92. lucide-react 1.79.0
+92. lucide-react 1.88.0
 ==============================================================================
 授權：ISC
 來源：https://lucide.dev
@@ -3525,36 +3524,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ==============================================================================
-98. proxy-from-env 2.1.0
-==============================================================================
-授權：MIT
-來源：https://github.com/Rob--W/proxy-from-env
-
---- LICENSE ---
-The MIT License
-
-Copyright (C) 2016-2018 Rob Wu <rob@robwu.nl>
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-
-==============================================================================
-99. react 19.3.1
+98. react 19.3.1
 ==============================================================================
 授權：MIT
 來源：https://react.dev/
@@ -3584,7 +3554,7 @@ SOFTWARE.
 
 
 ==============================================================================
-100. react-dom 19.3.1
+99. react-dom 19.3.1
 ==============================================================================
 授權：MIT
 來源：https://react.dev/
@@ -3614,7 +3584,7 @@ SOFTWARE.
 
 
 ==============================================================================
-101. react-i18next 17.1.13
+100. react-i18next 17.1.13
 ==============================================================================
 授權：MIT
 來源：https://github.com/i18next/react-i18next
@@ -3644,7 +3614,7 @@ SOFTWARE.
 
 
 ==============================================================================
-102. react-is 19.3.1
+101. react-is 19.3.1
 ==============================================================================
 授權：MIT
 來源：https://react.dev/
@@ -3674,7 +3644,7 @@ SOFTWARE.
 
 
 ==============================================================================
-103. react-router 7.18.6
+102. react-router 7.18.7
 ==============================================================================
 授權：MIT
 來源：https://github.com/remix-run/react-router
@@ -3706,7 +3676,7 @@ SOFTWARE.
 
 
 ==============================================================================
-104. react-router-dom 7.18.6
+103. react-router-dom 7.18.7
 ==============================================================================
 授權：MIT
 來源：https://github.com/remix-run/react-router
@@ -3738,7 +3708,7 @@ SOFTWARE.
 
 
 ==============================================================================
-105. scheduler 0.28.0
+104. scheduler 0.28.0
 ==============================================================================
 授權：MIT
 來源：https://react.dev/
@@ -3768,7 +3738,7 @@ SOFTWARE.
 
 
 ==============================================================================
-106. scroll-into-view-if-needed 3.2.1
+105. scroll-into-view-if-needed 3.2.1
 ==============================================================================
 授權：MIT
 來源：https://scroll-into-view.dev
@@ -3798,7 +3768,7 @@ SOFTWARE.
 
 
 ==============================================================================
-107. set-cookie-parser 2.7.3
+106. set-cookie-parser 2.7.3
 ==============================================================================
 授權：MIT
 來源：https://github.com/nfriedly/set-cookie-parser
@@ -3828,7 +3798,7 @@ THE SOFTWARE.
 
 
 ==============================================================================
-108. size-sensor 1.0.3
+107. size-sensor 1.0.3
 ==============================================================================
 授權：ISC（套件及上游原始碼庫均未附授權檔，僅列授權種類）
 來源：https://git.hust.cc/size-sensor
@@ -3837,7 +3807,7 @@ THE SOFTWARE.
 
 
 ==============================================================================
-109. string-convert 0.2.1
+108. string-convert 0.2.1
 ==============================================================================
 授權：MIT
 來源：https://github.com/akiran/string-convert
@@ -3867,7 +3837,7 @@ SOFTWARE.
 
 
 ==============================================================================
-110. stylis 4.4.0
+109. stylis 4.4.0
 ==============================================================================
 授權：MIT
 來源：https://github.com/thysultan/stylis.js
@@ -3897,7 +3867,7 @@ SOFTWARE.
 
 
 ==============================================================================
-111. swagger-ui-dist 5.36.0
+110. swagger-ui-dist 5.36.0
 ==============================================================================
 授權：Apache-2.0
 來源：https://github.com/swagger-api/swagger-ui
@@ -4111,7 +4081,7 @@ Copyright 2020-2021 SmartBear Software Inc.
 
 
 ==============================================================================
-112. throttle-debounce 5.0.2
+111. throttle-debounce 5.0.2
 ==============================================================================
 授權：MIT
 來源：https://github.com/niksy/throttle-debounce
@@ -4164,7 +4134,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 
 ==============================================================================
-113. tslib 2.3.0
+112. tslib 2.3.0
 ==============================================================================
 授權：0BSD
 來源：https://www.typescriptlang.org/
@@ -4185,7 +4155,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 
 ==============================================================================
-114. tslib 2.9.1
+113. tslib 2.9.1
 ==============================================================================
 授權：0BSD
 來源：https://www.typescriptlang.org/
@@ -4206,7 +4176,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 
 ==============================================================================
-115. use-sync-external-store 1.6.0
+114. use-sync-external-store 1.6.0
 ==============================================================================
 授權：MIT
 來源：https://github.com/facebook/react
@@ -4236,7 +4206,7 @@ SOFTWARE.
 
 
 ==============================================================================
-116. xlsx 0.20.3
+115. xlsx 0.20.3
 ==============================================================================
 授權：Apache-2.0（取自 SheetJS 官方 CDN，網址 cdn.sheetjs.com/xlsx-0.20.3）
 來源：https://sheetjs.com/
@@ -4446,7 +4416,7 @@ Apache License
 
 
 ==============================================================================
-117. yaml 2.9.1
+116. yaml 2.9.1
 ==============================================================================
 授權：ISC
 來源：https://eemeli.org/yaml/
@@ -4468,7 +4438,7 @@ THIS SOFTWARE.
 
 
 ==============================================================================
-118. zrender 6.1.0
+117. zrender 6.1.0
 ==============================================================================
 授權：BSD-3-Clause
 來源：https://github.com/ecomfe/zrender
@@ -4506,7 +4476,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ==============================================================================
-119. zustand 5.1.0
+118. zustand 5.1.0
 ==============================================================================
 授權：MIT
 來源：https://github.com/pmndrs/zustand

@@ -56,6 +56,9 @@ def test_attacks_dp_success(client, files):
     # 三攻擊報告不含 CAP
     assert "cap_before" not in data
     assert "cap_after" not in data
+    # 補充指標：保留欄位組合的唯一紀錄比例（不列入判定）
+    assert 0.0 <= data["unique_record_ratio"] <= 1.0
+    assert isinstance(data["unique_record_columns"], list) and data["unique_record_columns"]
 
 
 def test_attacks_dp_subgroup_filters(client, files):

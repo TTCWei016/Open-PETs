@@ -19,7 +19,7 @@ import { computeFileFingerprints } from '../../utils/auditIntegrity';
 import { takeLastProcessingRunId } from '../../api/apiErrorInterceptor';
 import { ensureDatasetProfile } from '../../utils/datasetProfile';
 import { RISK_ATTACK_DEFAULT_PARAMS, type HighCardinalitySensitiveInfo } from '../../utils/riskAssessment';
-import { buildComplianceReportSnapshot, buildDeidentificationChecks, computeOutputScope } from '../../utils/complianceReport';
+import { buildComplianceReportSnapshot, buildDeidentificationChecks, computeOutputScope, extractDpEffectiveEpsilon } from '../../utils/complianceReport';
 import { computeKAnonymityFidelityInWorker, type KAnonymityFidelityResult } from '../../utils/kAnonymityFidelity';
 import { computeDpUtilityFromBlobs, type DpUtilityResult } from '../../utils/dpUtility';
 import { buildKAnonymityConfig, buildDifferentialPrivacyConfig, wrapBackendConfigDocument, type DpStoreField, type KAnonymityPipelineSettings, type DifferentialPrivacyConfigInput } from '../../utils/pipelineConfig';
@@ -761,8 +761,11 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                         deidChecks: buildDeidentificationChecks({ privacyMode: currentPrivacyModeTypeStr, kReport, dpReport, lRequested: isEnableLDiversityStatus, tRequested: isEnableTClosenessStatus, maxSuppressionPercent: currentMaxSuppressionNumber ?? 20, budgetLimitEpsilon: budgetLimitEpsilonValue }),
                         // ★ 專家回饋 P-01／P-02：結論適用範圍（已設定去識別化處理／原樣輸出／未納入風險評估的欄位）
                         dpUtility: generatedDpUtility,
+                        // ★ 專家回饋 P-07：申報敏感度小於截斷寬度的欄位，其有效 ε 寫進報告快照
+                        dpEffectiveEpsilon: extractDpEffectiveEpsilon(dpReport?.per_column),
                         outputScope: computeOutputScope({ privacyMode: currentPrivacyModeTypeStr, columnNames: effectiveColumnsList, resolveColumnRole: getCalculatedRole, dpEnabledFieldNames: effectiveDpFieldsList.filter((field: DpStoreField) => field.enabled).map((field: DpStoreField) => field.fieldName), preprocessingRules: currentPreprocessingRulesMapDict, evaluatedColumns: evaluatedTargets ? [...evaluatedTargets.quasiIdentifiers, ...evaluatedTargets.sensitive] : [] }),
                         consumedDelta: dpReport?.consumed_delta ?? null,
+                        uniqueRecord: attackReportResult ? (generatedSimulationMetricsObject.uniqueRecord ?? null) : null,
                         preprocessing: preprocessResult
                             ? describePreprocessingForReport(actualProcessedColumnsList, currentPreprocessingRulesMapDict, currentMissingValueRulesMapDict, currentShuffleRows)
                             : [],

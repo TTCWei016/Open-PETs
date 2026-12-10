@@ -35,6 +35,9 @@ _bearer = HTTPBearer(
 # 帳號不存在、密碼錯誤、帳號已停用三者對外一律同一句話：分開講等於提供了
 # 「這個帳號存不存在」的探測管道，攻擊者不必猜密碼就能先蒐集有效帳號清單。
 _CREDENTIALS_MESSAGE = "帳號或密碼錯誤。"
+PASSWORD_CHANGE_REQUIRED_MESSAGE = (
+    "首次登入或密碼經管理員重設，須先變更密碼後才能使用其他功能（PATCH /auth/password）。"
+)
 
 def _system_log(level: str, event: str, source: str, username: str | None = None) -> None:
     """★ TTC 2026-10-29：後端自行寫入系統維運日誌（登入成功／失敗、鎖定、登出）。寫入失敗不影響登入流程。"""
@@ -71,11 +74,15 @@ class ChangePasswordRequest(BaseModel):
     refresh_token: str | None = Field(None, max_length=MAX_TOKEN_LENGTH)
 
 
-def get_current_user(
+def get_current_user_allow_pending(
     credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
     _: None = Depends(ensure_auth_enabled),
 ) -> dict:
-    """解出 access token 代表的使用者；供需要登入的端點以 Depends 掛載。"""
+    """解出 access token 代表的使用者，**不**檢查是否須先變更密碼。
+
+    只供 PATCH /auth/password 使用——待變更密碼的帳號必須走得到這個端點。
+    其餘端點一律用 get_current_user。
+    """
     if credentials is None:
         raise PetsError(
             "ERR_UNAUTHORIZED", "請於 Authorization 標頭帶入 Bearer access token。"
@@ -86,6 +93,18 @@ def get_current_user(
     if user is None or not user["is_active"]:
         # 帳號在 token 有效期內被刪除或停用：token 本身驗得過，但持有者已無資格。
         raise PetsError("ERR_UNAUTHORIZED", "帳號不存在或已停用。")
+    return user
+
+
+def get_current_user(user: dict = Depends(get_current_user_allow_pending)) -> dict:
+    """解出 access token 代表的使用者；供需要登入的端點以 Depends 掛載。
+
+    ★ 首次登入強制變更密碼：旗標每次從資料庫重讀（不寫入 token），管理員重設密碼後，
+      使用者手上尚有效的 access token 也立即受限。所有需登入的端點都經此函式，單一處攔截，
+      日後新增端點不會漏掛。
+    """
+    if user.get("must_change_password"):
+        raise PetsError("ERR_PASSWORD_CHANGE_REQUIRED", PASSWORD_CHANGE_REQUIRED_MESSAGE)
     return user
 
 
@@ -137,9 +156,11 @@ def login(req: LoginRequest, _: None = Depends(ensure_auth_enabled)):
     tokens = get_token_manager()
     access_token = create_access_token(result.username, result.role)
     refresh_token = tokens.issue(result.username)
-    audit.log_operation(
-        "login", "success", {"username": req.username}, user=result.username
-    )
+    login_params = {"username": req.username}
+    if result.must_change_password:
+        # 僅待變更時加欄位，其餘維持既有紀錄形狀
+        login_params["must_change_password"] = True
+    audit.log_operation("login", "success", login_params, user=result.username)
     # ★ TTC 2026-10-29：登入成功改由後端記錄（前端回報可被假造，管理大廳統計以此為準）
     _system_log("INFO", f"使用者登入成功（角色：{'Admin' if result.role == 'admin' else 'User'}）", result.username, result.username)
     return {
@@ -149,6 +170,7 @@ def login(req: LoginRequest, _: None = Depends(ensure_auth_enabled)):
         "expires_in": ACCESS_TOKEN_TTL_MINUTES * 60,
         "username": result.username,
         "role": result.role,
+        "must_change_password": result.must_change_password,
         "message": "登入成功。",
     }
 
@@ -174,6 +196,7 @@ def refresh(req: RefreshRequest, _: None = Depends(ensure_auth_enabled)):
         "expires_in": ACCESS_TOKEN_TTL_MINUTES * 60,
         "username": username,
         "role": user["role"],
+        "must_change_password": bool(user.get("must_change_password")),
     }
 
 
@@ -198,9 +221,13 @@ def logout(req: RefreshRequest, _: None = Depends(ensure_auth_enabled)):
 
 @router.patch("/auth/password")
 def change_password(
-    req: ChangePasswordRequest, user: dict = Depends(get_current_user)
+    req: ChangePasswordRequest, user: dict = Depends(get_current_user_allow_pending)
 ):
-    """變更自己的密碼：須帶舊密碼，驗過才換。"""
+    """變更自己的密碼：須帶舊密碼，驗過才換。
+
+    待變更密碼的帳號（must_change_password）唯一可用的功能端點；成功後旗標清除，
+    不須重新登入即可使用其他功能。
+    """
     audit = get_audit_logger()
     changed = get_auth_manager().change_password(
         user["username"], req.current_password, req.new_password
@@ -213,5 +240,10 @@ def change_password(
         raise PetsError("ERR_UNAUTHORIZED", _CREDENTIALS_MESSAGE)
 
     get_token_manager().revoke_all(user["username"], keep=req.refresh_token)
-    audit.log_operation("change_password", "success", {}, user=user["username"])
+    # forced：此次變更同時解除了「須變更密碼」狀態（稽核可據以區分強制變更與一般變更）
+    audit.log_operation(
+        "change_password", "success",
+        {"forced": True} if user.get("must_change_password") else {},
+        user=user["username"],
+    )
     return {"message": "密碼已變更。"}

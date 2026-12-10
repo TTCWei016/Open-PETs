@@ -103,7 +103,7 @@ def test_create_user_is_audited_with_actor_and_target(client, api_auth, login, m
     entries = [json.loads(line) for line in log_path.read_text(encoding="utf-8").splitlines()]
     assert [e["operation"] for e in entries] == ["create_user"]
     assert entries[0]["user"] == "admin"
-    assert entries[0]["parameters"] == {"target": "dave", "role": "user"}
+    assert entries[0]["parameters"] == {"target": "dave", "role": "user", "must_change_password": True}
     # 密碼不得入紀錄
     assert "dave-pass" not in log_path.read_text(encoding="utf-8")
 

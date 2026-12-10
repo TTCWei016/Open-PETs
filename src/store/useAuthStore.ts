@@ -10,7 +10,7 @@
 
 import { create } from 'zustand';
 import { logSystemEventAndWait } from './useSystemLogStore';
-import { getLoginGeneration, memberLogout, restoreMemberSession, setSessionExpiredListener, clearMemberSession } from '../api/authApi';
+import { getLoginGeneration, memberLogout, restoreMemberSession, setSessionExpiredListener, setPasswordChangeRequiredListener, clearMemberSession } from '../api/authApi';
 import { useAuditStore } from './useAuditStore';
 import { useSystemLogStore } from './useSystemLogStore';
 import { useWorkspaceStore } from './useWorkspaceStore';
@@ -107,7 +107,16 @@ interface AuthState
 	 * 
 	 * 規範對照: 符合規範 b) 函數開頭註記完整 5 大要素, c) 確保透過正規 Action 修改全域變數
 	 */
-	login: (userSessionData: User) => void;
+	login: (userSessionData: User, loginOptions?: { mustChangePassword?: boolean }) => void;
+
+	/**
+	 * 首次登入強制變更密碼：true 時只顯示強制變更密碼畫面（見 App.tsx RequireAuth），不載入伺服器資料、不呼叫其他端點。
+	 * 來源：登入／換發回應的 must_change_password，或任一請求收到 ERR_PASSWORD_CHANGE_REQUIRED（登入期間被管理員重設密碼）。
+	 */
+	mustChangePassword: boolean;
+
+	/** 強制變更密碼完成：解除待變更狀態並載入此次登入延後的伺服器資料 */
+	completePasswordChange: () => void;
 
 	/**
 	 * 函數名稱: switchWorkingRole
@@ -156,18 +165,29 @@ export const useAuthStore = create<AuthState>(
 			user: null,
 			isRestoringSession: false,
 			lastLogoutReason: null,
+			mustChangePassword: false,
 			
 			// 實作登入 Action：寫入狀態與使用者物件（帳密驗證已由 authApi.memberLogin 向後端完成）
-			login: (userSessionData) => 
+			login: (userSessionData, loginOptions) => 
 			{
 				// 新登入一律從帳號本身的角色開始（Admin 先進系統管理），不沿用上一次的作業身分
+				const mustChangePasswordValue = loginOptions?.mustChangePassword === true;
 				writeStoredWorkingRole(null);
 				setStoreStateAction({
 					isAuthenticated: true,
 					user: { ...userSessionData, accountRole: userSessionData.accountRole ?? userSessionData.role },
 					lastLogoutReason: null,
+					mustChangePassword: mustChangePasswordValue,
 				});
 				// ★ 2026-10-29：登入成功、登出改由後端記錄（前端回報可被假造），這裡不再寫日誌
+				// 待變更密碼：其他端點一律 403，延後到變更完成後（completePasswordChange）再載入
+				if (!mustChangePasswordValue) loadServerDataForUser();
+			},
+
+			completePasswordChange: () =>
+			{
+				if (!getStoreStateAction().mustChangePassword) return;
+				setStoreStateAction({ mustChangePassword: false });
 				loadServerDataForUser();
 			},
 
@@ -195,7 +215,7 @@ export const useAuthStore = create<AuthState>(
 				}
 				else void memberLogout();
 				writeStoredWorkingRole(null);
-				setStoreStateAction({ isAuthenticated: false, user: null, lastLogoutReason: logoutReasonType });
+				setStoreStateAction({ isAuthenticated: false, user: null, lastLogoutReason: logoutReasonType, mustChangePassword: false });
 				releaseSessionData();
 				clearServerHashPreviewCache(); // ★ 2026-11-04：未登入時取不到的預覽（標為失敗）於下次登入後重新取
 			},
@@ -214,8 +234,9 @@ export const useAuthStore = create<AuthState>(
 						setStoreStateAction({
 							isAuthenticated: true,
 							user: { name: restoredSession.username, email: restoredSession.username, role: restoredWorkingRole, accountRole: restoredSession.role },
+							mustChangePassword: restoredSession.mustChangePassword,
 						});
-						loadServerDataForUser();
+						if (!restoredSession.mustChangePassword) loadServerDataForUser();
 					}
 				}
 				finally
@@ -231,4 +252,13 @@ export const useAuthStore = create<AuthState>(
 setSessionExpiredListener(() =>
 {
 	if (useAuthStore.getState().isAuthenticated) useAuthStore.getState().logout('expired');
+});
+
+// 後端回 ERR_PASSWORD_CHANGE_REQUIRED（使用者登入期間被管理員重設密碼）→ 立即切到強制變更密碼畫面
+setPasswordChangeRequiredListener(() =>
+{
+	if (useAuthStore.getState().isAuthenticated && !useAuthStore.getState().mustChangePassword)
+	{
+		useAuthStore.setState({ mustChangePassword: true });
+	}
 });

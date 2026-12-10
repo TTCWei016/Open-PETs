@@ -26,6 +26,7 @@ export const BACKEND_ERROR_CODE_CATEGORY_MAP: Record<string, { status: number; c
     ERR_PREPROCESS_ACTION_UNKNOWN: { status: 400, category: '資料前處理功能名稱不明' },
     ERR_PREPROCESS_PARAM_INVALID: { status: 400, category: '資料前處理參數不合法' },
     ERR_FORBIDDEN: { status: 403, category: '權限不足' },
+    ERR_PASSWORD_CHANGE_REQUIRED: { status: 403, category: '須先變更密碼才能使用其他功能' },
     ERR_USER_EXISTS: { status: 409, category: '帳號已存在' },
     ERR_RECORD_EXISTS: { status: 409, category: '處理紀錄已存在' },
     ERR_RUN_INVALID: { status: 422, category: '處理紀錄找不到對應的處理執行' },
