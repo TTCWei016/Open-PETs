@@ -14,7 +14,7 @@
  */
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from 'axios';
 import { logSystemEvent } from '../store/useSystemLogStore';
-import { getAccessToken, hasStoredRefreshToken, refreshTokensOnce } from './authApi';
+import { getAccessToken, hasStoredRefreshToken, refreshTokensOnce, notifyPasswordChangeRequired, PASSWORD_CHANGE_REQUIRED_ERROR_CODE } from './authApi';
 
 let isGlobalApiErrorInterceptorRegistered = false;
 
@@ -78,6 +78,10 @@ export const registerGlobalApiErrorInterceptor = (): void => {
             return successResponseObj;
         },
         async (errorObj: AxiosError) => {
+            // 首次登入強制變更密碼：處理 API 回 ERR_PASSWORD_CHANGE_REQUIRED（登入期間被管理員重設密碼）→ 切到強制變更密碼畫面
+            if (errorObj.response?.status === 403 && (errorObj.response.data as { error_code?: string } | undefined)?.error_code === PASSWORD_CHANGE_REQUIRED_ERROR_CODE) {
+                notifyPasswordChangeRequired();
+            }
             // access token 過期：換發一次後重送（規則同 authApi.authorizedRequest）
             const retryConfigObj = errorObj.config as TimedAxiosRequestConfig | undefined;
             if (errorObj.response?.status === 401 && retryConfigObj && !retryConfigObj.authRetried && hasStoredRefreshToken()) {

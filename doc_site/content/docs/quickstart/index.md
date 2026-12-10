@@ -184,7 +184,7 @@ powershell -ExecutionPolicy Bypass -File .\open-pets.ps1 setup
 | 要安裝哪一版（有提問時才需回答） | 輸入 `2.0.1` |
 | 要開始安裝嗎 | 輸入 `Y` |
 | 建立管理員：帳號、密碼 | 帳號建議使用 Email。密碼至少 12 個字元，須包含大寫、小寫、數字、符號（輸入時畫面不顯示字元，此為正常現象），並再輸入一次確認 |
-| 是否建立一般使用者 | 資料處理應使用一般使用者（User）帳號。按 Enter 即建立（密碼規則同上，帳號須與管理員不同）；輸入 `n` 則略過 |
+| 是否建立一般使用者 | 資料處理應使用一般使用者（User）帳號。按 Enter 即建立（密碼規則同上，帳號須與管理員不同）；輸入 `n` 則略過。建立時會再詢問該使用者首次登入後是否須先變更密碼，直接按 Enter 即要求 |
 
 **預期結果：**
 
@@ -316,7 +316,7 @@ New-NetFirewallRule -DisplayName "Open-PETs HTTPS 443" -Direction Inbound -Proto
 | 重新啟動 | `.\open-pets.ps1 start` |
 | 建立管理員 | `.\open-pets.ps1 create-admin` |
 | 管理員忘記密碼 | `.\open-pets.ps1 reset-password` |
-| 一般使用者忘記密碼 | 由管理員登入網頁，至「系統設定 → 帳號與權限管理」重設 |
+| 一般使用者忘記密碼 | 由管理員登入網頁，至「系統設定 → 帳號與權限管理」重設；該使用者下次登入時須先變更密碼 |
 | 備份（建議定期執行） | `.\open-pets.ps1 backup`（備份存放於 `backups` 資料夾，內含帳號與金鑰，須列為機密保管） |
 | 更新至新的版本號 | `.\open-pets.ps1 update 新版本號`（更新前自動備份） |
 | 產生憑證與使用者說明檔（內網） | `.\open-pets.ps1 export-ca` |

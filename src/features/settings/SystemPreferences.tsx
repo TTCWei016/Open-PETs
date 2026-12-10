@@ -577,7 +577,7 @@ export default function SystemPreferences(): React.ReactElement
 					const newUsernameString = userFormValuesObj.email.trim();
 					const actionError = await runUserAction(
 						() => createMemberAccount(newUsernameString, userFormValuesObj.initialPassword || '', userFormValuesObj.role),
-						translate('admin.msg_user_added_with_pwd', '已新增使用者，請將初始密碼交給對方，並提醒登入後自行變更密碼。')
+						translate('admin.msg_user_added_with_pwd', '已新增使用者，請將初始密碼交給對方；對方首次登入時須先變更密碼。')
 					);
 					if (actionError?.status === 409)
 					{
@@ -735,6 +735,12 @@ export default function SystemPreferences(): React.ReactElement
 					{isMemberAccountLocked(userRecordItem) && (
 						<Tooltip title={translate('admin.locked_until_tip', '連續登入失敗被鎖定，{{time}} 解除；重設密碼可提前解除', { time: formatSystemLogTimestamp(userRecordItem.lockedUntil ?? 0) })}>
 							<Tag color="warning" style={{ margin: 0 }}>{translate('admin.status_locked', '鎖定中')}</Tag>
+						</Tooltip>
+					)}
+					{/* 首次登入強制變更密碼：管理員建立或重設後，使用者尚未變更密碼 */}
+					{userRecordItem.mustChangePassword && (
+						<Tooltip title={translate('admin.must_change_pwd_tip', '管理員建立或重設後，使用者尚未變更密碼；變更前無法使用其他功能')}>
+							<Tag color="processing" style={{ margin: 0 }}>{translate('admin.status_must_change_pwd', '待變更密碼')}</Tag>
 						</Tooltip>
 					)}
 				</Space>
@@ -1069,7 +1075,7 @@ export default function SystemPreferences(): React.ReactElement
 							<Form.Item
 								name="initialPassword"
 								label={translate('admin.initial_password', '初始密碼')}
-								extra={translate('admin.initial_password_desc', '請將此密碼交給使用者，並提醒對方登入後至「個人設定」自行變更。')}
+								extra={translate('admin.initial_password_desc', '請將此密碼交給使用者。對方首次登入時，系統會要求先變更密碼，變更後才能使用其他功能。')}
 								rules={[
 									{ required: true, message: translate('profile.require_new_password', '請輸入新密碼') },
 									{ min: getPasswordMinLength(), message: translate('profile.password_min_length', '密碼長度至少需要 {{min}} 個字元', { min: getPasswordMinLength() }) },

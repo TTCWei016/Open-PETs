@@ -180,6 +180,11 @@ def create_user(
     username: str = typer.Option(..., "--username", "-u", help="使用者帳號"),
     password: str = typer.Option(..., "--password", "-p", help="密碼"),
     role: str = typer.Option("user", "--role", "-r", help="角色 (admin, user)"),
+    require_password_change: bool = typer.Option(
+        False,
+        "--require-password-change",
+        help="要求該帳號首次登入後先變更密碼（預設不要求；交付他人使用的帳號建議加上）",
+    ),
 ):
     """建立系統使用者角色 (RBAC)
 
@@ -188,8 +193,12 @@ def create_user(
     由 _cli_operation 統一轉成訊息與非零離開代碼，腳本不會誤判為建立成功。
     """
     with _cli_operation("create_user"):
-        get_auth_manager().create_user(username, password, role)
+        get_auth_manager().create_user(
+            username, password, role, must_change_password=require_password_change
+        )
         typer.echo(f"成功建立使用者 [{username}]，角色為 [{role.strip().lower()}]。")
+        if require_password_change:
+            typer.echo("該帳號首次登入後須先變更密碼。")
 
 
 @cli.command("preprocess")

@@ -130,6 +130,7 @@ class AuthResult:
     role: str | None = None
     reason: str = "ok"  # ok／invalid（帳密錯或帳號不存在）／inactive／locked
     retry_after: int | None = None  # 僅 locked 時有值，單位為秒
+    must_change_password: bool = False  # 登入成功但須先變更密碼（管理員建立或重設的帳號）
 
     @property
     def ok(self) -> bool:
@@ -174,7 +175,8 @@ class AuthManager:
                     failed_login_count INTEGER NOT NULL DEFAULT 0,
                     login_first_failed_at TEXT,
                     login_locked_until TEXT,
-                    created_at TEXT
+                    created_at TEXT,
+                    must_change_password INTEGER NOT NULL DEFAULT 0
                 )
             """)
 
@@ -199,6 +201,11 @@ class AuthManager:
                 cursor.execute("ALTER TABLE users ADD COLUMN demoted_at TEXT")
             if "user_id" not in columns:
                 cursor.execute("ALTER TABLE users ADD COLUMN user_id TEXT")
+            # ★ 首次登入強制變更密碼：既有帳號預設 0（不強制），升級後行為不變
+            if "must_change_password" not in columns:
+                cursor.execute(
+                    "ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0"
+                )
             for (username,) in cursor.execute(
                 "SELECT username FROM users WHERE user_id IS NULL"
             ).fetchall():
@@ -275,8 +282,13 @@ class AuthManager:
             )
         return normalized
 
-    def create_user(self, username: str, password: str, role: str) -> None:
+    def create_user(
+        self, username: str, password: str, role: str, must_change_password: bool = False
+    ) -> None:
         """建立帳號；角色不合法或帳號已存在時拋出對應錯誤碼的例外。
+
+        must_change_password：為真時，該帳號首次登入後須先變更密碼才能使用其他功能。
+        函式層預設不強制（維持 CLI、測試等既有呼叫端的行為），由 API 路由明確傳入。
 
         ★帳號重複以帶錯誤碼的例外表示，而非回傳 False：呼叫端才分得出是重複、
         角色不合法還是資料庫寫入失敗，CLI 與 API 兩個入口共用同一份判斷，回同一個錯誤碼。
@@ -287,9 +299,12 @@ class AuthManager:
         try:
             with sqlite3.connect(self.db_path) as conn:
                 conn.execute(
-                    "INSERT INTO users (username, password_hash, role, is_active, created_at, user_id) "
-                    "VALUES (?, ?, ?, 1, ?, ?)",
-                    (username, pwd_hash, role, _to_text(_now()), uuid.uuid4().hex),
+                    "INSERT INTO users (username, password_hash, role, is_active, created_at, user_id, "
+                    "must_change_password) VALUES (?, ?, ?, 1, ?, ?, ?)",
+                    (
+                        username, pwd_hash, role, _to_text(_now()), uuid.uuid4().hex,
+                        1 if must_change_password else 0,
+                    ),
                 )
                 conn.commit()
         except sqlite3.IntegrityError as exc:
@@ -301,11 +316,18 @@ class AuthManager:
         """回傳單一帳號的公開欄位（不含密碼雜湊）；帳號不存在時回傳 None。"""
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
-                "SELECT username, role, is_active, created_at, user_id FROM users WHERE username = ?",
+                "SELECT username, role, is_active, created_at, user_id, must_change_password "
+                "FROM users WHERE username = ?",
                 (username,),
             ).fetchone()
         # ★ TTC 2026-11-02（B5）：附上不可變的 user_id，供處理紀錄、偏好以 user_id 歸屬
-        return {**self._as_public(row[:4]), "user_id": row[4]} if row else None
+        if not row:
+            return None
+        return {
+            **self._as_public(row[:4]),
+            "user_id": row[4],
+            "must_change_password": bool(row[5]),
+        }
 
     def account_ids_with_creation_ms(self) -> dict[str, tuple[str, int]]:
         """帳號 → (user_id, 建立時間 epoch ms)；供系統資料庫舊紀錄補 user_id（★ TTC 2026-11-02 B5）。"""
@@ -326,8 +348,8 @@ class AuthManager:
         now = _now()
         with sqlite3.connect(self.db_path) as conn:
             rows = conn.execute(
-                "SELECT username, role, is_active, created_at, failed_login_count, login_locked_until "
-                "FROM users ORDER BY username"
+                "SELECT username, role, is_active, created_at, failed_login_count, login_locked_until, "
+                "must_change_password FROM users ORDER BY username"
             ).fetchall()
         users = []
         for row in rows:
@@ -336,6 +358,7 @@ class AuthManager:
                 **self._as_public(row[:4]),
                 "failed_login_count": int(row[4] or 0),
                 "login_locked_until": _to_text(locked_until) if locked_until and locked_until > now else None,
+                "must_change_password": bool(row[6]),
             })
         return users
 
@@ -362,7 +385,8 @@ class AuthManager:
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
                 "SELECT password_hash, role, is_active, failed_login_count, "
-                "login_first_failed_at, login_locked_until FROM users WHERE username = ?",
+                "login_first_failed_at, login_locked_until, must_change_password "
+                "FROM users WHERE username = ?",
                 (username,),
             ).fetchone()
 
@@ -370,7 +394,7 @@ class AuthManager:
             self._hash_password(password)
             return AuthResult(username, reason="invalid")
 
-        stored_hash, role, is_active, fail_count, first_failed_at, locked_until = row
+        stored_hash, role, is_active, fail_count, first_failed_at, locked_until, must_change = row
 
         if not is_active:
             # 仍走一次雜湊計算：停用帳號若回得比較快，等於洩漏該帳號存在且已停用。
@@ -396,7 +420,7 @@ class AuthManager:
         retry_after = self._reset_login_failures_unless_locked(username)
         if retry_after is not None:
             return AuthResult(username, reason="locked", retry_after=retry_after)
-        return AuthResult(username, role=role)
+        return AuthResult(username, role=role, must_change_password=bool(must_change))
 
     def _record_login_failure(self, username: str) -> None:
         """記錄一次登入失敗；於時間窗內累積達門檻即上鎖。
@@ -514,15 +538,21 @@ class AuthManager:
                 if row is not None:
                     self._record_login_failure(username)
                 return False
+            # 密碼更新與旗標清除在同一筆 UPDATE：不會出現「密碼已換但仍被強制」的中間狀態
             conn.execute(
-                "UPDATE users SET password_hash = ? WHERE username = ?",
+                "UPDATE users SET password_hash = ?, must_change_password = 0 WHERE username = ?",
                 (self._hash_password(new_password), username),
             )
             conn.commit()
         return True
 
-    def reset_password(self, username: str, new_password: str) -> None:
+    def reset_password(
+        self, username: str, new_password: str, must_change_password: bool = False
+    ) -> None:
         """管理者重設他人密碼：不需舊密碼，並一併解除該帳號的登入失敗鎖定。
+
+        must_change_password：為真時，該帳號下次登入後須先變更密碼。
+        函式層預設不強制（維持既有呼叫端行為），由 API 路由與容器管理指令明確傳入。
 
         解鎖是重設的一部分：帳號被鎖住時管理者最常做的正是重設密碼，
         若不一併清零，使用者拿到新密碼仍得再等鎖定時間走完才進得來。
@@ -532,9 +562,9 @@ class AuthManager:
             self._require_user(conn, username)
             conn.execute(
                 "UPDATE users SET password_hash = ?, failed_login_count = 0, "
-                "login_first_failed_at = NULL, login_locked_until = NULL "
-                "WHERE username = ?",
-                (self._hash_password(new_password), username),
+                "login_first_failed_at = NULL, login_locked_until = NULL, "
+                "must_change_password = ? WHERE username = ?",
+                (self._hash_password(new_password), 1 if must_change_password else 0, username),
             )
             conn.commit()
 

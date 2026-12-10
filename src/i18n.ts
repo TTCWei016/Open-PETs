@@ -126,7 +126,7 @@ const translationResourcesDictionary = {
 				role_data_owner: "User",
 				user_list_desc: "負責開通 Data Owner／Admin 帳號、設定角色與密碼，不包含任何資料授權。",
 				name_duplicate: "此使用者名稱已被其他帳號使用",
-				msg_user_added_with_pwd: "已新增使用者，請將初始密碼交給對方，並提醒登入後自行變更密碼。",
+				msg_user_added_with_pwd: "已新增使用者，請將初始密碼交給對方；對方首次登入時須先變更密碼。",
 				col_pwd_changed_at: "密碼變更時間",
 				action_reset_pwd_unlock: "重設密碼（並解除鎖定）",
 				msg_cannot_reset_admin_pwd: "不能重設 Admin 帳號的密碼；Admin 請至「個人設定」自行變更。",
@@ -137,10 +137,11 @@ const translationResourcesDictionary = {
 				msg_unlocked: "已解除鎖定",
 				status_locked: "鎖定中",
 				status_must_change_pwd: "待變更密碼",
+				must_change_pwd_tip: "管理員建立或重設後，使用者尚未變更密碼；變更前無法使用其他功能",
 				never_logged_in: "尚未登入",
 				action_unlock: "解除鎖定",
 				initial_password: "初始密碼",
-				initial_password_desc: "請將此密碼交給使用者，並提醒對方登入後至「個人設定」自行變更。",
+				initial_password_desc: "請將此密碼交給使用者。對方首次登入時，系統會要求先變更密碼，變更後才能使用其他功能。",
 				btn_delete: "刪除",
 				syslog_filter_all: "全部",
 				syslog_clear: "清除日誌",
@@ -213,6 +214,14 @@ const translationResourcesDictionary = {
 				dp_sensitive: "DP 敏感資料",
 				retained: "保留欄位",
 				non_sensitive: "非敏感資料"
+			},
+			force_pwd: {
+				title: "請先變更密碼",
+				notice: "首次登入或密碼經管理員重設，須先變更密碼才能使用系統。",
+				notice_detail: "請輸入管理員提供的目前密碼，並設定只有您知道的新密碼；新密碼不得與目前密碼相同。",
+				account: "帳號",
+				submit: "變更密碼並繼續",
+				logout: "登出"
 			},
 			login: {
 				welcome: "歡迎回來",
@@ -1190,7 +1199,7 @@ const translationResourcesDictionary = {
 				role_data_owner: "User",
 				user_list_desc: "Create Data Owner / Admin accounts and set roles and passwords. No data access is granted here.",
 				name_duplicate: "This user name is already used by another account",
-				msg_user_added_with_pwd: "User added. Share the initial password and remind them to change it after signing in.",
+				msg_user_added_with_pwd: "User added. Share the initial password; they must change it the first time they sign in.",
 				col_pwd_changed_at: "Password Changed",
 				action_reset_pwd_unlock: "Reset password (and unlock)",
 				msg_cannot_reset_admin_pwd: "Admin passwords cannot be reset here; Admins change their own password in Profile Settings.",
@@ -1201,10 +1210,11 @@ const translationResourcesDictionary = {
 				msg_unlocked: "Account unlocked",
 				status_locked: "LOCKED",
 				status_must_change_pwd: "Must change password",
+				must_change_pwd_tip: "Created or reset by an administrator; the user has not changed the password yet and cannot use other features until they do",
 				never_logged_in: "Never",
 				action_unlock: "Unlock",
 				initial_password: "Initial password",
-				initial_password_desc: "Give this password to the user and remind them to change it in Profile Settings after signing in.",
+				initial_password_desc: "Give this password to the user. The system requires them to change it the first time they sign in, before they can use any other feature.",
 				btn_delete: "Delete",
 				syslog_filter_all: "All",
 				syslog_clear: "Clear Logs",
@@ -1277,6 +1287,14 @@ const translationResourcesDictionary = {
 				dp_sensitive: "DP Sensitive",
 				retained: "Retained",
 				non_sensitive: "Non-sensitive"
+			},
+			force_pwd: {
+				title: "Please change your password",
+				notice: "This is your first sign-in, or an administrator reset your password. You must change it before using the system.",
+				notice_detail: "Enter the current password provided by the administrator, then set a new password that only you know. The new password must differ from the current one.",
+				account: "Account",
+				submit: "Change password and continue",
+				logout: "Sign out"
 			},
 			login: {
 				welcome: "Welcome Back",
