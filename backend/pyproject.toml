@@ -8,7 +8,7 @@ requires-python = ">=3.12"
 dependencies = [
     # === 核心 (Core) ===
     # 網頁框架與非同步
-    "fastapi==0.165.1",
+    "fastapi==0.165.2",
     "uvicorn==0.55.0",
     "starlette==1.10.0",  # ★ TTC 2026-11-02：資安掃描 2-3（form 上限遭忽略 DoS）
     
@@ -32,7 +32,7 @@ dependencies = [
     "pyjwt==2.15.1",  # ★ TTC 2026-11-02：資安掃描 2-3
     
     # 資料庫
-    "sqlalchemy==2.1.9",
+    "sqlalchemy==2.1.10",
     
     # CLI 工具
     "typer==0.29.3",
