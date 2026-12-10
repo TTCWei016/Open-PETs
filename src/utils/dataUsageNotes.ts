@@ -21,6 +21,11 @@ export interface DataUsageNotesContext
     consumedEpsilon?: number | string | null;
     /** ★ 專家回饋 P-01：未經去識別化處理、原樣輸出的欄位（檢測結論不涵蓋它們，請使用者自行確認是否為非隱私資料） */
     rawOutputColumns?: string[];
+    /**
+     * 差分隱私：輸出中未加噪的欄位（含原樣輸出與雜湊）。非空時整份輸出不具差分隱私保證，
+     * 處理方式不再單獨顯示 ε，並於注意事項補一條警語（2026-12-09 專家回函）。
+     */
+    unnoisedColumns?: readonly string[];
     /** 產出時間（預設為現在） */
     generatedAt?: Date;
 }
@@ -47,13 +52,25 @@ export const DIFFERENTIAL_PRIVACY_DATA_USAGE_NOTES: readonly string[] = [
     '迴歸、相關係數等較複雜的統計方法可能產生偏差，使用前建議先與資料提供單位確認。',
 ];
 
-/** 依模式取得完整注意事項清單（共通在前、模式專屬在後） */
-export const getDataUsageNotes = (mode: DataUsageNotesMode, rawOutputColumns: readonly string[] = []): string[] => [
+/**
+ * 差分隱私輸出含未加噪欄位時的警語。差分隱私保證的是整份輸出而非個別欄位（Dwork, 2006），
+ * 只要有一個欄位未加噪，整份輸出即不具差分隱私保證（Dwork & Roth, 2014, Theorem 3.16）。
+ */
+export const buildUnnoisedColumnsNote = (unnoisedColumns: readonly string[]): string =>
+    `本次輸出含未加噪欄位（${unnoisedColumns.map((columnName) => `「${columnName}」`).join('、')}），整體不具差分隱私保證；` +
+    '這些欄位維持原值或僅經確定性轉換（例如雜湊），可與其他資料比對，請勿將本資料視為已受差分隱私保護。';
+
+/**
+ * 依模式取得完整注意事項清單（共通在前、模式專屬在後）。
+ * 差分隱私且有未加噪欄位時，把警語放在模式專屬注意事項之首。
+ */
+export const getDataUsageNotes = (mode: DataUsageNotesMode, rawOutputColumns: readonly string[] = [], unnoisedColumns: readonly string[] = []): string[] => [
     ...COMMON_DATA_USAGE_NOTES,
     // ★ 專家回饋 P-01：有原樣輸出的欄位時明列出來，並說明檢測結論不涵蓋它們
     ...(rawOutputColumns.length > 0
         ? [`以下欄位未經去識別化處理、原樣輸出：${rawOutputColumns.join('、')}。這些欄位不在檢測結論的範圍內，請自行確認它們不含個人隱私資料後再使用或提供。`]
         : []),
+    ...(mode === 'differential-privacy' && unnoisedColumns.length > 0 ? [buildUnnoisedColumnsNote(unnoisedColumns)] : []),
     ...(mode === 'k-anonymity' ? K_ANONYMITY_DATA_USAGE_NOTES : DIFFERENTIAL_PRIVACY_DATA_USAGE_NOTES),
 ];
 
@@ -70,6 +87,8 @@ export const describeProcessingMethod = (context: DataUsageNotesContext): string
             ? `K-匿名（K = ${context.kValue}，每群至少 ${context.kValue} 筆資料無法區分）`
             : 'K-匿名';
     }
+    // 含未加噪欄位時不再單獨顯示 ε，以免機關誤以為整份資料已受差分隱私保護
+    if ((context.unnoisedColumns ?? []).length > 0) return '差分隱私（含未加噪欄位，整體不具差分隱私保證）';
     const epsilonNumber = Number(context.consumedEpsilon);
     return context.consumedEpsilon !== null && context.consumedEpsilon !== undefined && Number.isFinite(epsilonNumber)
         ? `差分隱私（消耗隱私預算 ε = ${Number(epsilonNumber.toFixed(6))}）`
@@ -86,7 +105,7 @@ export const buildDataUsageNotesText = (context: DataUsageNotesContext): string 
         `處理方式：${describeProcessingMethod(context)}`,
         `產出時間：${formatLocalDateTime(context.generatedAt ?? new Date())}`,
         '',
-        ...getDataUsageNotes(context.mode, context.rawOutputColumns).map((noteText, noteIndex) => `${noteIndex + 1}. ${noteText}`),
+        ...getDataUsageNotes(context.mode, context.rawOutputColumns, context.unnoisedColumns ?? []).map((noteText, noteIndex) => `${noteIndex + 1}. ${noteText}`),
         '',
         '如有疑問，請洽資料提供單位。',
     ];

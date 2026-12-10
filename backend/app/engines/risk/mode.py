@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from app.core.config import DPColumnConfig
+from app.core.config import ColumnConfig, DPColumnConfig
 from app.core.errors import PetsError
 from app.engines.dp import BudgetAccountant
 from app.core.cancellation import check_cancelled
@@ -20,6 +20,7 @@ from .splitter import RepeatedSplitter
 from .attacks import SinglingOutAttack, LinkabilityAttack, InferenceAttack
 from .deid_bridge import DeidBridge
 from .formula import risk_score
+from .uniqueness import unique_record_ratio
 
 
 class AttackAssessor:
@@ -79,6 +80,28 @@ class AttackAssessor:
         self._linkability = linkability if linkability is not None else LinkabilityAttack()
         self._inference = inference if inference is not None else InferenceAttack()
         self._bridge = bridge if bridge is not None else DeidBridge()
+
+    def _unique_ratio_columns(self, syn: pd.DataFrame) -> list[str]:
+        """補充指標「唯一紀錄比例」的計算範圍：評估所載入、且處理後仍保留的欄位。
+
+        K-匿名排除 role 為 identifier 的欄位：它們只會被雜湊或移除，雜湊後各筆必然不同，
+        納入只會讓比例恆為 100%，而且讀檔時為省記憶體本來就不讀它們（見 columns.py）。
+        DP 取風險角色欄位與 column_budgets 的欄位。範圍由設定決定而非由實際載入的欄位決定，
+        所以讀檔時有無省略欄位，結果都相同。
+        設定型別不明（例如單元測試的假橋接）時，取 syn 的全部欄位。
+        """
+        cfg = self.deid_config
+        if isinstance(cfg, ColumnConfig):
+            scope = {name for name, info in cfg.columns.items() if info.role != "identifier"}
+        elif isinstance(cfg, DPColumnConfig):
+            scope = set(cfg.column_budgets)
+        else:
+            return [str(c) for c in syn.columns]
+        scope.update(self.qi_cols)
+        scope.update(self.sensitive_cols)
+        scope.update(self.link_cols_a or [])
+        scope.update(self.link_cols_b or [])
+        return [str(c) for c in syn.columns if c in scope]
 
     @staticmethod
     def _require_columns_in_syn(
@@ -176,6 +199,8 @@ class AttackAssessor:
         link_scores = []
         inf_scores = []
         link_evaluated_list = []
+        unique_ratios: list[float] = []
+        unique_cols: list[str] = []
         inf_block_note = ""
         for ori, ctrl in round_pairs:
             check_cancelled()  # ★ TTC 2026-10-31：每輪、每個攻擊之間可取消
@@ -186,6 +211,13 @@ class AttackAssessor:
             # Step 1 當時只有原始資料可驗，驗不到這件事，此處是最早能發現的時機。
             # 不擋就會在攻擊工人取值時撞 KeyError，外顯成無從判讀的內部錯誤。
             self._require_columns_in_syn(syn, qi_cols, sensitive_cols)
+
+            # 補充指標：全部保留欄位組合的唯一紀錄比例（不列入判定，不影響三攻擊分數）
+            round_cols = self._unique_ratio_columns(syn)
+            round_unique = unique_record_ratio(syn, round_cols)
+            if round_unique is not None:
+                unique_ratios.append(round_unique)
+                unique_cols = round_cols
 
             s_ori, s_ctrl, s_base = self._singling_out.run(
                 syn, ori, ctrl, qi_cols, n_iter=self.n_iter, rng=rng
@@ -247,11 +279,22 @@ class AttackAssessor:
                 f"三指標為跨輪平均風險分數。"
             )
 
+        avg_unique = (
+            round(sum(unique_ratios) / len(unique_ratios), 4) if unique_ratios else None
+        )
+        unique_note = ""
+        if avg_unique is not None:
+            unique_note = (
+                f" 補充指標：保留欄位組合（{len(unique_cols)} 欄）下唯一紀錄比例 "
+                f"{avg_unique * 100:.2f}%（僅供參考，不列入通過判定）。"
+            )
+
         # ── Step 5：產出報告（三指標平行；不含 CAP）──────────────────────────────
         msg = (
             f"三攻擊風險評估完成。"
             f"指認性風險: {risk_so:.2f}, 連結性風險: {risk_link:.2f}, 推斷性風險: {risk_inf:.2f}。"
             + round_note
+            + unique_note
             + link_note
             + inf_block_note
         )
@@ -261,6 +304,8 @@ class AttackAssessor:
             inference_risk=round(risk_inf, 4),
             sample_size=sample_size,
             linkability_evaluated=link_evaluated,
+            unique_record_ratio=avg_unique,
+            unique_record_columns=unique_cols if avg_unique is not None else None,
             n_repeats=self.n_repeats,
             overlap_ratio=self.overlap_ratio,
             processing_config=self._processing_config(),

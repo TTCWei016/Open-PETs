@@ -763,6 +763,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                         dpUtility: generatedDpUtility,
                         outputScope: computeOutputScope({ privacyMode: currentPrivacyModeTypeStr, columnNames: effectiveColumnsList, resolveColumnRole: getCalculatedRole, dpEnabledFieldNames: effectiveDpFieldsList.filter((field: DpStoreField) => field.enabled).map((field: DpStoreField) => field.fieldName), preprocessingRules: currentPreprocessingRulesMapDict, evaluatedColumns: evaluatedTargets ? [...evaluatedTargets.quasiIdentifiers, ...evaluatedTargets.sensitive] : [] }),
                         consumedDelta: dpReport?.consumed_delta ?? null,
+                        uniqueRecord: attackReportResult ? (generatedSimulationMetricsObject.uniqueRecord ?? null) : null,
                         preprocessing: preprocessResult
                             ? describePreprocessingForReport(actualProcessedColumnsList, currentPreprocessingRulesMapDict, currentMissingValueRulesMapDict, currentShuffleRows)
                             : [],
