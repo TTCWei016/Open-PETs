@@ -165,6 +165,45 @@ def test_generate_pdf_bytes_dp_method():
     assert len(result) > 0
 
 
+def _rendered_multicells(monkeypatch, **kwargs) -> list[str]:
+    texts = []
+    original = report.PETsSecurityReport.multi_cell
+
+    def record(self, w, h=None, text="", *args, **kw):
+        texts.append(text)
+        return original(self, w, h, text, *args, **kw)
+
+    monkeypatch.setattr(report.PETsSecurityReport, "multi_cell", record)
+    generate_pdf_bytes(task_id="unit-test-multicells", **kwargs)
+    return texts
+
+
+def test_dp_report_states_epsilon_scope(monkeypatch):
+    """差分隱私報告在處理配置後註明 ε 僅就已加噪欄位；K-匿名報告不加（2026-12-09 專家回函）"""
+    dp_report = {
+        **ATTACK_REPORT,
+        "processing_config": {
+            "method": "dp",
+            "deid_params": {"accumulated_epsilon": 1.0, "default_delta": 1e-5},
+            "risk_params": {},
+        },
+    }
+    dp_texts = _rendered_multicells(monkeypatch, attack_report=dp_report)
+    assert any("不具差分隱私保證" in t and "已加噪欄位" in t for t in dp_texts)
+    kanon_texts = _rendered_multicells(monkeypatch, attack_report=ATTACK_REPORT)
+    assert not any("不具差分隱私保證" in t for t in kanon_texts)
+
+
+def test_unique_record_ratio_rendered_only_when_present(monkeypatch):
+    """報告帶有唯一紀錄比例即列出（僅供參考），降級或舊版報告不含就不列"""
+    texts = _rendered_cells(
+        monkeypatch, attack_report={**ATTACK_REPORT, "unique_record_ratio": 0.1234}
+    )
+    assert "保留欄位組合唯一紀錄比例（僅供參考）:" in texts and "12.34%" in texts
+    texts = _rendered_cells(monkeypatch, attack_report=ATTACK_REPORT)
+    assert not any("唯一紀錄比例" in t for t in texts)
+
+
 def test_generate_pdf_report_writes_file(temp_dir):
     """generate_pdf_report 應將 PDF 寫入指定路徑並回傳絕對路徑"""
     out_path = os.path.join(temp_dir, "test_report.pdf")

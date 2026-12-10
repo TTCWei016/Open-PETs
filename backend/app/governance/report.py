@@ -39,6 +39,12 @@ _HIDDEN_PARAMS = {"seed"}
 # 段落編號（報告最多三段）。
 _SECTION_NUMBERS = ("一", "二", "三")
 
+# 差分隱私 ε 的適用範圍說明（處理配置表之後）。
+_DP_EPSILON_SCOPE_NOTE = (
+    "註：上列 ε 為已加噪欄位的隱私預算合計。輸出若含未加噪欄位（包含原樣輸出，"
+    "或僅經雜湊等確定性轉換者），整體不具差分隱私保證。"
+)
+
 # 去識別方法代碼 → 顯示名。
 _METHOD_LABELS = {"k-anon": "K-匿名化", "dp": "差分隱私"}
 
@@ -146,6 +152,14 @@ def _render_processing_config(
         label = _PARAM_LABELS.get(key, key.replace("_", " "))
         pdf.cell(col_width, row_height, label, border=1)
         pdf.cell(135, row_height, str(val), border=1, ln=True)
+    if method == "dp":
+        # 差分隱私保證的是整份輸出：依組合定理，只要有一個欄位未加噪（原樣輸出，或僅經雜湊等
+        # 確定性轉換），整份輸出即不具保證（Dwork & Roth, 2014, Theorem 3.16）。引擎看不到
+        # 輸出的欄位清單，故只能固定說明 ε 的適用範圍，欄位名稱由前端合規報告列出。
+        pdf.ln(1)
+        pdf.set_font(_FONT_FAMILY, "", 9)
+        pdf.set_text_color(107, 114, 128)
+        pdf.multi_cell(0, 5, _DP_EPSILON_SCOPE_NOTE)
     pdf.ln(8)
 
 
@@ -168,6 +182,11 @@ def _render_risk_metrics(
             ("連結性攻擊成功率 (Linkability):", attack_report.get("linkability_risk")),
             ("推斷性攻擊成功率 (Inference):", attack_report.get("inference_risk")),
         ]
+        # 補充指標：僅供參考，不列入判定；降級或舊版報告沒有此欄就不列
+        if attack_report.get("unique_record_ratio") is not None:
+            rows.append(
+                ("保留欄位組合唯一紀錄比例（僅供參考）:", attack_report["unique_record_ratio"])
+            )
     if cap_report is not None:
         rows += [
             ("處理前歸因機率 (CAP Before):", cap_report.get("cap_before")),
