@@ -645,7 +645,7 @@ export default function KAnonymityRules(): React.ReactElement
     const sensitiveColumnWarningMessageText = isMissingSensitiveColumnStatus
         ? translate(
             'step3.missing_sensitive_column_warning',
-            '尚未指定敏感欄位：l-多樣性／t-緊密度檢測會判定為「未執行」（不算通過），三攻擊與 CAP 風險評估也會被略過（不影響去識別化本身的資料與品質分數）。若需要這些檢測結果，請先回到 Step2 將至少一個欄位（例如疾病、收入區間等）的角色設為「敏感欄位」。'
+            '尚未指定敏感欄位：l-多樣性／t-緊密度檢測會判定為「未執行」（不算通過）；三攻擊與 CAP 風險評估則改以類別型間接識別碼輪流作為敏感欄位評估（欄位越多耗時越長；若沒有類別型欄位則略過評估，不提供下載）。若需要 l-多樣性／t-緊密度結果，或想讓風險評估更具意義，請先回到 Step2 將至少一個欄位（例如疾病、收入區間等）的角色設為「敏感欄位」。'
         )
         : isMultiSensitiveColumnStatus
             ? translate(

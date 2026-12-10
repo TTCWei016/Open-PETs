@@ -105,7 +105,26 @@ export interface ComplianceReportSnapshot {
     dpUtility?: DpUtilityResult | null;
     /** ★ 2026-12-09 專家回函：補充指標（不列入通過判定）——保留欄位組合下的唯一紀錄比例（0~1）與計算涵蓋的欄位；舊紀錄或後端未回傳時沒有 */
     uniqueRecord?: { ratio: number; columns: string[] } | null;
+    /** ★ 專家回饋 P-07：申報敏感度小於截斷寬度的欄位，其有效 ε（實際保護力較宣稱低）；沒有這類欄位、K-匿名與舊紀錄無此欄位 */
+    dpEffectiveEpsilon?: DpEffectiveEpsilonItem[];
 }
+
+export interface DpEffectiveEpsilonItem {
+    column: string;
+    /** 使用者設定（宣稱）的 ε */
+    epsilon: number;
+    /** 依截斷寬度換算的有效 ε（ε × 截斷寬度 ÷ 申報敏感度） */
+    effectiveEpsilon: number;
+}
+
+/** 從後端逐欄明細取出有效 ε 非空的欄位（沒有「敏感度小於截斷寬度」問題的欄位為 null，不列） */
+export const extractDpEffectiveEpsilon = (
+    perColumn: { column: string; epsilon: number; effective_epsilon?: number | null }[] | null | undefined
+): DpEffectiveEpsilonItem[] => (perColumn ?? []).flatMap((columnDetail) =>
+    typeof columnDetail.effective_epsilon === 'number' && Number.isFinite(columnDetail.effective_epsilon)
+        ? [{ column: columnDetail.column, epsilon: columnDetail.epsilon, effectiveEpsilon: columnDetail.effective_epsilon }]
+        : []
+);
 
 export interface BuildComplianceReportSnapshotInput {
     privacyMode: string | null | undefined;
@@ -136,6 +155,8 @@ export interface BuildComplianceReportSnapshotInput {
     preprocessing?: { columnName: string; stepsText: string }[];
     riskTargets?: ComplianceReportSnapshot['riskTargets'];
     dpColumnEpsilon?: Record<string, number>;
+    /** ★ 專家回饋 P-07：有效 ε 較宣稱低的欄位（見 extractDpEffectiveEpsilon） */
+    dpEffectiveEpsilon?: DpEffectiveEpsilonItem[];
     backendNotes?: string[];
     /** ★ 專家回饋 P-03：各項去識別化檢查分別的結果（只列使用者選用的項目；未選用的標示為未檢查，不寫成通過）；舊紀錄無此欄位 */
     deidChecks?: DeidentificationCheck[];
@@ -212,6 +233,7 @@ export const buildComplianceReportSnapshot = (input: BuildComplianceReportSnapsh
         ...(input.deidChecks ? { deidChecks: input.deidChecks.map((checkItem) => ({ ...checkItem })) } : {}),
         ...(input.outputScope ? { outputScope: { processedColumns: [...input.outputScope.processedColumns], rawColumns: [...input.outputScope.rawColumns], unevaluatedRawColumns: [...input.outputScope.unevaluatedRawColumns] } } : {}),
         ...(input.dpUtility ? { dpUtility: input.dpUtility } : {}),
+        ...(!isKAnonymity && input.dpEffectiveEpsilon && input.dpEffectiveEpsilon.length > 0 ? { dpEffectiveEpsilon: input.dpEffectiveEpsilon.map((item) => ({ ...item })) } : {}),
         backendNotes: (input.backendNotes || []).filter((noteText) => typeof noteText === 'string' && noteText.trim() !== ''),
         ...(input.uniqueRecord ? { uniqueRecord: { ratio: input.uniqueRecord.ratio, columns: [...input.uniqueRecord.columns] } } : {})
     };

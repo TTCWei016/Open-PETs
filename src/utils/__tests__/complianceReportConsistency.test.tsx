@@ -175,4 +175,20 @@ describe('Step4 報告與歷史檢測紀錄調閱內容一致', () => {
         expect(text).toContain('偏差程度：大');
         expect(text).toContain('欄位之間的關聯（例如年齡與生日）未檢查');
     });
+
+    // ★ 專家回饋 P-07：敏感度小於截斷寬度的欄位，有效 ε 寫進報告；沒有這類欄位與舊紀錄不列這一段
+    it('報告：有效 ε 逐欄列出；沒有資料（舊紀錄）時不顯示', () => {
+        const entry = buildEntry();
+        entry.reportSnapshot = { ...entry.reportSnapshot!, dpEffectiveEpsilon: [{ column: '年齡', epsilon: 1, effectiveEpsilon: 4 }] };
+        const withData = render(<AntdApp><ComplianceReportDocument entry={{ ...entry, id: 'dp-eff' }} isExportingPdf={false} containerId="dp-eff" /></AntdApp>);
+        const text = normalizeText(withData.getByTestId('compliance-report-document').textContent);
+        expect(text).toContain('有效 ε：年齡');
+        expect(text).toContain('ε 1 → 有效 ε 約 4');
+        expect(text).toContain('實際隱私損失高於設定值');
+        cleanup();
+
+        const oldEntry = buildEntry();
+        const withoutData = render(<AntdApp><ComplianceReportDocument entry={{ ...oldEntry, id: 'dp-eff-old' }} isExportingPdf={false} containerId="dp-eff-old" /></AntdApp>);
+        expect(normalizeText(withoutData.getByTestId('compliance-report-document').textContent)).not.toContain('有效 ε：');
+    });
 });

@@ -1682,6 +1682,16 @@ export default function KAnonymityMapping(): React.ReactElement
             riskColumnsMap: quasiIdentifierRiskColumnsMap
         }).length;
     }, [kAnonymityFieldsList]);
+    // ★ 專家回饋 P-12：年齡與生日可互相推導；生日保留到年，會抵銷年齡分組的效果。
+    //   只在同時存在（且都未移除）時提醒；是否擇一刪除由使用者決定，系統不替使用者判斷。
+    const derivableAgeBirthdayNamesList = useMemo(() => {
+        const retainedNamesList = kAnonymityFieldsList
+            .filter((fieldItemRecord) => fieldItemRecord.name && fieldItemRecord.maskStrategy !== 'remove')
+            .map((fieldItemRecord) => fieldItemRecord.name);
+        const ageLikeNamesList = retainedNamesList.filter((nameString) => /(^|[^a-z])age($|[^a-z])|年齡|年紀/i.test(nameString));
+        const birthLikeNamesList = retainedNamesList.filter((nameString) => /birth|dob|生日|出生/i.test(nameString));
+        return ageLikeNamesList.length > 0 && birthLikeNamesList.length > 0 ? [...ageLikeNamesList, ...birthLikeNamesList] : [];
+    }, [kAnonymityFieldsList]);
     const ungeneralizedCategoricalQiNamesList = useMemo(
         () => kAnonymityFieldsList
             .filter((fieldItemRecord) => fieldItemRecord.role === 'Quasi-identifier' && fieldItemRecord.type === 'categorical'
@@ -2465,6 +2475,18 @@ export default function KAnonymityMapping(): React.ReactElement
                                             description={translate('step2.kanon_risk_sensitive_auto_desc', {
                                                 count: kAnonAutoRotationCandidateCount,
                                                 defaultValue: `Step 4 將輪流以 ${kAnonAutoRotationCandidateCount} 個類別型欄位作為敏感欄位，各執行一輪三項攻擊與 CAP 評估，並取風險最高之結果；執行時間約為指定 1 個敏感欄位時之 ${kAnonAutoRotationCandidateCount} 倍。建議將真正須保護之欄位（例如疾病）設為「敏感」，結果較具意義，執行亦較快。`
+                                            })}
+                                        />
+                                    )}
+                                    {derivableAgeBirthdayNamesList.length > 0 && (
+                                        <Alert
+                                            type="info"
+                                            showIcon
+                                            data-testid="kanon-age-birthday-hint"
+                                            style={{ marginBottom: '12px' }}
+                                            title={translate('step2.age_birthday_derivable_hint', {
+                                                names: derivableAgeBirthdayNamesList.map((columnNameString) => `「${columnNameString}」`).join('、'),
+                                                defaultValue: `${derivableAgeBirthdayNamesList.map((columnNameString) => `「${columnNameString}」`).join('、')} 之間可互相推導（年齡與生日）。若生日保留到年或月，會抵銷年齡分組的效果，輸出仍可能被推回原年齡；建議擇一保留，另一欄刪除整欄，或將兩欄泛化到相同粒度。`
                                             })}
                                         />
                                     )}

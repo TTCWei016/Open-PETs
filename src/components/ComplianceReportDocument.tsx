@@ -172,7 +172,12 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
             { label: translate('step4.report.dp_utility_note_label', '資料變化說明'), value: translate('step4.report.dp_utility_note', '逐欄比較處理前後，僅供參考，不代表資料能不能用；欄位之間的關聯（例如年齡與生日）未檢查。') }
         ]
         : [];
-    const privacyConfigRowsList = [...preprocessingRowsList, ...deidConfigRowsList, ...deidCheckRowsList, ...outputScopeRowsList, ...dpUtilityRowsList, ...riskAttackParamRowsList];
+    // ★ 專家回饋 P-07：申報敏感度小於截斷寬度的欄位，實際保護力較宣稱低；沒有這類欄位與舊紀錄不列
+    const dpEffectiveEpsilonRowsList: { label: string; value: string }[] = (snapshot?.dpEffectiveEpsilon ?? []).map((item) => ({
+        label: `${translate('step4.report.dp_effective_epsilon_prefix', '有效 ε')}：${item.column}`,
+        value: `ε ${formatEpsilonForDisplay(item.epsilon)} → ${translate('step4.report.dp_effective_epsilon_value', '有效 ε 約')} ${Number(item.effectiveEpsilon.toFixed(1))}${translate('step4.report.dp_effective_epsilon_note', '（敏感度小於截斷範圍寬度，實際隱私損失高於設定值）')}`
+    }));
+    const privacyConfigRowsList = [...preprocessingRowsList, ...deidConfigRowsList, ...deidCheckRowsList, ...outputScopeRowsList, ...dpUtilityRowsList, ...dpEffectiveEpsilonRowsList, ...riskAttackParamRowsList];
 
     // ★ 2026-10-28：風險評估對象（評估欄位依據、間接識別、敏感欄位、族群條件、連結性分組）
     const riskTargets = snapshot?.riskTargets;
