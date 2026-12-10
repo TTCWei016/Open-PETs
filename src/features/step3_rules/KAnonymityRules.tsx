@@ -996,7 +996,7 @@ export default function KAnonymityRules(): React.ReactElement
                                         onChange={(radioChangeEvent) => handleLimitExceededActionChange(radioChangeEvent.target.value)}
                                         options={[
                                             { value: 'stop_and_error', label: translate('step3.plain_exceed_stop', '停止') },
-                                            { value: 'allow_with_warning', label: translate('step3.plain_exceed_allow', '仍產出結果與報告（未達標不提供下載）') }
+                                            { value: 'allow_with_warning', label: translate('step3.plain_exceed_allow', '仍產出結果與報告（僅抑制率超限時可下載，並標示未達標）') }
                                         ]}
                                     />
                                 </Col>
