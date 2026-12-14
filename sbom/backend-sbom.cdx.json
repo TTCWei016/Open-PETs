@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "version": 1,
-  "serialNumber": "urn:uuid:c1d07938-42a2-4622-8295-9ff5f4c81a3a",
+  "serialNumber": "urn:uuid:40c2d15e-fa88-4c50-a931-ca4715c56dea",
   "metadata": {
-    "timestamp": "2026-12-10T01:52:01.341024500Z",
+    "timestamp": "2026-12-14T03:35:42.736890200Z",
     "tools": [
       {
         "vendor": "Astral Software Inc.",
@@ -14,9 +14,9 @@
     ],
     "component": {
       "type": "library",
-      "bom-ref": "open-pets-1@2.1.0",
+      "bom-ref": "open-pets-1@2.1.1",
       "name": "open-pets",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "properties": [
         {
           "name": "uv:package:is_project_root",
@@ -6889,7 +6889,7 @@
       "ref": "numpy-17@2.5.5"
     },
     {
-      "ref": "open-pets-1@2.1.0",
+      "ref": "open-pets-1@2.1.1",
       "dependsOn": [
         "click-5@8.5.1",
         "diffprivlib-7@0.6.6",
