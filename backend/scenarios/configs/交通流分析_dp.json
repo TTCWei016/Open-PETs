@@ -10,7 +10,7 @@
         "type": "continuous",
         "epsilon_budget": 1.0,
         "delta_budget": 0.0,
-        "sensitivity": 20.0,
+        "sensitivity": 200.0,
         "minimum_unit": 0.1,
         "clipping_bounds": [
           0,
@@ -22,7 +22,7 @@
         "type": "continuous",
         "epsilon_budget": 0.5,
         "delta_budget": 0.0,
-        "sensitivity": 30.0,
+        "sensitivity": 105.0,
         "minimum_unit": 1,
         "clipping_bounds": [
           5,
@@ -34,7 +34,7 @@
         "type": "continuous",
         "epsilon_budget": 0.5,
         "delta_budget": 0.0,
-        "sensitivity": 500.0,
+        "sensitivity": 10000.0,
         "minimum_unit": 10,
         "clipping_bounds": [
           0,
@@ -46,7 +46,7 @@
         "type": "datetime",
         "epsilon_budget": 0.5,
         "delta_budget": 0.0,
-        "sensitivity": 30.0,
+        "sensitivity": 366.0,
         "noise_unit": "day",
         "noise_step": 1,
         "time_clipping_bounds": [
