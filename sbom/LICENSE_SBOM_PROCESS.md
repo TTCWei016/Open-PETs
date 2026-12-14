@@ -20,5 +20,5 @@
 ## 注意事項
 
 - 後端相依之版本鎖定於 `backend/uv.lock`；映像檔建置（`docker/Dockerfile`）與 CI 均以 `uv sync --locked` 依該檔安裝，`pyproject.toml` 與 `uv.lock` 不一致時即失敗。
-- `backend/requirements.txt` 係由 `uv export --all-groups --format requirements-txt -o requirements.txt`（於 `backend/` 執行）產生，供不使用 uv 之開發者以 pip 安裝；映像檔建置與 CI 均不讀取該檔，亦無自動檢查其與 `uv.lock` 是否一致。後端相依異動後，須重新執行該指令並一併提交，否則以 pip 安裝者取得之版本將與映像檔不同。
+- `backend/requirements.txt` 係由 `uv export --all-groups --format requirements-txt -o requirements.txt`（於 `backend/` 執行）產生，供不使用 uv 之開發者以 pip 安裝；映像檔建置與測試均不讀取該檔，但 CI 的 backend-tests 會重新匯出並比對，與 `uv.lock` 不一致即失敗。後端相依異動後，須重新執行該指令並一併提交，否則以 pip 安裝者取得之版本將與映像檔不同。
 - 發版後再新增或更新相依套件，須重新執行上述步驟並隨新版本重新發行 SBOM，不得沿用前一版清單。
