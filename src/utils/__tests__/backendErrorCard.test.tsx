@@ -15,13 +15,14 @@ describe('錯誤卡片：問題／建議', () => {
         expect(html).toContain('建議：');
         expect(html).toContain('錯誤訊息：Internal Server Error');
     });
-    it('上傳超過大小上限（413）：說明前處理後會變大，並指出兩個要成對調整的設定與單機版 .env 位置', () => {
+    it('上傳超過大小上限（413）：說明前處理後會變大，導引到操作手冊第八節並指出要調的設定', () => {
         const html = renderToStaticMarkup(<>{buildFriendlyErrorDisplayNode({ responseErrorCode: 'ERR_PAYLOAD_TOO_LARGE', responseHttpStatus: 413, backendRawMessageText: '上傳內容 1089.8 MB 超過伺服器允許的上限 1024 MB。請改以較小的資料集分批處理，或請部署方調整 OPEN_PETS_MAX_UPLOAD_MB 設定。' })}</>);
         expect(html).toContain('資料預先處理');
+        expect(html).toContain('第八節');
         expect(html).toContain('OPEN_PETS_MAX_UPLOAD_MB');
-        expect(html).toContain('OPEN_PETS_ASYNC_MEMORY_MB');
-        expect(html).toContain('%LOCALAPPDATA%\\OpenPETs\\.env');
+        expect(html).toContain('docker compose up -d');
         expect(html).toContain('錯誤代碼：ERR_PAYLOAD_TOO_LARGE');
         expect(html).not.toContain('這是檔案本身的問題');
+        expect(html).not.toContain('LOCALAPPDATA');
     });
 });
