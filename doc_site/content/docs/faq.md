@@ -58,7 +58,7 @@ weight: 7
 
 | 現象 | 原因與處理方式 |
 | --- | --- |
-| 上傳時出現 413 | 檔案超過上限（預設 1 GB，`OPEN_PETS_MAX_UPLOAD_MB`；前端亦限制 1 GB，變更時須一併調整）。 |
+| 上傳時出現 413 | 資料超過上限（預設 1 GB，`OPEN_PETS_MAX_UPLOAD_MB`）。資料經「資料預先處理」（例如雜湊）後會比原始檔更大，原始檔未超過 1 GB 仍可能發生。請同時調高 `OPEN_PETS_MAX_UPLOAD_MB`（建議 2048）與 `OPEN_PETS_ASYNC_MEMORY_MB`（建議 4096）：單機版編輯 `%LOCALAPPDATA%\OpenPETs\.env` 後重新開啟，Docker 版於 `.env` 設定後執行 `docker compose up -d`。前端的 1 GB 只限制 Step1 選取的原始檔。 |
 | 內網模式出現 502 或 504 | 內網的 HTTPS 代理（容器名稱以 `-proxy-1` 結尾）無法轉送至應用程式容器。確認 `docker ps` 中 `open-pets` 為 `healthy`，於主機執行 `curl http://127.0.0.1:8080/api/v1/status`，再以 `.\open-pets.ps1 logs` 與 `docker logs <代理容器名稱>` 查看原因。 |
 
 ### 下載與驗證

@@ -149,7 +149,9 @@ python scenarios/check_access_control.py
 
   API 的峰值比同一步驟的 CLI 高約 1~2 GiB（多了上傳內容的 bytes 與回應的 bytes），仍在 8 GiB 內。
   **預設上傳上限是 1024 MB（`OPEN_PETS_MAX_UPLOAD_MB`），前處理後的 500 萬列檔案為 1.06 GiB，超過預設上限**；上列實測把上限調到 2048 MB。
-  以網頁介面處理這個規模的檔案前，須先調高該設定（見 `docker/README_Docker.md` 疑難排解的「上傳大檔失敗」，前端另有同樣的 1024 MB 限制）。
+  以網頁介面處理這個規模的檔案前，須先調高該設定（見 `docker/README_Docker.md` 疑難排解的「上傳大檔失敗」）。前端的 1024 MB 只限制 Step1 選取的原始檔；
+  原始檔（0.64 GiB）雖通過檢查，資料預先處理（雜湊等）後變為 1.06 GiB，才是在 Step4 超過上限的檔案。
+  `OPEN_PETS_ASYNC_MEMORY_MB`（暫存記憶體額度，預設 2048，含上傳、任務輸入與未下載的結果）須一併調高，上列實測用 4096，否則會改為回「伺服器暫存空間不足」。
   網頁介面的 CSV 序列化已改為直接寫進 `BytesIO`，不再經「`StringIO` → `getvalue()` → `encode()`」三份複本：
   載入 500 萬列後單獨匯出，容器峰值 6.81 → 3.52 GiB、耗時 37.4 → 18.8 秒，輸出逐位元組相同（MD5 `1e4c3eab…`）。
 
