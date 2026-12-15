@@ -51,7 +51,7 @@ class Anonymizer:
 
     處理流程：
         Step 1 → 依欄位策略套用遮蔽 / 雜湊
-        Step 2 → 識別欄位：預設假名化（雜湊），明確 remove 才移除
+        Step 2 → 識別欄位：預設移除；明確 hash 才假名化、明確 clear 只清空值
         Step 3 → QI 欄位依泛化層級降階
         Step 4 → K-匿名抑制（列抑制或值抑制）
         Step 5 → l-diversity / t-closeness 檢測（僅回報達標與否與建議，不修改資料）
@@ -231,23 +231,23 @@ class Anonymizer:
         k_qi_cols = list(self.k_qi_subset) if self.k_qi_subset else qi_cols
 
         # ── Step 2：識別欄位處理 ────────────────────────────────────────────
-        # 識別欄位有三種有效處理：remove（刪欄）、clear（值清空、欄位保留）
-        # 或假名化（HMAC，預設）。使用者顯式設了這三者以外的策略（none/mask/generalize）
-        # 時，識別欄不支援、一律回退為假名化（安全兜底：識別欄絕不明碼輸出）。此為
-        # 「策略放錯角色」的設定邏輯問題，規格未規定角色×策略相容性 → 不擋，照假名化
-        # 跑並於報告提醒。
+        # 識別欄位有三種有效處理：remove（刪欄，預設）、clear（值清空、欄位保留）
+        # 或 hash（假名化，須明確指定）。未填策略視同 remove，與前端「識別欄位預設移除」一致。
+        # 使用者顯式設了這三者以外的策略（none/mask/partial/generalize）時，識別欄不支援，
+        # 一律回退為移除（安全兜底：識別欄絕不明碼輸出）。此為「策略放錯角色」的設定邏輯
+        # 問題，規格未規定角色×策略相容性 → 不擋，照移除跑並於報告提醒。
         # 雜湊對原始值進行（不受 Step 1 影響），確保不同個體不會碰撞。
         identifier_strategy_ignored = []  # (col, 使用者設定的策略) 供報告提醒
         for col in id_cols:
             strat = config.columns[col].strategy
-            if strat == "remove":
-                df_out.drop(columns=[col], inplace=True)
+            if strat == "hash":
+                df_out[col] = HashMask(salt_key, config.algorithm).apply(df_out[col])
             elif strat == "clear":
                 df_out[col] = pd.NA
             else:
-                if strat is not None and strat != "hash":
+                if strat is not None and strat != "remove":
                     identifier_strategy_ignored.append((col, strat))
-                df_out[col] = HashMask(salt_key, config.algorithm).apply(df_out[col])
+                df_out.drop(columns=[col], inplace=True)
 
         # ── Step 3：QI 欄位泛化 ─────────────────────────────────────────────
         generalization_warnings = []   # 記錄設了層級卻無法泛化的欄位（如缺類別階層）
@@ -700,11 +700,11 @@ class Anonymizer:
         if identifier_strategy_ignored:
             detail = "、".join(f"'{col}'（設定 {strat}）" for col, strat in identifier_strategy_ignored)
             recommendations.append(
-                f"以下識別欄位設定的策略未被採用：{detail}。識別欄位僅支援 hash（假名化）、"
-                f"remove（移除整個欄位）或 clear（值清空、欄位保留），"
-                f"其他策略一律回退為假名化以確保識別欄不明碼輸出。"
-                f"若要移除該欄請設 remove；若要保留欄位但不留值請設 clear；"
-                f"若接受假名化可省略策略或設 hash。"
+                f"以下識別欄位設定的策略未被採用：{detail}。識別欄位僅支援 remove（移除整個欄位，預設）、"
+                f"clear（值清空、欄位保留）或 hash（假名化），"
+                f"其他策略一律回退為移除以確保識別欄不明碼輸出。"
+                f"若要移除該欄請省略策略或設 remove；若要保留欄位但不留值請設 clear；"
+                f"若要保留假名化後的欄位請明確設 hash。"
             )
         if level_clamped_warnings:
             detail = "、".join(
