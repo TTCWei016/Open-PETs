@@ -13,7 +13,8 @@ import { isDateTimeDpField, resolveIsDateTimeDpField } from './dpFieldHelpers';
 import { extractCapRequestFailureReasonText, buildCapUnavailableReceipt } from './riskResultHelpers';
 import type { DpStoreField } from './pipelineConfig';
 import { RISK_ATTACK_DEFAULT_PARAMS } from './riskConfigImport';
-import type { RiskAttackParams, RiskLinkabilityGroups } from '../store/useWorkspaceStore';
+import type { RiskAttackParams, RiskColumnOverrides, RiskLinkabilityGroups } from '../store/useWorkspaceStore';
+import { normalizeDatasetColumnName } from './datasetFieldConsistency';
 
 /**
  * 三攻擊官方範例參數（docs/manual_test/config_risk_*.json 及 report_request.json 的 risk_params 預設值）。
@@ -274,6 +275,29 @@ export const isDpFieldSelectableAsRiskSensitive = (field: Pick<DpStoreField, 'fi
     if (field.fieldType === 'Categorical') return true;
     if (field.fieldType === 'Numeric') return !resolveIsDateTimeDpField(field);
     return false;
+};
+
+/**
+ * 差分隱私：把設定檔匯入的風險評估欄位角色（risk_attacks.columns）反映到 Step2「敏感欄位」開關（2026-12-15）。
+ * Step4 在有匯入角色時以匯入角色為準（見 riskAssessmentPhase），但 Step2 的提示、開關與「下一步」確認視窗只看
+ * 各欄的 isRiskSensitive；若不同步，畫面會顯示「尚未點選敏感欄位」、聲稱將輪流評估多個欄位，與實際執行不符。
+ * 匯入的角色是一整組評估設定：role＝sensitive 且型態可當敏感欄位者預選為 true，其餘一律為 false（含先前殘留的點選）。
+ * 沒有匯入角色（null）時原樣回傳同一個陣列。
+ */
+export const applyImportedRiskRolesToDpFields = <T extends Pick<DpStoreField, 'fieldName' | 'fieldType' | 'isRiskSensitive'> & { isDateTime?: boolean }>(
+    fields: readonly T[],
+    importedRiskRoles: RiskColumnOverrides | null | undefined
+): T[] => {
+    if (!importedRiskRoles) return fields as T[];
+    const sensitiveNameSet = new Set(
+        Object.entries(importedRiskRoles)
+            .filter(([, spec]) => spec?.role === 'sensitive')
+            .map(([name]) => normalizeDatasetColumnName(name))
+    );
+    return fields.map((field) => {
+        const shouldBeSensitive = sensitiveNameSet.has(normalizeDatasetColumnName(field.fieldName)) && isDpFieldSelectableAsRiskSensitive(field);
+        return { ...field, isRiskSensitive: shouldBeSensitive };
+    });
 };
 
 /** 差分隱私：不能當敏感欄位時的型態說明文字（錯誤訊息用） */
