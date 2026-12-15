@@ -30,7 +30,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { inferDpFieldTypeFromProfile } from '../../utils/dpTypeInference';
 import { buildBackendConfigDocumentFromWorkspace } from '../../utils/pipelineConfig';
 import { parseBackendDpColumnBudgets, type BackendDpColumnBudget } from '../../utils/dpConfigImport';
-import { resolveDpFieldRiskRole, isDpFieldSelectableAsRiskSensitive, hasDpRiskAttackSurface, DP_RISK_NO_ATTACK_SURFACE_TEXT } from '../../utils/riskAssessment';
+import { resolveDpFieldRiskRole, isDpFieldSelectableAsRiskSensitive, hasDpRiskAttackSurface, applyImportedRiskRolesToDpFields, DP_RISK_NO_ATTACK_SURFACE_TEXT } from '../../utils/riskAssessment';
 import { detectConfigPrivacyMode } from '../../utils/configModeDetect';
 import { importPreprocessFromConfig } from '../../utils/preprocessConfigImport';
 import { applyPreprocessImportToWorkspace, applyRiskImportToWorkspace } from './preprocessImportMessages';
@@ -321,7 +321,9 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 		const skippedFieldNamesList = importedDpFieldsList
 			.filter((fieldItemRecord) => !isFieldNameInDataset(fieldItemRecord.fieldName, datasetColumnNameSet))
 			.map((fieldItemRecord) => fieldItemRecord.fieldName);
-		setDpFieldsAction(keptDpFieldsList);
+		// ★ 2026-12-15：設定檔的 risk_attacks 已指定敏感欄位時，同步預選「敏感欄位」開關（Step4 本就以匯入角色為準，
+		//   不同步會顯示「尚未點選敏感欄位」）。風險區塊在本函式之前已寫入工作區。
+		setDpFieldsAction(applyImportedRiskRolesToDpFields(keptDpFieldsList, useWorkspaceStore.getState().riskColumnOverrides));
 		if (skippedFieldNamesList.length > 0)
 		{
 			messageApi.warning(translate('message.import_json_skipped_not_in_dataset', {
@@ -366,6 +368,8 @@ export default function DifferentialPrivacyMapping(): React.ReactElement
 				const riskImportResult = importRiskFromConfig(parsedJsonContentData, datasetColumnsList);
 				if (preprocessImportResult) applyPreprocessImportToWorkspace(preprocessImportResult, messageApi, !hasDifferentialPrivacyContent);
 				if (riskImportResult) applyRiskImportToWorkspace(riskImportResult, messageApi);
+				// ★ 2026-12-15：只含風險評估區塊的設定檔（不會重建欄位表）也要把匯入的敏感欄位同步到既有欄位
+				if (riskImportResult && !hasDifferentialPrivacyContent) setDpFieldsAction(applyImportedRiskRolesToDpFields(useWorkspaceStore.getState().dpFields || [], useWorkspaceStore.getState().riskColumnOverrides));
 				// 只有前處理／風險評估區塊的設定檔：到此為止，不可往下走（會讀不到欄位而清空欄位設定，或報格式錯誤）
 				if (!hasDifferentialPrivacyContent && (preprocessImportResult || riskImportResult)) return;
 				

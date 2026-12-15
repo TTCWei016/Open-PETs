@@ -150,6 +150,48 @@ describe('統合版風險評估區塊（risk_attacks／risk_cap）', () => {
         expect(messageMock.error).not.toHaveBeenCalled();
     });
 
+    it('差分隱私頁匯入：risk_attacks 指定的敏感欄位同步預選，畫面不再顯示「尚未點選敏感欄位」', async () => {
+        const config = JSON.parse(unifiedConfigText);
+        config.differential_privacy.column_budgets['疾病'] = { type: 'categorical', epsilon_budget: 1.0 };
+        resetStore('differential-privacy');
+        await importFile(DifferentialPrivacyMapping, JSON.stringify(config));
+        const dpFields = useWorkspaceStore.getState().dpFields;
+        expect(dpFields.find((field) => field.fieldName === '疾病')?.isRiskSensitive).toBe(true);
+        expect(dpFields.filter((field) => field.isRiskSensitive).map((field) => field.fieldName)).toEqual(['疾病']);
+
+        render(<DifferentialPrivacyMapping />);
+        expect(screen.queryByText('尚未點選敏感欄位')).toBeNull();
+        cleanup();
+    });
+
+    it('差分隱私頁匯入：設定檔沒有 risk_attacks 時維持原行為，仍顯示「尚未點選敏感欄位」', async () => {
+        const config = JSON.parse(unifiedConfigText);
+        config.differential_privacy.column_budgets['疾病'] = { type: 'categorical', epsilon_budget: 1.0 };
+        delete config.risk_attacks;
+        delete config.risk_cap;
+        resetStore('differential-privacy');
+        await importFile(DifferentialPrivacyMapping, JSON.stringify(config));
+        expect(useWorkspaceStore.getState().dpFields.some((field) => field.isRiskSensitive)).toBe(false);
+
+        render(<DifferentialPrivacyMapping />);
+        expect(screen.getByText('尚未點選敏感欄位')).toBeTruthy();
+        cleanup();
+    });
+
+    it('只含風險評估區塊的設定檔：套到頁面上既有的欄位，敏感欄位預選、原本殘留的點選取消', async () => {
+        resetStore('differential-privacy');
+        const baseField = { enabled: true, mode: 'epsilon' as const, epsilon: 1, delta: 0, lowerBound: 0, upperBound: 1, allowedCategories: 'auto_extracted' };
+        useWorkspaceStore.setState({
+            dpFields: [
+                { ...baseField, id: 'f1', fieldName: '職業', fieldType: 'Categorical', isRiskSensitive: true },
+                { ...baseField, id: 'f2', fieldName: '疾病', fieldType: 'Categorical' }
+            ]
+        } as Partial<ReturnType<typeof useWorkspaceStore.getState>>);
+        const riskOnly = JSON.stringify({ version: 'x', dataset: 'y', risk_attacks: JSON.parse(unifiedConfigText).risk_attacks });
+        await importFile(DifferentialPrivacyMapping, riskOnly, 'any');
+        expect(useWorkspaceStore.getState().dpFields.map((field) => [field.fieldName, field.isRiskSensitive])).toEqual([['職業', false], ['疾病', true]]);
+    });
+
     it('只有 risk_cap 的設定檔：K-匿名頁不清空欄位設定，DP 頁不報格式錯誤', async () => {
         const capOnly = JSON.stringify({ version: 'x', dataset: 'y', risk_cap: JSON.parse(unifiedConfigText).risk_cap });
         resetStore('k-anonymity');

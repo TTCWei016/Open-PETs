@@ -6,7 +6,7 @@ import {
     buildKAnonymityRiskColumnsForCandidate, buildKAnonymityConfigBlockForRisk, selectDifferentialPrivacySensitiveCandidates, resolveDpFieldRiskRole,
     describeDifferentialPrivacyHighCardinalityHandling, buildDifferentialPrivacyRiskColumnsForCandidate, buildDifferentialPrivacyConfigBlockForRisk, isDpFieldSelectableAsRiskSensitive, buildRiskAttackConfigObject,
     buildCapConfigObject, mergeWorstCaseAttackReport, mergeWorstCaseCapReport, runWorstCaseAttackRounds, runWorstCaseCapRounds,
-    hasDpRiskAttackSurface, DP_RISK_NO_ATTACK_SURFACE_TEXT
+    hasDpRiskAttackSurface, DP_RISK_NO_ATTACK_SURFACE_TEXT, applyImportedRiskRolesToDpFields
 } from '../riskAssessment';
 
 // 20 筆：疾病 3 類、薪資 20 個不同數值、備註 20 種文字、地區 2 類
@@ -302,5 +302,48 @@ describe('逐輪取最大值', () => {
         const runRound = vi.fn(async () => ({ success: false, error: canceledError }));
         await expect(runWorstCaseCapRounds({ candidateColumnNames: ['疾病', '地區'], buildColumnsForCandidate: () => ({}), runRound })).rejects.toBe(canceledError);
         expect(runRound).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('匯入的風險評估角色預選 DP 欄位的敏感欄位開關', () => {
+    type TestField = { id: string; fieldName: string; fieldType: 'Categorical' | 'Numeric' | 'Text'; enabled: boolean; isRiskSensitive?: boolean; epsilon?: number };
+    const field = (fieldName: string, fieldType: TestField['fieldType'], extra: Partial<TestField> = {}): TestField =>
+        ({ id: fieldName, fieldName, fieldType, enabled: true, ...extra });
+    const overrides = {
+        姓別: { role: 'quasi_identifier' as const, type: 'categorical' },
+        是否糖尿病: { role: 'sensitive' as const, type: 'categorical' }
+    };
+
+    it('沒有匯入角色（null）時欄位原樣回傳', () => {
+        const fields = [field('姓別', 'Categorical'), field('是否糖尿病', 'Categorical', { isRiskSensitive: true })];
+        expect(applyImportedRiskRolesToDpFields(fields, null)).toBe(fields);
+    });
+
+    it('匯入的敏感欄位預選為 true，其餘（含先前殘留的點選）一律為 false', () => {
+        const result = applyImportedRiskRolesToDpFields(
+            [field('姓別', 'Categorical', { isRiskSensitive: true }), field('是否糖尿病', 'Categorical'), field('年齡', 'Numeric')],
+            overrides
+        );
+        expect(result.map((item) => [item.fieldName, item.isRiskSensitive])).toEqual([['姓別', false], ['是否糖尿病', true], ['年齡', false]]);
+    });
+
+    it('不能當敏感欄位的型態（文字型、尚未選型態）不預選，連續數值型可以', () => {
+        const result = applyImportedRiskRolesToDpFields(
+            [field('是否糖尿病', 'Text'), field('bmi', 'Numeric'), field('編號', 'Unknown' as never)],
+            { 是否糖尿病: { role: 'sensitive', type: 'categorical' }, bmi: { role: 'sensitive', type: 'numeric' }, 編號: { role: 'sensitive', type: 'categorical' } }
+        );
+        expect(result.map((item) => item.isRiskSensitive)).toEqual([false, true, false]);
+    });
+
+    it('欄位名稱帶 BOM 或前後空白時仍比對得到', () => {
+        const result = applyImportedRiskRolesToDpFields([field('\uFEFF是否糖尿病 ', 'Categorical')], overrides);
+        expect(result[0].isRiskSensitive).toBe(true);
+    });
+
+    it('不改動其他屬性，也不修改傳入的陣列', () => {
+        const original = [field('是否糖尿病', 'Categorical', { epsilon: 1 })];
+        const result = applyImportedRiskRolesToDpFields(original, overrides);
+        expect(result[0]).toMatchObject({ id: '是否糖尿病', epsilon: 1, enabled: true });
+        expect(original[0]).not.toHaveProperty('isRiskSensitive');
     });
 });
