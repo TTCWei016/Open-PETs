@@ -1,6 +1,155 @@
 {
   "version": "scenario_交通流分析",
   "dataset": "交通流分析",
+  "input_format": "csv",
+  "preprocess": {
+    "enabled": true,
+    "columns": [
+      {
+        "column": "行程編號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "車牌號碼",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "駕駛證號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "抵達時間",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": " ",
+              "direction": "after",
+              "keep": 0
+            }
+          }
+        ]
+      },
+      {
+        "column": "路段代碼",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "case": "upper",
+              "width": "half"
+            }
+          }
+        ]
+      },
+      {
+        "column": "平均速率",
+        "actions": [
+          {
+            "action": "clamp",
+            "params": {
+              "min": 5,
+              "max": 110
+            }
+          }
+        ]
+      },
+      {
+        "column": "行程費用",
+        "actions": [
+          {
+            "action": "clamp",
+            "params": {
+              "min": 0,
+              "max": 10000
+            }
+          }
+        ]
+      },
+      {
+        "column": "乘客人數",
+        "actions": [
+          {
+            "action": "cast",
+            "params": {
+              "type": "int"
+            }
+          }
+        ]
+      },
+      {
+        "column": "起點路口",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "width": "half"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": "區",
+              "direction": "after",
+              "keep": 1
+            }
+          }
+        ]
+      },
+      {
+        "column": "車種",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          }
+        ]
+      },
+      {
+        "column": "迄點區域",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          }
+        ]
+      }
+    ]
+  },
   "risk_cap": {
     "enabled": true,
     "columns": {

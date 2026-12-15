@@ -1,6 +1,155 @@
 {
   "version": "scenario_交通流分析",
   "dataset": "交通流分析",
+  "input_format": "csv",
+  "preprocess": {
+    "enabled": true,
+    "columns": [
+      {
+        "column": "行程編號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "車牌號碼",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "駕駛證號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "抵達時間",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": " ",
+              "direction": "after",
+              "keep": 0
+            }
+          }
+        ]
+      },
+      {
+        "column": "路段代碼",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "case": "upper",
+              "width": "half"
+            }
+          }
+        ]
+      },
+      {
+        "column": "平均速率",
+        "actions": [
+          {
+            "action": "clamp",
+            "params": {
+              "min": 5,
+              "max": 110
+            }
+          }
+        ]
+      },
+      {
+        "column": "行程費用",
+        "actions": [
+          {
+            "action": "clamp",
+            "params": {
+              "min": 0,
+              "max": 10000
+            }
+          }
+        ]
+      },
+      {
+        "column": "乘客人數",
+        "actions": [
+          {
+            "action": "cast",
+            "params": {
+              "type": "int"
+            }
+          }
+        ]
+      },
+      {
+        "column": "起點路口",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "width": "half"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": "區",
+              "direction": "after",
+              "keep": 1
+            }
+          }
+        ]
+      },
+      {
+        "column": "車種",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          }
+        ]
+      },
+      {
+        "column": "迄點區域",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          }
+        ]
+      }
+    ]
+  },
   "risk_attacks": {
     "enabled": true,
     "n_iter": 50,
@@ -28,9 +177,51 @@
     "accumulated_epsilon": 0.0,
     "accumulated_delta": 0.0,
     "column_budgets": {
+      "出發時間": {
+        "type": "datetime",
+        "epsilon_budget": 0.4,
+        "delta_budget": 0.0,
+        "sensitivity": 364.0,
+        "noise_unit": "day",
+        "noise_step": 1,
+        "time_clipping_bounds": [
+          "2025-01-01",
+          "2025-12-31"
+        ],
+        "time_out_of_bounds_strategy": "clamp"
+      },
+      "抵達時間": {
+        "type": "datetime",
+        "epsilon_budget": 0.4,
+        "delta_budget": 0.0,
+        "sensitivity": 366.0,
+        "noise_unit": "day",
+        "noise_step": 1,
+        "time_clipping_bounds": [
+          "2025-01-01",
+          "2026-01-02"
+        ],
+        "time_out_of_bounds_strategy": "clamp"
+      },
+      "起點路口": {
+        "type": "categorical",
+        "epsilon_budget": 0.4
+      },
+      "迄點區域": {
+        "type": "categorical",
+        "epsilon_budget": 0.5
+      },
+      "路段代碼": {
+        "type": "categorical",
+        "epsilon_budget": 0.1
+      },
+      "車種": {
+        "type": "categorical",
+        "epsilon_budget": 0.3
+      },
       "行駛距離公里": {
         "type": "continuous",
-        "epsilon_budget": 1.0,
+        "epsilon_budget": 0.3,
         "delta_budget": 0.0,
         "sensitivity": 200.0,
         "minimum_unit": 0.1,
@@ -42,7 +233,7 @@
       },
       "平均速率": {
         "type": "continuous",
-        "epsilon_budget": 0.5,
+        "epsilon_budget": 0.3,
         "delta_budget": 0.0,
         "sensitivity": 105.0,
         "minimum_unit": 1,
@@ -52,9 +243,33 @@
         ],
         "out_of_bounds_strategy": "clamp"
       },
+      "行駛時間分鐘": {
+        "type": "continuous",
+        "epsilon_budget": 0.3,
+        "delta_budget": 0.0,
+        "sensitivity": 300.0,
+        "minimum_unit": 1,
+        "clipping_bounds": [
+          0,
+          300
+        ],
+        "out_of_bounds_strategy": "clamp"
+      },
+      "乘客人數": {
+        "type": "continuous",
+        "epsilon_budget": 0.2,
+        "delta_budget": 0.0,
+        "sensitivity": 3.0,
+        "minimum_unit": 1,
+        "clipping_bounds": [
+          1,
+          4
+        ],
+        "out_of_bounds_strategy": "clamp"
+      },
       "行程費用": {
         "type": "continuous",
-        "epsilon_budget": 0.5,
+        "epsilon_budget": 0.3,
         "delta_budget": 0.0,
         "sensitivity": 10000.0,
         "minimum_unit": 10,
@@ -63,23 +278,6 @@
           10000
         ],
         "out_of_bounds_strategy": "clamp"
-      },
-      "抵達時間": {
-        "type": "datetime",
-        "epsilon_budget": 0.5,
-        "delta_budget": 0.0,
-        "sensitivity": 366.0,
-        "noise_unit": "day",
-        "noise_step": 1,
-        "time_clipping_bounds": [
-          "2025-01-01",
-          "2026-01-02"
-        ],
-        "time_out_of_bounds_strategy": "clamp"
-      },
-      "迄點區域": {
-        "type": "categorical",
-        "epsilon_budget": 1.0
       }
     }
   }

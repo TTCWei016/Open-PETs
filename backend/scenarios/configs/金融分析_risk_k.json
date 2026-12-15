@@ -1,6 +1,145 @@
 {
   "version": "scenario_金融分析",
   "dataset": "金融分析",
+  "input_format": "csv",
+  "preprocess": {
+    "enabled": true,
+    "columns": [
+      {
+        "column": "客戶編號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "姓名",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "身分證號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "交易時間",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": " ",
+              "direction": "after",
+              "keep": 0
+            }
+          }
+        ]
+      },
+      {
+        "column": "職業別",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "all"
+            }
+          }
+        ]
+      },
+      {
+        "column": "逾期天數",
+        "actions": [
+          {
+            "action": "fill_default",
+            "params": {
+              "value": 0
+            }
+          }
+        ]
+      },
+      {
+        "column": "信用評分",
+        "actions": [
+          {
+            "action": "clamp",
+            "params": {
+              "min": 300,
+              "max": 850
+            }
+          }
+        ]
+      },
+      {
+        "column": "年收入",
+        "actions": [
+          {
+            "action": "clamp",
+            "params": {
+              "min": 0,
+              "max": 5000000
+            }
+          }
+        ]
+      },
+      {
+        "column": "居住里",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "width": "half"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": "市",
+              "direction": "after",
+              "keep": 1
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": "縣",
+              "direction": "after",
+              "keep": 1
+            }
+          }
+        ]
+      },
+      {
+        "column": "性別",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          }
+        ]
+      }
+    ]
+  },
   "risk_attacks": {
     "enabled": true,
     "n_iter": 50,
@@ -31,18 +170,6 @@
     "suppression_limit_percent": 20,
     "limit_exceeded_action": "allow_with_warning",
     "columns": {
-      "客戶編號": {
-        "role": "identifier",
-        "type": "string"
-      },
-      "姓名": {
-        "role": "identifier",
-        "type": "string"
-      },
-      "身分證號": {
-        "role": "identifier",
-        "type": "string"
-      },
       "出生日期": {
         "role": "quasi_identifier",
         "type": "temporal"
@@ -54,6 +181,46 @@
       "居住里": {
         "role": "quasi_identifier",
         "type": "categorical"
+      },
+      "開戶日期": {
+        "role": "non_sensitive",
+        "type": "temporal",
+        "strategy": "none"
+      },
+      "職業別": {
+        "role": "non_sensitive",
+        "type": "categorical",
+        "strategy": "none"
+      },
+      "年收入": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
+      },
+      "信用評分": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
+      },
+      "貸款餘額": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
+      },
+      "交易金額": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
+      },
+      "交易時間": {
+        "role": "non_sensitive",
+        "type": "temporal",
+        "strategy": "none"
+      },
+      "逾期天數": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
       },
       "產品類別": {
         "role": "sensitive",
@@ -69,10 +236,84 @@
         ]
       }
     },
+    "generalization_matrices": {
+      "性別": {
+        "mapping": {
+          "男": [
+            "男",
+            "不分性別"
+          ],
+          "女": [
+            "女",
+            "不分性別"
+          ]
+        }
+      },
+      "居住里": {
+        "mapping": {
+          "基隆市": [
+            "基隆市",
+            "北部",
+            "臺灣"
+          ],
+          "臺北市": [
+            "臺北市",
+            "北部",
+            "臺灣"
+          ],
+          "新北市": [
+            "新北市",
+            "北部",
+            "臺灣"
+          ],
+          "桃園市": [
+            "桃園市",
+            "北部",
+            "臺灣"
+          ],
+          "新竹市": [
+            "新竹市",
+            "北部",
+            "臺灣"
+          ],
+          "臺中市": [
+            "臺中市",
+            "中部",
+            "臺灣"
+          ],
+          "彰化縣": [
+            "彰化縣",
+            "中部",
+            "臺灣"
+          ],
+          "嘉義市": [
+            "嘉義市",
+            "南部",
+            "臺灣"
+          ],
+          "臺南市": [
+            "臺南市",
+            "南部",
+            "臺灣"
+          ],
+          "高雄市": [
+            "高雄市",
+            "南部",
+            "臺灣"
+          ]
+        }
+      }
+    },
     "qi_generalization_levels": {
       "出生日期": 3,
-      "性別": 0,
-      "居住里": 0
+      "性別": [
+        0,
+        1
+      ],
+      "居住里": [
+        0,
+        2
+      ]
     }
   }
 }

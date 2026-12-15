@@ -6,13 +6,18 @@
     "enabled": true,
     "columns": [
       {
+        "column": "病歷號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
         "column": "姓名",
         "actions": [
           {
-            "action": "hash",
-            "params": {
-              "salt": "scenario-test-salt"
-            }
+            "action": "drop_column"
           }
         ]
       },
@@ -20,16 +25,19 @@
         "column": "身分證號",
         "actions": [
           {
-            "action": "hash",
-            "params": {
-              "salt": "scenario-test-salt"
-            }
+            "action": "drop_column"
           }
         ]
       },
       {
         "column": "就診日期",
         "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
           {
             "action": "anchor_truncate",
             "params": {
@@ -47,6 +55,13 @@
             "action": "trim",
             "params": {
               "mode": "all"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "case": "upper",
+              "width": "half"
             }
           }
         ]
@@ -91,10 +106,34 @@
         "column": "居住里",
         "actions": [
           {
-            "action": "regex_replace",
+            "action": "trim",
             "params": {
-              "pattern": "(?<=區).*$",
-              "replacement": ""
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "width": "half"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": "區",
+              "direction": "after",
+              "keep": 1
+            }
+          }
+        ]
+      },
+      {
+        "column": "性別",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
             }
           }
         ]
