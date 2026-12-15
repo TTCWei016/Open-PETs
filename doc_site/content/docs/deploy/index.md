@@ -446,7 +446,7 @@ docker compose up -d --remove-orphans
 | `OPEN_PETS_HTTPS_PORT`、`OPEN_PETS_HTTPS_BIND` | 內網模式 HTTPS 代理對內網開放的埠與網卡位址 | 443、`0.0.0.0` |
 | `OPEN_PETS_ALLOWED_HOSTS` | 允許的網址（內網 IP 或主機名稱），逗號分隔、**不加空格**，用來擋 DNS rebinding；內網模式的憑證也依這份清單簽發 | 本機模式不限制 |
 | `OPEN_PETS_MAX_UPLOAD_MB` | 單次上傳上限（MB）。資料經資料預先處理（例如雜湊）後會變大，500 萬列約從 0.64 增為 1.06 GiB，處理大型資料集時請調高（建議 2048），並一併調高 `OPEN_PETS_ASYNC_MEMORY_MB` | 1024 |
-| `OPEN_PETS_ASYNC_MEMORY_MB` | 非同步任務的暫存記憶體額度（MB，含上傳、任務輸入與尚未下載的結果）；超過回 429「伺服器暫存空間不足」。調高上傳上限時建議設 4096 | 2048 |
+| `OPEN_PETS_ASYNC_MEMORY_MB` | 非同步任務的暫存記憶體額度（MB，含上傳、任務輸入與尚未下載的結果）；超過回 429「伺服器暫存空間不足」。調高上傳上限時建議設 4096。2.1.2 起寫在 `.env` 即生效；2.1.1 及更早之 `docker-compose.yml` 未傳入此變數，須於 `environment` 區段加入 `OPEN_PETS_ASYNC_MEMORY_MB: 4096` | 2048 |
 | `OPEN_PETS_DEFAULT_SALT`、`OPEN_PETS_SYSTEM_MASTER_KEY`、`OPEN_PETS_JWT_SECRET` | 要把金鑰與資料分開保管時才填（各 64 字元隨機字串，環境變數優先於自動產生的） | 第一次啟動自動產生 |
 
 修改 `.env` 後執行 `docker compose up -d`，容器會用新設定重建。
