@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { applyPreprocessSteps, applyPreprocessStep, SERVER_SALT_HASH_PREVIEW_TEXT, SERVER_SALT_HASH_PENDING_TEXT } from '../preprocessSteps';
+import { applyPreprocessSteps, applyPreprocessStep, isPreprocessStepMissingRequiredParam, SERVER_SALT_HASH_PREVIEW_TEXT, SERVER_SALT_HASH_PENDING_TEXT } from '../preprocessSteps';
 import { sha3Hex } from '../sha3';
 
 // ★ 2026-11-04：伺服器鹽值的預覽改由後端計算（serverHashPreview.ts），測試以假資料取代 API
@@ -85,5 +85,23 @@ describe('資料預先處理預覽', () => {
 
     it('正則替換：替換文字當純文字', () => {
         expect(applyPreprocessStep('0912-345-678', { action: 'regex_replace', params: { pattern: '\\d', placeholder: '$1' } })).toBe('$1$1$1$1-$1$1$1-$1$1$1');
+    });
+});
+
+describe('預先處理步驟必填參數檢查（K-匿名頁下一步）', () => {
+    it('相對保留與截斷：鎖定字元可以是空白，只有完全沒填才算缺漏', () => {
+        expect(isPreprocessStepMissingRequiredParam({ action: 'anchor_truncate', params: { anchor: ' ', direction: 'back', keepCount: 0 } })).toBe(false);
+        expect(isPreprocessStepMissingRequiredParam({ action: 'anchor_truncate', params: { anchor: '-', direction: 'back', keepCount: 0 } })).toBe(false);
+        expect(isPreprocessStepMissingRequiredParam({ action: 'anchor_truncate', params: { anchor: '', direction: 'back', keepCount: 0 } })).toBe(true);
+        expect(isPreprocessStepMissingRequiredParam({ action: 'anchor_truncate', params: { direction: 'back', keepCount: 0 } })).toBe(true);
+    });
+
+    it('正規表示式的樣式與固定種子的種子值：空白不算填寫', () => {
+        expect(isPreprocessStepMissingRequiredParam({ action: 'regex_replace', params: { pattern: ' ', replacement: '' } })).toBe(true);
+        expect(isPreprocessStepMissingRequiredParam({ action: 'regex_replace', params: { pattern: '\\d+', replacement: '' } })).toBe(false);
+        expect(isPreprocessStepMissingRequiredParam({ action: 'hash', params: { seedMode: 'fixed', seedValue: '  ' } })).toBe(true);
+        expect(isPreprocessStepMissingRequiredParam({ action: 'hash', params: { seedMode: 'fixed', seedValue: 'abc' } })).toBe(false);
+        expect(isPreprocessStepMissingRequiredParam({ action: 'hash', params: { seedMode: 'random' } })).toBe(false);
+        expect(isPreprocessStepMissingRequiredParam({ action: 'trim', params: {} })).toBe(false);
     });
 });
