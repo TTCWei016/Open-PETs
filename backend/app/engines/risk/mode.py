@@ -84,7 +84,7 @@ class AttackAssessor:
     def _unique_ratio_columns(self, syn: pd.DataFrame) -> list[str]:
         """補充指標「唯一紀錄比例」的計算範圍：評估所載入、且處理後仍保留的欄位。
 
-        K-匿名排除 role 為 identifier 的欄位：它們只會被雜湊或移除，雜湊後各筆必然不同，
+        K-匿名排除 role 為 identifier 的欄位：它們只會被移除（或明確指定時才雜湊），雜湊後各筆必然不同，
         納入只會讓比例恆為 100%，而且讀檔時為省記憶體本來就不讀它們（見 columns.py）。
         DP 取風險角色欄位與 column_budgets 的欄位。範圍由設定決定而非由實際載入的欄位決定，
         所以讀檔時有無省略欄位，結果都相同。

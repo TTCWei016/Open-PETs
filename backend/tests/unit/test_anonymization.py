@@ -18,8 +18,8 @@ def _make_simple_config():
     """
     return ColumnConfig(
         columns={
-            "姓名":     ColumnInfo(role="identifier",       type="string"),
-            "身分證號": ColumnInfo(role="identifier",       type="string"),
+            "姓名":     ColumnInfo(role="identifier",       type="string", strategy="hash"),
+            "身分證號": ColumnInfo(role="identifier",       type="string", strategy="hash"),
             "年齡":     ColumnInfo(role="non_sensitive",    type="numeric"),
             "地區":     ColumnInfo(role="quasi_identifier", type="categorical"),
             "生日":     ColumnInfo(role="non_sensitive",    type="temporal"),
@@ -50,14 +50,14 @@ def test_normal_anonymization(sample_df, salt):
     assert df_out["身分證號"].nunique() == 12
 
 
-def test_identifier_default_hash_no_collision(salt):
-    """識別欄位預設 hash：同字數但不同的值不可碰撞成同一雜湊"""
+def test_identifier_hash_no_collision(salt):
+    """識別欄位明確 hash：同字數但不同的值不可碰撞成同一雜湊"""
     df = pd.DataFrame(
         {"姓名": ["王小明", "陳大文", "李四好", "張三豐"], "地區": ["A", "A", "B", "B"]}
     )
     config = ColumnConfig(
         columns={
-            "姓名": ColumnInfo(role="identifier", type="string"),
+            "姓名": ColumnInfo(role="identifier", type="string", strategy="hash"),
             "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
         }
     )
@@ -86,8 +86,8 @@ def test_masked_sensitive_with_l_not_false_pass(salt):
     assert any("已套用遮蔽/雜湊" in rec for rec in report.recommendations)
 
 
-def test_identifier_none_strategy_still_pseudonymized_and_warns(salt):
-    """identifier 設 none（或其他非 remove/hash 策略）→ 仍假名化（安全兜底）並報告提醒，不擋"""
+def test_identifier_none_strategy_falls_back_to_remove_and_warns(salt):
+    """identifier 設 none（或其他非 remove/clear/hash 策略）→ 回退為移除（安全兜底）並報告提醒，不擋"""
     df = pd.DataFrame(
         {"身分證號": ["A1", "B2", "C3", "D4"], "地區": ["A", "A", "B", "B"]}
     )
@@ -98,14 +98,29 @@ def test_identifier_none_strategy_still_pseudonymized_and_warns(salt):
         }
     )
     df_out, report = run_k_anonymity(df, config, k=2, suppression_limit_percent=100, salt_key=salt)
-    # none 未被採用：身分證號仍被假名化（64 碼雜湊），未明碼輸出
-    assert df_out["身分證號"].apply(len).eq(64).all()
-    assert set(df_out["身分證號"]) != {"A1", "B2", "C3", "D4"}
+    # none 未被採用：身分證號整欄移除，未明碼輸出
+    assert "身分證號" not in df_out.columns
     assert any("識別欄位僅支援" in rec for rec in report.recommendations)
 
 
+def test_identifier_default_is_remove_without_warning(salt):
+    """識別欄位未填策略 → 預設移除（與前端一致），且不應產生「策略未被採用」的提醒"""
+    df = pd.DataFrame(
+        {"身分證號": ["A1", "B2", "C3", "D4"], "地區": ["A", "A", "B", "B"]}
+    )
+    config = ColumnConfig(
+        columns={
+            "身分證號": ColumnInfo(role="identifier", type="string"),
+            "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
+        }
+    )
+    df_out, report = run_k_anonymity(df, config, k=2, suppression_limit_percent=100, salt_key=salt)
+    assert "身分證號" not in df_out.columns
+    assert not any("識別欄位僅支援" in rec for rec in report.recommendations)
+
+
 def test_identifier_hash_no_spurious_warning(salt):
-    """對照：identifier 設 hash（或省略）符合實際行為，不應產生回退假名化之提醒"""
+    """對照：identifier 明確設 hash 符合實際行為，不應產生策略未被採用之提醒"""
     df = pd.DataFrame(
         {"身分證號": ["A1", "B2", "C3", "D4"], "地區": ["A", "A", "B", "B"]}
     )
@@ -124,7 +139,7 @@ def test_missing_salt_falls_back_to_unsalted_hash():
     df = pd.DataFrame({"姓名": ["a", "b"], "地區": ["A", "A"]})
     config = ColumnConfig(
         columns={
-            "姓名": ColumnInfo(role="identifier", type="string"),
+            "姓名": ColumnInfo(role="identifier", type="string", strategy="hash"),
             "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
         }
     )
@@ -139,7 +154,7 @@ def test_salt_changes_the_result_and_is_reported():
     df = pd.DataFrame({"姓名": ["a", "b"], "地區": ["A", "A"]})
     config = ColumnConfig(
         columns={
-            "姓名": ColumnInfo(role="identifier", type="string"),
+            "姓名": ColumnInfo(role="identifier", type="string", strategy="hash"),
             "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
         }
     )
@@ -161,7 +176,7 @@ def test_hash_algorithm_choices(algorithm, digits, salt):
     df = pd.DataFrame({"姓名": ["a", "b"], "地區": ["A", "A"]})
     config = ColumnConfig(
         columns={
-            "姓名": ColumnInfo(role="identifier", type="string"),
+            "姓名": ColumnInfo(role="identifier", type="string", strategy="hash"),
             "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
         },
         algorithm=algorithm,
@@ -178,7 +193,7 @@ def test_hash_algorithm_defaults_to_sha3_256(salt):
     """設定檔沒寫 algorithm → 預設 sha3-256，且與明寫 sha3-256 的結果相同。"""
     df = pd.DataFrame({"姓名": ["a", "b"], "地區": ["A", "A"]})
     columns = {
-        "姓名": ColumnInfo(role="identifier", type="string"),
+        "姓名": ColumnInfo(role="identifier", type="string", strategy="hash"),
         "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
     }
     implicit, report = run_k_anonymity(
@@ -204,7 +219,7 @@ def test_unknown_hash_algorithm_rejected(salt):
     df = pd.DataFrame({"姓名": ["a", "b"], "地區": ["A", "A"]})
     config = ColumnConfig(
         columns={
-            "姓名": ColumnInfo(role="identifier", type="string"),
+            "姓名": ColumnInfo(role="identifier", type="string", strategy="hash"),
             "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
         },
         algorithm="md5",
@@ -218,7 +233,7 @@ def test_kanon_treats_use_timestamp_as_an_ordinary_salt():
     df = pd.DataFrame({"姓名": ["a", "b"], "地區": ["A", "A"]})
     config = ColumnConfig(
         columns={
-            "姓名": ColumnInfo(role="identifier", type="string"),
+            "姓名": ColumnInfo(role="identifier", type="string", strategy="hash"),
             "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
         }
     )
@@ -858,21 +873,28 @@ def test_t_none_skips_check():
 
 
 def test_identifier_explicit_remove(salt):
-    """識別欄位明確指定 strategy=remove 時才整欄移除，預設則保留為雜湊"""
+    """識別欄位：未填策略與明確 remove 都整欄移除；明確 hash 才保留為雜湊"""
     df = pd.DataFrame(
-        {"姓名": ["a", "b", "c", "d"], "病歷號": [1, 2, 3, 4], "地區": ["A", "A", "B", "B"]}
+        {
+            "姓名": ["a", "b", "c", "d"],
+            "病歷號": [1, 2, 3, 4],
+            "身分證號": ["A1", "B2", "C3", "D4"],
+            "地區": ["A", "A", "B", "B"],
+        }
     )
     config = ColumnConfig(
         columns={
-            "姓名": ColumnInfo(role="identifier", type="string"),  # 預設 → 保留雜湊
+            "姓名": ColumnInfo(role="identifier", type="string"),  # 預設 → 移除
             "病歷號": ColumnInfo(role="identifier", type="numeric", strategy="remove"),
+            "身分證號": ColumnInfo(role="identifier", type="string", strategy="hash"),
             "地區": ColumnInfo(role="quasi_identifier", type="categorical"),
         }
     )
     df_out, _ = run_k_anonymity(df, config, k=2, suppression_limit_percent=100, salt_key=salt)
-    assert "病歷號" not in df_out.columns  # 明確 remove → 移除
-    assert "姓名" in df_out.columns         # 預設 → 保留
-    assert df_out["姓名"].apply(len).eq(64).all()
+    assert "姓名" not in df_out.columns     # 未填 → 預設移除
+    assert "病歷號" not in df_out.columns   # 明確 remove → 移除
+    assert "身分證號" in df_out.columns     # 明確 hash → 保留雜湊
+    assert df_out["身分證號"].apply(len).eq(64).all()
 
 
 def test_anonymization_output_columns(sample_df, salt):

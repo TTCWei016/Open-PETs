@@ -63,6 +63,9 @@ def test_inplace_hashes_identifier_columns_in_the_callers_dataframe(sample_df, s
     # 否則後面用到 sample_df 的測試（如 test_risk_subset）會讀到被雜湊過的姓名而失敗。
     df = sample_df.copy()
     original_names = list(df["姓名"])
+    # 識別欄位預設是移除；這個測試要驗證的是「雜湊在呼叫端資料上原地進行」，故明確指定 hash
+    sample_config = sample_config.model_copy(deep=True)
+    sample_config.columns["姓名"].strategy = "hash"
     out, _ = run_k_anonymity(df, sample_config, k=2, suppression_limit_percent=100,
                              limit_exceeded_action="allow_with_warning", salt_key=salt,
                              inplace=True)

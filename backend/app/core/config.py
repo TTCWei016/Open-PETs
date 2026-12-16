@@ -354,7 +354,7 @@ class ColumnInfo(BaseModel):
 
         # 各角色的預設處理策略
         defaults = {
-            "identifier": "hash",         # 直接識別欄位預設假名化（hash）；僅 strategy=remove 才移除
+            "identifier": "remove",       # 直接識別欄位預設移除；要假名化須明確寫 strategy=hash
             "quasi_identifier": "generalize",  # 準識別欄位預設泛化
             "sensitive": "none",          # 敏感欄位預設不處理（由 l/t 機制管控）
             "non_sensitive": "none",      # 非敏感欄位預設不處理

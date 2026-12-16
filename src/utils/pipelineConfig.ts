@@ -145,7 +145,7 @@ export const buildKAnonymityConfig = (input: KAnonymityConfigInput): Record<stri
             //   非識別欄位（敏感／非敏感）明確設 remove 亦會刪欄；先前只對識別欄位送 strategy，
             //   畫面上選「刪除」的敏感／非敏感欄位實際上沒有被刪。
             // ★ 2026-11-04：K-匿名不再提供雜湊（改在前處理設定）；舊狀態的 hash 一律當 remove。
-            //   識別欄位一律明確送 remove／clear：後端未填 strategy 時會自動雜湊（app/core/config.py 的 identifier 預設）
+            //   識別欄位一律明確送 remove／clear，不依賴後端預設（後端 identifier 未填 strategy 時預設為 remove；hash 須明確指定）
             const rawUiMaskStrategy = matchedField.maskStrategy === 'drop' ? 'remove' : String(matchedField.maskStrategy || '');
             const uiMaskStrategy = rawUiMaskStrategy === 'hash' ? 'remove' : rawUiMaskStrategy;
             if (backendRole === 'identifier') {

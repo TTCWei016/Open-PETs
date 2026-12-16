@@ -444,11 +444,15 @@ def test_config_validation_datetime_cannot_mask():
 
 
 def test_config_identifier_default_strategy():
-    """設定檔預設值：identifier 角色應自動預設 hash 策略（假名化，不主動移除）"""
+    """設定檔預設值：identifier 角色預設移除（與前端一致）；要假名化須明確寫 hash"""
     config = ColumnConfig(
-        columns={"身分證號": ColumnInfo(role="identifier", type="string")}
+        columns={
+            "身分證號": ColumnInfo(role="identifier", type="string"),
+            "姓名": ColumnInfo(role="identifier", type="string", strategy="hash"),
+        }
     )
-    assert config.columns["身分證號"].get_effective_strategy() == "hash"
+    assert config.columns["身分證號"].get_effective_strategy() == "remove"
+    assert config.columns["姓名"].get_effective_strategy() == "hash"
 
 
 def test_config_invalid_strategy_rejected():
