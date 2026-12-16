@@ -26,6 +26,9 @@ services:
       # 內網模式（lan）必填：使用者會輸入的網址（內網 IP 或主機名稱，逗號分隔），防 DNS rebinding；本機模式留空＝不限制
       OPEN_PETS_ALLOWED_HOSTS: ${OPEN_PETS_ALLOWED_HOSTS:-}
       OPEN_PETS_MAX_UPLOAD_MB: ${OPEN_PETS_MAX_UPLOAD_MB:-1024}
+      # 非同步任務的暫存記憶體額度（MB，含上傳、任務輸入與尚未下載的結果）；留空＝後端預設 2048。
+      # 調高 OPEN_PETS_MAX_UPLOAD_MB 時須一併調高（建議 4096），否則改為出現「伺服器暫存空間不足」
+      OPEN_PETS_ASYNC_MEMORY_MB: ${OPEN_PETS_ASYNC_MEMORY_MB:-}
       # 模式：local（預設，本機：一台電腦）、lan（內網，見 docker-compose.lan.yml）
       # offline 亦接受，視為 local；不支援線上（online）模式，設定它會拒絕啟動
       OPEN_PETS_MODE: ${OPEN_PETS_MODE:-local}

@@ -118,7 +118,9 @@ export const BACKEND_ERROR_CODE_USER_FRIENDLY_MAP: Record<string, { headline: st
     // 使用者可自行處理的欄位設定問題，改為指引使用者回去檢查該面板的設定內容。
     ERR_SUBSET_COND_MALFORMED: { headline: '「限定特定族群評估風險」設定格式不正確', defaultAdvice: '請回到「隱私設定」步驟的「限定特定族群評估風險」區塊，確認欄位條件的格式：數值／日期型欄位填寫上限與下限，類別／文字型欄位填寫允許值清單，兩者不可混用；這是設定問題，您可以自行處理。' },
     ERR_DEID_METHOD_UNKNOWN: { headline: '系統無法辨識所選擇的處理方式', defaultAdvice: '這是系統本身的問題，不是您操作有誤，請聯絡系統管理員協助處理。' },
-    ERR_PAYLOAD_TOO_LARGE: { headline: '上傳的資料檔案超過大小上限', defaultAdvice: '請回到「資料匯入」步驟，將檔案內容縮小或分批後再重新上傳；這是檔案本身的問題，您可以自行處理。' },
+    // ★ 2026-12-15：資料經預先處理（雜湊等）後可能比原始檔大（500 萬列約 0.64→1.06 GiB），原始檔通過 Step1 的 1 GB 檢查仍會超過後端上限；
+    //   原本只建議「縮小檔案」無法解決，且未提到可調整的設定。上傳上限與暫存記憶體額度須成對調整（否則下一關是 ERR_BUSY）；操作手冊第八節已說明 .env 的修改方式，故卡片導引至該節。
+    ERR_PAYLOAD_TOO_LARGE: { headline: '上傳的資料超過伺服器的大小上限', defaultAdvice: '資料經「資料預先處理」（例如雜湊）後可能比原始檔更大，因此原始檔未超過 1 GB 仍可能發生。請參閱《操作及部署指南》第八節「環境變數設定（.env）」，將 OPEN_PETS_MAX_UPLOAD_MB 調高（建議 2048），修改 .env 後執行 docker compose up -d，再按「重新計算」；500 萬列等大規模資料並建議一併設定 OPEN_PETS_ASYNC_MEMORY_MB（建議 4096），且 Docker 可用記憶體至少 12 GB。無權限修改者請聯絡部署方；亦可減少資料量，或取消會使資料變大的預先處理。' },
     ERR_UNSUPPORTED_FILE_FORMAT: { headline: '資料檔案格式不支援', defaultAdvice: '請回到「資料匯入」步驟，改用 CSV、JSON、JSONL 或 Excel（.xlsx）格式後再重新上傳；這是檔案本身的問題，您可以自行處理。' },
     ERR_UNSUPPORTED_CONFIG_FORMAT: { headline: '系統產生的設定檔格式不正確', defaultAdvice: '這是系統本身的問題，不是您操作有誤，請聯絡系統管理員協助處理。' },
     ERR_UNAUTHORIZED: { headline: '登入狀態已失效', defaultAdvice: '請重新登入後再試一次。' },
