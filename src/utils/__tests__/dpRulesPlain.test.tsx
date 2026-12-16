@@ -79,6 +79,21 @@ describe('Step3 差分隱私精簡白話版（2026-10-07）', () => {
         fireEvent.click(screen.getByRole('button', { name: /進階/ }));
         expect(screen.getByLabelText('global-target-delta')).toBeTruthy();
     });
+
+    it('欄位名稱過長時換行完整顯示，不以刪節號截斷', () => {
+        const longName = 'first_own_house_year';
+        const dpFields = setupFields();
+        useWorkspaceStore.setState({
+            columns: [longName, ...dpFields.slice(1).map((field) => field.fieldName)],
+            dpFields: [{ ...dpFields[0], fieldName: longName }, ...dpFields.slice(1)]
+        } as Partial<ReturnType<typeof useWorkspaceStore.getState>>);
+        render(<DifferentialPrivacyRules />);
+        const nameElement = screen.getByTestId(`dp-field-name-${longName}`);
+        expect(nameElement.textContent).toBe(longName);
+        expect(nameElement.style.textOverflow).not.toBe('ellipsis');
+        expect(nameElement.style.whiteSpace).not.toBe('nowrap');
+        expect(nameElement.style.overflow).not.toBe('hidden');
+    });
 });
 
 describe('DP Step3 參考來源（2026-10-22，NIST SP 800-226 圖 2）', () => {

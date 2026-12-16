@@ -724,8 +724,9 @@ export default function DifferentialPrivacyRules(): React.ReactElement
 									return (
 										<div key={activeFieldItemRecord.id} data-testid={`dp-field-row-${activeFieldItemRecord.fieldName}`} style={{ padding: '10px 12px', borderRadius: 8, border: `1px solid ${token.colorBorderSecondary}` }}>
 											<div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-												<div style={{ width: '7em', flexShrink: 0, overflow: 'hidden' }}>
-													<div style={{ fontWeight: 600, color: token.colorText, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }} title={activeFieldItemRecord.fieldName}>{activeFieldItemRecord.fieldName}</div>
+												{/* 欄位名稱過長（如 first_own_house_year）時換行完整顯示，不以刪節號截斷 */}
+												<div style={{ width: '9em', flexShrink: 0 }}>
+													<div data-testid={`dp-field-name-${activeFieldItemRecord.fieldName}`} style={{ fontWeight: 600, color: token.colorText, overflowWrap: 'anywhere', wordBreak: 'break-word' }} title={activeFieldItemRecord.fieldName}>{activeFieldItemRecord.fieldName}</div>
 													<div style={{ fontSize: scaleFontSize(12), color: token.colorTextDescription }}>{fieldTypeLabel(activeFieldItemRecord)}</div>
 												</div>
 												<span style={{ color: token.colorTextSecondary }}>ε</span>
