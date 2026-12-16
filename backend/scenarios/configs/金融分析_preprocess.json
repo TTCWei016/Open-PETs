@@ -6,13 +6,18 @@
     "enabled": true,
     "columns": [
       {
+        "column": "客戶編號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
         "column": "姓名",
         "actions": [
           {
-            "action": "hash",
-            "params": {
-              "salt": "scenario-test-salt"
-            }
+            "action": "drop_column"
           }
         ]
       },
@@ -20,16 +25,19 @@
         "column": "身分證號",
         "actions": [
           {
-            "action": "hash",
-            "params": {
-              "salt": "scenario-test-salt"
-            }
+            "action": "drop_column"
           }
         ]
       },
       {
         "column": "交易時間",
         "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
           {
             "action": "anchor_truncate",
             "params": {
@@ -90,10 +98,42 @@
         "column": "居住里",
         "actions": [
           {
-            "action": "regex_replace",
+            "action": "trim",
             "params": {
-              "pattern": "(?<=[市縣]).*$",
-              "replacement": ""
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "width": "half"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": "市",
+              "direction": "after",
+              "keep": 1
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": "縣",
+              "direction": "after",
+              "keep": 1
+            }
+          }
+        ]
+      },
+      {
+        "column": "性別",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
             }
           }
         ]

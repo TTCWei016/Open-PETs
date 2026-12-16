@@ -1,6 +1,155 @@
 {
   "version": "scenario_交通流分析",
   "dataset": "交通流分析",
+  "input_format": "csv",
+  "preprocess": {
+    "enabled": true,
+    "columns": [
+      {
+        "column": "行程編號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "車牌號碼",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "駕駛證號",
+        "actions": [
+          {
+            "action": "drop_column"
+          }
+        ]
+      },
+      {
+        "column": "抵達時間",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": " ",
+              "direction": "after",
+              "keep": 0
+            }
+          }
+        ]
+      },
+      {
+        "column": "路段代碼",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "case": "upper",
+              "width": "half"
+            }
+          }
+        ]
+      },
+      {
+        "column": "平均速率",
+        "actions": [
+          {
+            "action": "clamp",
+            "params": {
+              "min": 5,
+              "max": 110
+            }
+          }
+        ]
+      },
+      {
+        "column": "行程費用",
+        "actions": [
+          {
+            "action": "clamp",
+            "params": {
+              "min": 0,
+              "max": 10000
+            }
+          }
+        ]
+      },
+      {
+        "column": "乘客人數",
+        "actions": [
+          {
+            "action": "cast",
+            "params": {
+              "type": "int"
+            }
+          }
+        ]
+      },
+      {
+        "column": "起點路口",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          },
+          {
+            "action": "normalize",
+            "params": {
+              "width": "half"
+            }
+          },
+          {
+            "action": "anchor_truncate",
+            "params": {
+              "anchor": "區",
+              "direction": "after",
+              "keep": 1
+            }
+          }
+        ]
+      },
+      {
+        "column": "車種",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          }
+        ]
+      },
+      {
+        "column": "迄點區域",
+        "actions": [
+          {
+            "action": "trim",
+            "params": {
+              "mode": "edges"
+            }
+          }
+        ]
+      }
+    ]
+  },
   "k_anonymity": {
     "enabled": true,
     "k": 5,
@@ -9,33 +158,56 @@
     "suppression_limit_percent": 20,
     "limit_exceeded_action": "allow_with_warning",
     "columns": {
-      "行程編號": {
-        "role": "identifier",
-        "type": "string"
-      },
-      "車牌號碼": {
-        "role": "identifier",
-        "type": "string"
-      },
-      "駕駛證號": {
-        "role": "identifier",
-        "type": "string"
-      },
       "出發時間": {
         "role": "quasi_identifier",
         "type": "temporal"
       },
-      "起點路口": {
-        "role": "quasi_identifier",
-        "type": "categorical"
+      "抵達時間": {
+        "role": "non_sensitive",
+        "type": "temporal",
+        "strategy": "none"
       },
-      "車種": {
+      "起點路口": {
         "role": "quasi_identifier",
         "type": "categorical"
       },
       "迄點區域": {
         "role": "sensitive",
         "type": "categorical"
+      },
+      "路段代碼": {
+        "role": "non_sensitive",
+        "type": "categorical",
+        "strategy": "none"
+      },
+      "車種": {
+        "role": "quasi_identifier",
+        "type": "categorical"
+      },
+      "行駛距離公里": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
+      },
+      "平均速率": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
+      },
+      "行駛時間分鐘": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
+      },
+      "乘客人數": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
+      },
+      "行程費用": {
+        "role": "non_sensitive",
+        "type": "numeric",
+        "strategy": "none"
       }
     },
     "generalization_hierarchies": {
@@ -47,10 +219,101 @@
         ]
       }
     },
+    "generalization_matrices": {
+      "起點路口": {
+        "mapping": {
+          "中正區": [
+            "中正區",
+            "臺北市",
+            "北部"
+          ],
+          "大安區": [
+            "大安區",
+            "臺北市",
+            "北部"
+          ],
+          "中山區": [
+            "中山區",
+            "臺北市",
+            "北部"
+          ],
+          "信義區": [
+            "信義區",
+            "臺北市",
+            "北部"
+          ],
+          "松山區": [
+            "松山區",
+            "臺北市",
+            "北部"
+          ],
+          "士林區": [
+            "士林區",
+            "臺北市",
+            "北部"
+          ],
+          "板橋區": [
+            "板橋區",
+            "新北市",
+            "北部"
+          ],
+          "北屯區": [
+            "北屯區",
+            "臺中市",
+            "中部"
+          ],
+          "前鎮區": [
+            "前鎮區",
+            "高雄市",
+            "南部"
+          ],
+          "三民區": [
+            "三民區",
+            "高雄市",
+            "南部"
+          ]
+        }
+      },
+      "車種": {
+        "mapping": {
+          "計程車": [
+            "計程車",
+            "四輪以上車輛",
+            "全部車種"
+          ],
+          "自用小客車": [
+            "自用小客車",
+            "四輪以上車輛",
+            "全部車種"
+          ],
+          "公車": [
+            "公車",
+            "四輪以上車輛",
+            "全部車種"
+          ],
+          "貨車": [
+            "貨車",
+            "四輪以上車輛",
+            "全部車種"
+          ],
+          "機車": [
+            "機車",
+            "二輪車",
+            "全部車種"
+          ]
+        }
+      }
+    },
     "qi_generalization_levels": {
       "出發時間": 2,
-      "起點路口": 0,
-      "車種": 0
+      "起點路口": [
+        0,
+        2
+      ],
+      "車種": [
+        0,
+        2
+      ]
     }
   }
 }
