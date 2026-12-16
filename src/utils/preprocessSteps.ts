@@ -13,6 +13,26 @@ import { sha3Hex } from './sha3';
 import { normalizePreprocessHashAlgorithm, PREPROCESS_BOOLEAN_TRUE_VALUES, PREPROCESS_BOOLEAN_FALSE_VALUES } from './preprocessConfig';
 import { getServerHashPreview, SERVER_HASH_PREVIEW_FAILED } from './serverHashPreview';
 
+/**
+ * 函數名稱: isPreprocessStepMissingRequiredParam
+ * 函數功能: 判斷單一預先處理步驟是否缺少「下一步」前必須填寫的參數（K-匿名頁的下一步檢查使用）。
+ * ★ 2026-12-15：相對保留與截斷的鎖定字元可以是空白（後端只要求單一字元；期末測資以空白切開日期與時間，
+ *   欄位本身也只在「完全沒填」時標紅，見 Step2_Mapping.tsx），不可 trim 後判空。先前下一步檢查 trim 了，
+ *   匯入實務應用情境設定檔（錨點為一個空白）後會被擋下，卻看不到任何紅框。
+ */
+export const isPreprocessStepMissingRequiredParam = (stepItemRecord: PreprocessingRule): boolean => {
+    if (stepItemRecord.action === 'anchor_truncate') {
+        return String(stepItemRecord.params.anchor ?? '') === '';
+    }
+    if (stepItemRecord.action === 'regex_replace') {
+        return !String(stepItemRecord.params.pattern || '').trim();
+    }
+    if (stepItemRecord.action === 'hash' && stepItemRecord.params.seedMode === 'fixed') {
+        return !String(stepItemRecord.params.seedValue || '').trim();
+    }
+    return false;
+};
+
 const DEFAULT_PREVIEW_SYMBOL = '-';
 const HASH_PREVIEW_LENGTH = 16;
 /**

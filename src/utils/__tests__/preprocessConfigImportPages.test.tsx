@@ -129,6 +129,36 @@ describe('差分隱私頁匯入後端 preprocess 區塊', () => {
     });
 });
 
+describe('K-匿名頁匯入後的「下一步」預先處理檢查', () => {
+    afterEach(() => cleanup());
+
+    it('截斷的鎖定字元為一個空白（實務應用情境設定檔的寫法）：不被擋下', async () => {
+        const config = JSON.parse(unifiedConfigText);
+        const dateColumn = config.preprocess.columns.find((item: { column: string }) => item.column === '出生日期');
+        dateColumn.actions[0].params.anchor = ' ';
+        resetStore('k-anonymity');
+        await importFile(KAnonymityMapping, JSON.stringify(config));
+        expect(useWorkspaceStore.getState().preprocessingRules['出生日期'][0].params.anchor).toBe(' ');
+
+        render(<KAnonymityMapping />);
+        await waitFor(() => expect(useWorkspaceStore.getState().stepErrorMessage ?? '').not.toMatch(/資料預先處理有未填寫的參數/));
+        cleanup();
+    });
+
+    it('截斷的鎖定字元完全沒填：仍擋下並提示', async () => {
+        const config = JSON.parse(unifiedConfigText);
+        const dateColumn = config.preprocess.columns.find((item: { column: string }) => item.column === '出生日期');
+        dateColumn.actions[0].params.anchor = '-';
+        resetStore('k-anonymity');
+        await importFile(KAnonymityMapping, JSON.stringify(config));
+        useWorkspaceStore.setState({ preprocessingRules: { ...useWorkspaceStore.getState().preprocessingRules, 出生日期: [{ action: 'anchor_truncate', params: { anchor: '', direction: 'back', keepCount: 0 } }] } });
+
+        render(<KAnonymityMapping />);
+        await waitFor(() => expect(useWorkspaceStore.getState().stepErrorMessage ?? '').toMatch(/資料預先處理有未填寫的參數/));
+        cleanup();
+    });
+});
+
 describe('統合版風險評估區塊（risk_attacks／risk_cap）', () => {
     afterEach(() => cleanup());
 

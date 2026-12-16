@@ -25,7 +25,7 @@ import ConfigFileButtons from './ConfigFileButtons';
 import { parseConfigFileText, ConfigFileParseError } from '../../utils/configFileParse';
 import { useEnsureDatasetProfile, getColumnNumericRange } from '../../utils/datasetProfile';
 import { findHierarchyTableProblems, describeHierarchyRowProblem } from '../../utils/hierarchyTableValidation';
-import { applyPreprocessSteps } from '../../utils/preprocessSteps';
+import { applyPreprocessSteps, isPreprocessStepMissingRequiredParam } from '../../utils/preprocessSteps';
 import { useServerHashPreviewStore } from '../../utils/serverHashPreview';
 import { buildBackendConfigDocumentFromWorkspace } from '../../utils/pipelineConfig';
 import { resolveImportedLtSettings, normalizeImportedQiLevel, buildQiLevelValue, extractImportedCellFillValues } from '../../utils/kAnonymityConfigImport';
@@ -561,20 +561,7 @@ export default function KAnonymityMapping(): React.ReactElement
 
     // 1. 表單防呆驗證
     useEffect(() => {
-        // ★ 依 Step2_Mapping.tsx 之預處理動作定義，各動作所需之必填參數鍵值 (符合規範 e)
-        const isPreprocessStepMissingRequiredParam = (stepItemRecord: PreprocessingRule): boolean => {
-            if (stepItemRecord.action === 'anchor_truncate') {
-                return !String(stepItemRecord.params.anchor || '').trim();
-            }
-            if (stepItemRecord.action === 'regex_replace') {
-                return !String(stepItemRecord.params.pattern || '').trim();
-            }
-            if (stepItemRecord.action === 'hash' && stepItemRecord.params.seedMode === 'fixed') {
-                return !String(stepItemRecord.params.seedValue || '').trim();
-            }
-            return false;
-        };
-
+        // ★ 各動作所需之必填參數規則抽到 utils/preprocessSteps.ts（符合規範 e），避免與欄位層級的紅框判斷不一致
         const hasPreprocessErrorStatus = storeColumnsList.some((columnNameString) => {
             const currentColumnPreprocessingSteps = preprocessingRulesMap?.[columnNameString];
             return currentColumnPreprocessingSteps?.some(isPreprocessStepMissingRequiredParam) ?? false;
