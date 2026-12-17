@@ -109,6 +109,9 @@ export interface ComplianceReportSnapshot {
     dpEffectiveEpsilon?: DpEffectiveEpsilonItem[];
 }
 
+/** 有效 ε 的顯示：取到小數 2 位並去掉多餘的 0（與後端警告訊息同一寫法） */
+export const formatDpEffectiveEpsilon = (effectiveEpsilon: number): string => String(Number(effectiveEpsilon.toFixed(2)));
+
 export interface DpEffectiveEpsilonItem {
     column: string;
     /** 使用者設定（宣稱）的 ε */

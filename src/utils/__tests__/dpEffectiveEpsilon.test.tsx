@@ -5,7 +5,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { DpEffectiveEpsilonHint } from '../../components/DpEffectiveEpsilonHint';
-import { buildComplianceReportSnapshot, extractDpEffectiveEpsilon } from '../complianceReport';
+import { buildComplianceReportSnapshot, extractDpEffectiveEpsilon, formatDpEffectiveEpsilon } from '../complianceReport';
 import { RISK_ATTACK_DEFAULT_PARAMS } from '../riskAssessment';
 
 const stableTranslation = vi.hoisted(() => ({
@@ -40,6 +40,14 @@ describe('Step 4 有效 ε 提醒', () => {
         expect(hint.textContent).toContain('1 個欄位');
         expect(hint.textContent).toContain('年齡：ε 1 → 有效 ε 約 4');
         expect(hint.textContent).toContain('實際隱私損失高於設定的 ε');
+    });
+
+    it('有效 ε 取到小數 2 位並去掉多餘的 0，避免與宣稱 ε 看起來一樣', () => {
+        expect(formatDpEffectiveEpsilon(4)).toBe('4');
+        expect(formatDpEffectiveEpsilon(1.2)).toBe('1.2');
+        expect(formatDpEffectiveEpsilon(1.0449)).toBe('1.04');
+        render(<DpEffectiveEpsilonHint items={[{ column: '薪資', epsilon: 1, effectiveEpsilon: 1.25 }]} />);
+        expect(screen.getByTestId('dp-effective-epsilon-hint').textContent).toContain('薪資：ε 1 → 有效 ε 約 1.25');
     });
 
     it('沒有資料時不顯示', () => {

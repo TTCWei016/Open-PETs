@@ -37,6 +37,13 @@ from .mechanisms import NumericNoiser, KRandomizedResponse, DatetimeNoiser
 from .mechanisms.temporal import DEFAULT_NOISE_STEP, DEFAULT_UNIT
 
 
+# 敏感度與截斷寬度的差距在此比例內視為對齊誤差，不當作「偏小」提醒。
+# 前端匯入設定檔時會把上下限向外對齊加噪格點（日期欄＝雜訊單位×步長、連續欄＝minimum_unit），
+# 敏感度仍以原上下限計，兩者常差幾個單位（萬分之幾～千分之幾），有效 ε 與設定值實質相同，
+# 提醒反而出現「ε 1 → 有效 ε 約 1」這類前後一樣的矛盾訊息。
+_UNDER_DECLARED_TOLERANCE = 1.01
+
+
 def _under_declared_width(budget) -> float | None:
     """sensitivity 小於截斷範圍寬度時回傳「寬度」（與 sensitivity 同單位），否則 None。
 
@@ -59,7 +66,7 @@ def _under_declared_width(budget) -> float | None:
             return None
     else:
         return None
-    return width if width > budget.sensitivity else None
+    return width if width > budget.sensitivity * _UNDER_DECLARED_TOLERANCE else None
 
 
 def _effective_epsilon(budget) -> float | None:
@@ -276,7 +283,7 @@ class DPProcessor:
         under_declared = [d for d in per_column if d.effective_epsilon is not None]
         if under_declared:
             detail = "、".join(
-                f"{d.column}（ε {d.epsilon:g}，有效 ε 約 {d.effective_epsilon:.1f}）" for d in under_declared
+                f"{d.column}（ε {d.epsilon:g}，有效 ε 約 {round(d.effective_epsilon, 2):g}）" for d in under_declared
             )
             warnings.append(
                 f"欄位 {detail} 的 sensitivity 小於截斷範圍寬度，加的雜訊比 ε 所需要的少，"

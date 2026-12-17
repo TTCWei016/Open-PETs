@@ -16,7 +16,7 @@ import { useTranslation } from 'react-i18next';
 import type { AuditLogItem } from '../store/useAuditStore';
 import AuditIntegrityPanel from './AuditIntegrityPanel';
 import { OverallRiskLevelPanel } from './RiskLevelBadge';
-import { computeReportOverallRisk, describeNoDpGuaranteeText, describeUniqueRecordText, formatEpsilonForDisplay, isCapEvaluated, resolveAuditLogComplianceStatus, resolveDpUnnoisedColumns, resolveReportColumnTechText, type ComplianceReportEntry, type DeidentificationCheck } from '../utils/complianceReport';
+import { computeReportOverallRisk, describeNoDpGuaranteeText, describeUniqueRecordText, formatDpEffectiveEpsilon, formatEpsilonForDisplay, isCapEvaluated, resolveAuditLogComplianceStatus, resolveDpUnnoisedColumns, resolveReportColumnTechText, type ComplianceReportEntry, type DeidentificationCheck } from '../utils/complianceReport';
 import { DP_DEVIATION_LABELS, describeDpColumnUtility } from '../utils/dpUtility';
 import { scaleFontSize } from '../utils/fontScale';
 import { formatHashAlgorithmLabel } from '../utils/reportDescriptions';
@@ -177,7 +177,7 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
     // ★ 專家回饋 P-07：申報敏感度小於截斷寬度的欄位，實際保護力較宣稱低；沒有這類欄位與舊紀錄不列
     const dpEffectiveEpsilonRowsList: { label: string; value: string }[] = (snapshot?.dpEffectiveEpsilon ?? []).map((item) => ({
         label: `${translate('step4.report.dp_effective_epsilon_prefix', '有效 ε')}：${item.column}`,
-        value: `ε ${formatEpsilonForDisplay(item.epsilon)} → ${translate('step4.report.dp_effective_epsilon_value', '有效 ε 約')} ${Number(item.effectiveEpsilon.toFixed(1))}${translate('step4.report.dp_effective_epsilon_note', '（敏感度小於截斷範圍寬度，實際隱私損失高於設定值）')}`
+        value: `ε ${formatEpsilonForDisplay(item.epsilon)} → ${translate('step4.report.dp_effective_epsilon_value', '有效 ε 約')} ${formatDpEffectiveEpsilon(item.effectiveEpsilon)}${translate('step4.report.dp_effective_epsilon_note', '（敏感度小於截斷範圍寬度，實際隱私損失高於設定值）')}`
     }));
     const privacyConfigRowsList = [...preprocessingRowsList, ...deidConfigRowsList, ...deidCheckRowsList, ...outputScopeRowsList, ...dpUtilityRowsList, ...dpEffectiveEpsilonRowsList, ...riskAttackParamRowsList];
 

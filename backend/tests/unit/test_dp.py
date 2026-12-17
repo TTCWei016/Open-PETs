@@ -938,6 +938,33 @@ def test_dp_no_warning_when_sensitivity_equals_clipping_width(sample_df):
     assert "有效 ε" not in report.message
 
 
+def test_dp_no_warning_when_sensitivity_gap_is_within_alignment_tolerance(sample_df):
+    """敏感度只比截斷寬度少千分之一（前端對齊格點造成）：有效 ε 與設定值實質相同，不提醒。"""
+    config = DPColumnConfig(
+        column_budgets={
+            "生日": {
+                "type": "datetime", "epsilon_budget": 1.0, "sensitivity": 41637.0, "noise_unit": "day",
+                "time_clipping_bounds": ["1909-12-30", "2024-01-04"],  # 寬度 41,643 天
+            },
+        },
+    )
+    _, report = run_dp(sample_df, config)
+    assert report.per_column[0].effective_epsilon is None
+    assert "有效 ε" not in report.message
+
+
+def test_dp_warning_shows_two_decimal_effective_epsilon(sample_df):
+    """差距超過容許範圍時照常提醒，有效 ε 取到小數 2 位（敏感度 96、寬度 120 → 1.25）。"""
+    config = DPColumnConfig(
+        column_budgets={
+            "年齡": {"type": "continuous", "epsilon_budget": 1.0, "sensitivity": 96.0, "clipping_bounds": [0, 120]},
+        },
+    )
+    _, report = run_dp(sample_df, config)
+    assert report.per_column[0].effective_epsilon == pytest.approx(1.25)
+    assert "有效 ε 約 1.25" in report.message
+
+
 def test_dp_no_warning_without_declared_sensitivity_or_bounds(sample_df):
     """沒申報 sensitivity（系統推導）或沒設截斷範圍：無從比較，不警告。"""
     config = DPColumnConfig(
