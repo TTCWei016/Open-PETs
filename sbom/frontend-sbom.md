@@ -1,6 +1,6 @@
 # Open-PETs 前端軟體物料清單（SBOM）摘要
 
-- 產生時間：2026-12-14T03:35:42Z
+- 產生時間：2026-12-17T06:13:35Z
 - 格式：CycloneDX 1.5（JSON），完整清單見 `frontend-sbom.cdx.json`
 - 主元件：open-pets-frontend 2.1.1（MIT）
 - 範圍：正式執行相依（package.json 的 dependencies 及其傳遞相依）；建置與測試工具（devDependencies）不隨產品交付，不列入
@@ -14,13 +14,13 @@
 | 套件 | 版本 | 授權 |
 |---|---|---|
 | @ant-design/icons | 6.3.4 | MIT |
-| antd | 6.7.2 | MIT |
+| antd | 6.7.3 | MIT |
 | axios | 1.22.0 | MIT |
 | crypto-js | 4.2.0 | MIT |
 | echarts | 6.1.0 | Apache-2.0 |
 | echarts-for-react | 3.1.0 | MIT |
 | i18next | 26.7.2 | MIT |
-| lucide-react | 1.88.0 | ISC |
+| lucide-react | 1.91.0 | ISC |
 | papaparse | 5.7.1 | MIT |
 | react | 19.3.1 | MIT |
 | react-dom | 19.3.1 | MIT |

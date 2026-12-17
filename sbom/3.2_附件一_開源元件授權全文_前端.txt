@@ -15,7 +15,7 @@
 ==============================================================================
   1. @ant-design/colors 8.0.1　MIT
   2. @ant-design/cssinjs 2.1.2　MIT
-  3. @ant-design/cssinjs-utils 2.1.2　MIT
+  3. @ant-design/cssinjs-utils 2.1.3　MIT
   4. @ant-design/fast-color 3.0.1　MIT
   5. @ant-design/icons 6.3.4　MIT
   6. @ant-design/icons-svg 4.6.0　MIT（套件未附授權檔，授權全文取自上游原始碼庫）
@@ -31,18 +31,18 @@
  16. @rc-component/color-picker 3.1.1　MIT
  17. @rc-component/context 2.0.2　MIT
  18. @rc-component/dialog 1.10.0　MIT
- 19. @rc-component/drawer 1.4.3　MIT
- 20. @rc-component/dropdown 2.0.1　MIT
+ 19. @rc-component/drawer 1.4.4　MIT
+ 20. @rc-component/dropdown 2.0.2　MIT
  21. @rc-component/form 1.8.6　MIT
- 22. @rc-component/image 1.10.0　MIT
- 23. @rc-component/input 1.4.1　MIT
- 24. @rc-component/input-number 1.8.0　MIT
- 25. @rc-component/listy 1.4.0　MIT
+ 22. @rc-component/image 1.10.1　MIT
+ 23. @rc-component/input 1.4.2　MIT
+ 24. @rc-component/input-number 1.8.1　MIT
+ 25. @rc-component/listy 1.5.0　MIT
  26. @rc-component/mentions 1.14.1　MIT
- 27. @rc-component/menu 1.6.2　MIT
+ 27. @rc-component/menu 1.6.3　MIT
  28. @rc-component/mini-decimal 1.1.4　MIT
  29. @rc-component/motion 1.4.0　MIT
- 30. @rc-component/mutate-observer 2.0.1　MIT
+ 30. @rc-component/mutate-observer 2.0.2　MIT
  31. @rc-component/notification 2.1.1　MIT
  32. @rc-component/overflow 1.0.1　MIT
  33. @rc-component/pagination 1.7.0　MIT
@@ -50,17 +50,17 @@
  35. @rc-component/portal 2.2.1　MIT
  36. @rc-component/progress 1.1.0　MIT
  37. @rc-component/qrcode 2.0.0　MIT
- 38. @rc-component/rate 1.0.1　MIT
+ 38. @rc-component/rate 1.0.2　MIT
  39. @rc-component/resize-observer 1.1.2　MIT
  40. @rc-component/segmented 1.4.0　MIT
- 41. @rc-component/select 1.12.0　MIT
- 42. @rc-component/slider 1.2.1　MIT
- 43. @rc-component/steps 1.2.3　MIT
- 44. @rc-component/switch 1.0.3　MIT
- 45. @rc-component/table 1.12.0　MIT
+ 41. @rc-component/select 1.12.1　MIT
+ 42. @rc-component/slider 1.2.2　MIT
+ 43. @rc-component/steps 1.2.5　MIT
+ 44. @rc-component/switch 1.0.4　MIT
+ 45. @rc-component/table 1.12.1　MIT
  46. @rc-component/tabs 2.0.0　MIT
- 47. @rc-component/tooltip 1.5.2　MIT
- 48. @rc-component/tour 2.4.0　MIT
+ 47. @rc-component/tooltip 1.5.3　MIT
+ 48. @rc-component/tour 2.4.1　MIT
  49. @rc-component/tree 1.5.3　MIT
  50. @rc-component/tree-select 1.19.0　MIT
  51. @rc-component/trigger 3.10.1　MIT
@@ -69,7 +69,7 @@
  54. @rc-component/virtual-list 1.6.0　MIT
  55. @scarf/scarf 1.4.0　Apache-2.0
  56. agent-base 6.0.2　MIT（套件未附授權檔，授權全文取自上游原始碼庫）
- 57. antd 6.7.2　MIT
+ 57. antd 6.7.3　MIT
  58. asynckit 0.4.0　MIT
  59. axios 1.22.0　MIT
  60. call-bind-apply-helpers 1.0.2　MIT
@@ -104,7 +104,7 @@
  89. i18next 26.7.2　MIT
  90. is-mobile 5.0.0　MIT（套件未附授權檔，授權全文取自上游原始碼庫）
  91. json2mq 0.2.0　MIT
- 92. lucide-react 1.88.0　ISC
+ 92. lucide-react 1.91.0　ISC
  93. math-intrinsics 1.1.0　MIT
  94. mime-db 1.52.0　MIT
  95. mime-types 2.1.35　MIT
@@ -183,7 +183,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-3. @ant-design/cssinjs-utils 2.1.2
+3. @ant-design/cssinjs-utils 2.1.3
 ==============================================================================
 授權：MIT
 來源：https://github.com/ant-design/cssinjs-util
@@ -625,7 +625,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-19. @rc-component/drawer 1.4.3
+19. @rc-component/drawer 1.4.4
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/drawer
@@ -656,7 +656,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ==============================================================================
-20. @rc-component/dropdown 2.0.1
+20. @rc-component/dropdown 2.0.2
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/dropdown
@@ -715,7 +715,7 @@ SOFTWARE.
 
 
 ==============================================================================
-22. @rc-component/image 1.10.0
+22. @rc-component/image 1.10.1
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/image
@@ -756,7 +756,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-23. @rc-component/input 1.4.1
+23. @rc-component/input 1.4.2
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/input
@@ -797,7 +797,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-24. @rc-component/input-number 1.8.0
+24. @rc-component/input-number 1.8.1
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/input-number
@@ -838,7 +838,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-25. @rc-component/listy 1.4.0
+25. @rc-component/listy 1.5.0
 ==============================================================================
 授權：MIT
 來源：https://github.com/react-component/listy
@@ -908,7 +908,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-27. @rc-component/menu 1.6.2
+27. @rc-component/menu 1.6.3
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/menu
@@ -1020,10 +1020,10 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-30. @rc-component/mutate-observer 2.0.1
+30. @rc-component/mutate-observer 2.0.2
 ==============================================================================
 授權：MIT
-來源：https://github.com/react-component/mutate-observer
+來源：https://react-component.github.io/mutate-observer
 
 --- LICENSE ---
 MIT License
@@ -1291,10 +1291,33 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ==============================================================================
-38. @rc-component/rate 1.0.1
+38. @rc-component/rate 1.0.2
 ==============================================================================
 授權：MIT
-來源：https://github.com/react-component/rate
+來源：https://react-component.github.io/rate
+
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2019-present react-component
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 --- LICENSE.md ---
 The MIT License (MIT)
@@ -1368,7 +1391,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-41. @rc-component/select 1.12.0
+41. @rc-component/select 1.12.1
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/select
@@ -1409,7 +1432,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-42. @rc-component/slider 1.2.1
+42. @rc-component/slider 1.2.2
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/slider
@@ -1438,7 +1461,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ==============================================================================
-43. @rc-component/steps 1.2.3
+43. @rc-component/steps 1.2.5
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/steps
@@ -1479,10 +1502,33 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-44. @rc-component/switch 1.0.3
+44. @rc-component/switch 1.0.4
 ==============================================================================
 授權：MIT
-來源：http://github.com/react-component/switch
+來源：https://react-component.github.io/switch
+
+--- LICENSE ---
+MIT License
+
+Copyright (c) 2019-present react-component
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
 --- LICENSE.md ---
 The MIT License (MIT)
@@ -1497,7 +1543,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-45. @rc-component/table 1.12.0
+45. @rc-component/table 1.12.1
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/table
@@ -1579,7 +1625,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 
 ==============================================================================
-47. @rc-component/tooltip 1.5.2
+47. @rc-component/tooltip 1.5.3
 ==============================================================================
 授權：MIT
 來源：https://react-component.github.io/tooltip
@@ -1609,10 +1655,10 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ==============================================================================
-48. @rc-component/tour 2.4.0
+48. @rc-component/tour 2.4.1
 ==============================================================================
 授權：MIT
-來源：https://github.com/react-component/tour
+來源：https://react-component.github.io/tour
 
 --- LICENSE ---
 MIT License
@@ -2108,7 +2154,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 ==============================================================================
-57. antd 6.7.2
+57. antd 6.7.3
 ==============================================================================
 授權：MIT
 來源：https://ant.design
@@ -3319,7 +3365,7 @@ SOFTWARE.
 
 
 ==============================================================================
-92. lucide-react 1.88.0
+92. lucide-react 1.91.0
 ==============================================================================
 授權：ISC
 來源：https://lucide.dev

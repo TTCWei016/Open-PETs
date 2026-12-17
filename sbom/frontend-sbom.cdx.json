@@ -1,7 +1,7 @@
 {
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
-  "serialNumber": "urn:uuid:5385e6d4-4601-4585-be6b-91cd5f676a2f",
+  "serialNumber": "urn:uuid:580a6465-776c-4393-b479-62ceddfd552d",
   "version": 1,
   "metadata": {
     "tools": [
@@ -45,7 +45,7 @@
         "value": "npm run sbom（scripts/gen-sbom.mjs，@cyclonedx/cyclonedx-npm）"
       }
     ],
-    "timestamp": "2026-12-14T03:35:42Z"
+    "timestamp": "2026-12-17T06:13:35Z"
   },
   "components": [
     {
@@ -145,8 +145,8 @@
       "type": "library",
       "name": "cssinjs-utils",
       "group": "@ant-design",
-      "version": "2.1.2",
-      "bom-ref": "open-pets-frontend@2.1.1|@ant-design/cssinjs-utils@2.1.2",
+      "version": "2.1.3",
+      "bom-ref": "open-pets-frontend@2.1.1|@ant-design/cssinjs-utils@2.1.3",
       "description": "A cssinjs util library to support Ant Design (antd) and its ecosystem libraries.",
       "licenses": [
         {
@@ -159,15 +159,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40ant-design/cssinjs-utils@2.1.2",
+      "purl": "pkg:npm/%40ant-design/cssinjs-utils@2.1.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@ant-design/cssinjs-utils/-/cssinjs-utils-2.1.2.tgz",
+          "url": "https://registry.npmjs.org/@ant-design/cssinjs-utils/-/cssinjs-utils-2.1.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e5f4c7435e7c8c9279742fc409ec887595332b113f9a910c459c6d8721b5b30fc02911ca809060d34622e800955e0c9c7637bb29a85136f3444ffb8171cc029c"
+              "content": "583ff8d0e819fabe0674ec24f46de364c7d9c1916f60b03525a5827d9faeec48e9acaf108a1e6bfd2c422388420f0c7ec0eba5b1cf09ca9b6e358358c7511a8c"
             }
           ]
         },
@@ -996,8 +996,8 @@
       "type": "library",
       "name": "drawer",
       "group": "@rc-component",
-      "version": "1.4.3",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/drawer@1.4.3",
+      "version": "1.4.4",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/drawer@1.4.4",
       "author": "155259966@qq.com",
       "description": "drawer component for react",
       "licenses": [
@@ -1011,15 +1011,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/drawer@1.4.3",
+      "purl": "pkg:npm/%40rc-component/drawer@1.4.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/drawer/-/drawer-1.4.3.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/drawer/-/drawer-1.4.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ee0aa19aff4ae15427a4e47c2507f0054d90c608de44fff532ba0aa9783b083bebb7c760848a50f6e9e00fd265ac0969c98995e338b04597b273692cfbef4be2"
+              "content": "51b169335ad9bbc6ba744168089acd838805fbd4014c4ae27b4520826fc210ae847ec09f145be028affa54413c6f48c5fb7886286f53a82f295c17c06059a681"
             }
           ]
         },
@@ -1043,8 +1043,8 @@
       "type": "library",
       "name": "dropdown",
       "group": "@rc-component",
-      "version": "2.0.1",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/dropdown@2.0.1",
+      "version": "2.0.2",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/dropdown@2.0.2",
       "description": "dropdown ui component for react",
       "licenses": [
         {
@@ -1057,15 +1057,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/dropdown@2.0.1",
+      "purl": "pkg:npm/%40rc-component/dropdown@2.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/dropdown/-/dropdown-2.0.1.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/dropdown/-/dropdown-2.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6599dc37c99635b0b953e60051050d5d3fd1e60385ec7c699449caf7bf421a35552ef7e9fd42dbf08a84f2c2d4f1b29593ba16aaff1c02de032f4886a06bcdac"
+              "content": "e2a77139b7ab9c60fcf93540f3b7f73744ebb10257be883308196a5712b09cee9805c6afc75d15e003817ba103c88fd7f9c4df2e74ae0f32d038aa318087a999"
             }
           ]
         },
@@ -1140,8 +1140,8 @@
       "type": "library",
       "name": "image",
       "group": "@rc-component",
-      "version": "1.10.0",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/image@1.10.0",
+      "version": "1.10.1",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/image@1.10.1",
       "description": "React easy to use image component",
       "licenses": [
         {
@@ -1154,15 +1154,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/image@1.10.0",
+      "purl": "pkg:npm/%40rc-component/image@1.10.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/image/-/image-1.10.0.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/image/-/image-1.10.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "06379909143e870fb858086faf0f2b26fcb97dc900db1a5ffd7d974043800541ef2d3341f629c1f7c5f7329e788d843b835d037d61114161d7782e32971a7553"
+              "content": "eec4e7ece3ca7abb17d368c2a7e88bc84e2b8f3d40e8e4b650928124b00bf9b7453d20b7c0ff430b9e3a64c56ba02786f27da9d9dabcfc9b7895ab62035c45f6"
             }
           ]
         },
@@ -1186,8 +1186,8 @@
       "type": "library",
       "name": "input",
       "group": "@rc-component",
-      "version": "1.4.1",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/input@1.4.1",
+      "version": "1.4.2",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/input@1.4.2",
       "description": "React input component",
       "licenses": [
         {
@@ -1200,15 +1200,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/input@1.4.1",
+      "purl": "pkg:npm/%40rc-component/input@1.4.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/input/-/input-1.4.1.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/input/-/input-1.4.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "359178d363cd8b19b9e86ebbf770d2cf4ce00cbb547f578547a5cc2347016ec46bef5a1d276f7907f6890f6a748658982679ba5f9a58c4430b71ab510a94e351"
+              "content": "681eac185f6e5aa4a2f82f6eb3f164e4a1b974e8906c0fb9c6a18720eedb0c5fc5bb066339adff3f55f2936e797519f31094b7a985dafcb255f0046f80998d1f"
             }
           ]
         },
@@ -1232,8 +1232,8 @@
       "type": "library",
       "name": "input-number",
       "group": "@rc-component",
-      "version": "1.8.0",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/input-number@1.8.0",
+      "version": "1.8.1",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/input-number@1.8.1",
       "author": "tsjxyz@gmail.com",
       "description": "React input-number component",
       "licenses": [
@@ -1247,15 +1247,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/input-number@1.8.0",
+      "purl": "pkg:npm/%40rc-component/input-number@1.8.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/input-number/-/input-number-1.8.0.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/input-number/-/input-number-1.8.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "ea1c88d7b24667f3f72d712a0d9ddf46671d3554c04ba6816d9fdcbcabb4c42cf7bf7205e6df0ec4275d8f2fe848248172efa22e1f3bf016c71207aa2811d0dc"
+              "content": "4e897a34e830de074c6aab94bf528789ddd2425f525e964b32c4e5e99a0fd5995fb4ec610bd4efeb09ddfa8a8e21f58660db5145f6f36304030df6e30300470b"
             }
           ]
         },
@@ -1279,8 +1279,8 @@
       "type": "library",
       "name": "listy",
       "group": "@rc-component",
-      "version": "1.4.0",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/listy@1.4.0",
+      "version": "1.5.0",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/listy@1.5.0",
       "description": "📜 Virtualized React list component with grouping and sticky header support.",
       "licenses": [
         {
@@ -1293,15 +1293,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/listy@1.4.0",
+      "purl": "pkg:npm/%40rc-component/listy@1.5.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/listy/-/listy-1.4.0.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/listy/-/listy-1.5.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "7a736d1f60f79d4d34aaa3fe605c46dd5deb9da5e937a1de70550873f4394a3c459a0f006f6d28b35a1d9fdd016a6e72f992223a1e761d4aafbb81f066ff2991"
+              "content": "09a6ac1b3ba895343b1ad13c880f2f0d78790c449bdc0b00fb74acc4e8f53f6e2ae2f47097cdebe5a35f6bc80476ec1f98b9f1b0e9bbe0cc46842d79064d4c90"
             }
           ]
         },
@@ -1371,8 +1371,8 @@
       "type": "library",
       "name": "menu",
       "group": "@rc-component",
-      "version": "1.6.2",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/menu@1.6.2",
+      "version": "1.6.3",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/menu@1.6.3",
       "description": "menu ui component for react",
       "licenses": [
         {
@@ -1385,15 +1385,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/menu@1.6.2",
+      "purl": "pkg:npm/%40rc-component/menu@1.6.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/menu/-/menu-1.6.2.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/menu/-/menu-1.6.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "4b8bd1e4f1217c38d5f168b76cc4021a1335e4cb908ed4d390bad48ff9d501a1ab983d3f91c059e95df3d1fe7e40c223d35b05f79751a2104a361d20cbf0285d"
+              "content": "108c06ccf809a883f1e09e4540b19580fd22283cdab5d7486fc80ec6f5261b31a9b41d173c4437b2f1864cb52fd74ee78416da1f1c6184049696dd885570a2ef"
             }
           ]
         },
@@ -1514,8 +1514,8 @@
       "type": "library",
       "name": "mutate-observer",
       "group": "@rc-component",
-      "version": "2.0.1",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/mutate-observer@2.0.1",
+      "version": "2.0.2",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/mutate-observer@2.0.2",
       "author": "574980606@qq.com",
       "description": "React MutateObserver Component",
       "licenses": [
@@ -1529,15 +1529,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/mutate-observer@2.0.1",
+      "purl": "pkg:npm/%40rc-component/mutate-observer@2.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/mutate-observer/-/mutate-observer-2.0.1.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/mutate-observer/-/mutate-observer-2.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "0326ab8e82d4e58971b956a5462fb0f09447d99f384c16c53b6468196cfd77c6d2bb416a4fc0edba01f7c42dc157b994c259913856aec96b9716eab82056c7fb"
+              "content": "8f5a5997829588f4bba516c28fb7ca7fae47f92ca2684fb98b557b1fe630ac5e302b7b936b1a3fe8fc0ea0eab542072bd20cb2c88478ddfd92572370dde0c765"
             }
           ]
         },
@@ -1546,7 +1546,7 @@
           "type": "vcs"
         },
         {
-          "url": "https://github.com/react-component/mutate-observer",
+          "url": "https://react-component.github.io/mutate-observer",
           "type": "website"
         }
       ],
@@ -1904,8 +1904,8 @@
       "type": "library",
       "name": "rate",
       "group": "@rc-component",
-      "version": "1.0.1",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/rate@1.0.1",
+      "version": "1.0.2",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/rate@1.0.2",
       "description": "React Star Rate Component",
       "licenses": [
         {
@@ -1913,20 +1913,20 @@
             "id": "MIT",
             "text": {
               "contentType": "text/plain",
-              "content": "The MIT License (MIT)\n\nCopyright (c) 2014-present yiminghe\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+              "content": "[LICENSE]\n\nMIT License\n\nCopyright (c) 2019-present react-component\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n[LICENSE.md]\n\nThe MIT License (MIT)\n\nCopyright (c) 2014-present yiminghe\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
             }
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/rate@1.0.1",
+      "purl": "pkg:npm/%40rc-component/rate@1.0.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/rate/-/rate-1.0.1.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/rate/-/rate-1.0.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6e45f1781a83a65e48382ef22fb19c4988d0c7d1bc1feea42d842735959e058ab639822fd4c38d77a9aa2938e79c9629574710214db3ddab5d5b48f592db694f"
+              "content": "b5e510d3622b83a1e8db425d9cdeefb2d5fe6cf1f04817553ffeb7969195255b893c47db2b9b048c9febcfc4607daec560ed9f44f28c51c28cacf71d41a93379"
             }
           ]
         },
@@ -1935,7 +1935,7 @@
           "type": "vcs"
         },
         {
-          "url": "https://github.com/react-component/rate",
+          "url": "https://react-component.github.io/rate",
           "type": "website"
         }
       ],
@@ -2046,8 +2046,8 @@
       "type": "library",
       "name": "select",
       "group": "@rc-component",
-      "version": "1.12.0",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/select@1.12.0",
+      "version": "1.12.1",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/select@1.12.1",
       "description": "React Select",
       "licenses": [
         {
@@ -2060,15 +2060,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/select@1.12.0",
+      "purl": "pkg:npm/%40rc-component/select@1.12.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/select/-/select-1.12.0.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/select/-/select-1.12.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "4b7602aa1e869d72f8ecc900ec96f54907628a77d47b2801902a568561551f79eb3b339b3a23686e45fc1cf1e89a38698954436bff444acce13e77f2bae6c517"
+              "content": "cc8e308a8fe48363caa270f62d95e5297e60add0235374e1a517aeab76ec78c52c128d975c002eac650d697879198a68aae19ff1f25b42535e07f7b05f2412b5"
             }
           ]
         },
@@ -2096,8 +2096,8 @@
       "type": "library",
       "name": "slider",
       "group": "@rc-component",
-      "version": "1.2.1",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/slider@1.2.1",
+      "version": "1.2.2",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/slider@1.2.2",
       "description": "Slider UI component for React",
       "licenses": [
         {
@@ -2110,15 +2110,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/slider@1.2.1",
+      "purl": "pkg:npm/%40rc-component/slider@1.2.2",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/slider/-/slider-1.2.1.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/slider/-/slider-1.2.2.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "be2614ff7572f1d5df4ce001ff9acd90d1c8b07250ec3c0afac750e4befaa831e12fc46d2dfc2c47ba584d415f98a520480852cc44289667ee0de231dff7c125"
+              "content": "0ebcc946365518ae8dff360a02c8ba9358352304f15520d403b4b383343920e273d6763790bb6aef4b744f43f0e723988b52cd96dd2bcc259a16f66662c5fa1b"
             }
           ]
         },
@@ -2146,8 +2146,8 @@
       "type": "library",
       "name": "steps",
       "group": "@rc-component",
-      "version": "1.2.3",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/steps@1.2.3",
+      "version": "1.2.5",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/steps@1.2.5",
       "description": "Step workflow component for React",
       "licenses": [
         {
@@ -2160,15 +2160,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/steps@1.2.3",
+      "purl": "pkg:npm/%40rc-component/steps@1.2.5",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/steps/-/steps-1.2.3.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/steps/-/steps-1.2.5.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "fdbf601dcbc31a34c3589656efed64285bf3b348eb11e43c985bef2205fe87bc4d4f416c3983832582a3c894787cf6ef30109f08e12a6812bae87071a2fe4140"
+              "content": "7f42b5d788742b657b59a1131003e3c32a3ec9c2f8fbc388cf5c7c5a0a890b299e509b62e324fd7a8154f07301d1555cbf2a09fe2007c9873d8ccb3f1ed25e6b"
             }
           ]
         },
@@ -2196,38 +2196,38 @@
       "type": "library",
       "name": "switch",
       "group": "@rc-component",
-      "version": "1.0.3",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/switch@1.0.3",
-      "description": "switch ui component for react",
+      "version": "1.0.4",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/switch@1.0.4",
+      "description": "Switch UI component for React",
       "licenses": [
         {
           "license": {
             "id": "MIT",
             "text": {
               "contentType": "text/plain",
-              "content": "The MIT License (MIT)\n\nCopyright (c) 2014-present yiminghe\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+              "content": "[LICENSE]\n\nMIT License\n\nCopyright (c) 2019-present react-component\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction, including without limitation the rights\nto use, copy, modify, merge, publish, distribute, sublicense, and/or sell\ncopies of the Software, and to permit persons to whom the Software is\nfurnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all\ncopies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\nIMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\nFITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\nAUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\nLIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\nOUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\nSOFTWARE.\n\n[LICENSE.md]\n\nThe MIT License (MIT)\n\nCopyright (c) 2014-present yiminghe\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
             }
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/switch@1.0.3",
+      "purl": "pkg:npm/%40rc-component/switch@1.0.4",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/switch/-/switch-1.0.3.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/switch/-/switch-1.0.4.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "2608be11b381aae8defd735da1fafbc5b25064f6093fe0653df47487e58de3316476d076116a847ef9172567a2a5f9708d68a9d3fd7bacd6f1100aacf215477f"
+              "content": "b63b39b9d409f55212dfbf49d12113ad95827d077e6348cf56ed384e1e71ef48908f4c68d5596a33cf9f5c65774a46bfd2874ad7bd9f3a18f83a1b45de1a3786"
             }
           ]
         },
         {
-          "url": "git+ssh://git@github.com/react-component/switch.git",
+          "url": "git+https://github.com/react-component/switch.git",
           "type": "vcs"
         },
         {
-          "url": "http://github.com/react-component/switch",
+          "url": "https://react-component.github.io/switch",
           "type": "website"
         }
       ],
@@ -2242,8 +2242,8 @@
       "type": "library",
       "name": "table",
       "group": "@rc-component",
-      "version": "1.12.0",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/table@1.12.0",
+      "version": "1.12.1",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/table@1.12.1",
       "description": "📋 Data table component for React",
       "licenses": [
         {
@@ -2256,15 +2256,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/table@1.12.0",
+      "purl": "pkg:npm/%40rc-component/table@1.12.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/table/-/table-1.12.0.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/table/-/table-1.12.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "bb2ae7503b9c38a47b05e5d1b70defd8233f2e4b978dbbc584cd7e1c5754735d5591f7386845e01e33d7be2ea328af0db92dd8b78c0c801b8b5484533c9a2ac1"
+              "content": "f98f358d8e4b274cb5609bb25a811597b3abbe5943c99949553535dde0de7d779559fe171e8f5994b08d625bb62e3e425abdd78790f0d8c03eb414fe72135a85"
             }
           ]
         },
@@ -2343,8 +2343,8 @@
       "type": "library",
       "name": "tooltip",
       "group": "@rc-component",
-      "version": "1.5.2",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/tooltip@1.5.2",
+      "version": "1.5.3",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/tooltip@1.5.3",
       "description": "Tooltip UI component for React",
       "licenses": [
         {
@@ -2357,15 +2357,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/tooltip@1.5.2",
+      "purl": "pkg:npm/%40rc-component/tooltip@1.5.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/tooltip/-/tooltip-1.5.2.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/tooltip/-/tooltip-1.5.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "54bab805c954dcb8117b8ea0da14ebd9b76c33cb4562cedd570a6e0fcf2b3cd360e250867bc981492e05891cd8cd2f9f7e7678eb2e1223c2982a8f4aeea06787"
+              "content": "77dbdab56b2e0794152ca219eb7c4a5d124996e6aa4b2245fd48bbe769355c46a55c4c4a0c226f28eca87ad83b751b2c026892368a3d0de363c9acff5a5600b4"
             }
           ]
         },
@@ -2389,10 +2389,10 @@
       "type": "library",
       "name": "tour",
       "group": "@rc-component",
-      "version": "2.4.0",
-      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/tour@2.4.0",
+      "version": "2.4.1",
+      "bom-ref": "open-pets-frontend@2.1.1|@rc-component/tour@2.4.1",
       "author": "wangning4567@163.com",
-      "description": "React tour Component",
+      "description": "Tour UI component for React",
       "licenses": [
         {
           "license": {
@@ -2404,15 +2404,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/%40rc-component/tour@2.4.0",
+      "purl": "pkg:npm/%40rc-component/tour@2.4.1",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/@rc-component/tour/-/tour-2.4.0.tgz",
+          "url": "https://registry.npmjs.org/@rc-component/tour/-/tour-2.4.1.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "6ae8b8af84ea993cf068181c4311d87a9f2433c3d38d916e7e3a2439ba72df929f15e67493d02baae58566a7a04251f6e0fd78b7e174a8ed2619383395abf5ca"
+              "content": "13ee1e2ed4f8f1a9f8c196811dfb4bc76efbcf81870322a7f97b1f9049920f69c52a4e2525d4016b2625b31c02a63e110086cec7d0418a4108e417fe2b82e50b"
             }
           ]
         },
@@ -2421,7 +2421,7 @@
           "type": "vcs"
         },
         {
-          "url": "https://github.com/react-component/tour",
+          "url": "https://react-component.github.io/tour",
           "type": "website"
         }
       ],
@@ -2827,8 +2827,8 @@
     {
       "type": "library",
       "name": "antd",
-      "version": "6.7.2",
-      "bom-ref": "open-pets-frontend@2.1.1|antd@6.7.2",
+      "version": "6.7.3",
+      "bom-ref": "open-pets-frontend@2.1.1|antd@6.7.3",
       "description": "An enterprise-class UI design language and React components implementation",
       "licenses": [
         {
@@ -2841,15 +2841,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/antd@6.7.2",
+      "purl": "pkg:npm/antd@6.7.3",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/antd/-/antd-6.7.2.tgz",
+          "url": "https://registry.npmjs.org/antd/-/antd-6.7.3.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "a4e61b957c2154d4d432945ca76efae58616e22f1aabcb3748e65894fd08fc02c8ee5f73ca75c27e87cb9fea1a11ecd079996f1501495d79b32b8aabd1d5c72f"
+              "content": "8cdac25a9c2c9d1095a992203292ffb15ae4f9c797cd367bff1dcc7adbaa0158d616c88f6dcf505a7d7a8c2199cf653f5e0abe2f2abe916cceeb4f81d8995fe7"
             }
           ]
         },
@@ -4515,8 +4515,8 @@
     {
       "type": "library",
       "name": "lucide-react",
-      "version": "1.88.0",
-      "bom-ref": "open-pets-frontend@2.1.1|lucide-react@1.88.0",
+      "version": "1.91.0",
+      "bom-ref": "open-pets-frontend@2.1.1|lucide-react@1.91.0",
       "author": "Eric Fennis",
       "description": "A Lucide icon library package for React applications.",
       "licenses": [
@@ -4530,15 +4530,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/lucide-react@1.88.0",
+      "purl": "pkg:npm/lucide-react@1.91.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.88.0.tgz",
+          "url": "https://registry.npmjs.org/lucide-react/-/lucide-react-1.91.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "91762da16e96acea29ab231da8ea20c946f52e04d0a764645edbeadcec90cf6a305fcf797e4c5a57040efde4badd3a010aaad46bf057c9de17338eddccb56ce5"
+              "content": "bfca2e22f765a0167f10c56fc8236f43dc22a64311968d17284a2d9bc71076abae64ec1f854761f161527422697a33eb1460ba3e3bf63db15a8d1547f2867b52"
             }
           ]
         },
@@ -5834,13 +5834,13 @@
       "ref": "open-pets-frontend@2.1.1",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@ant-design/icons@6.3.4",
-        "open-pets-frontend@2.1.1|antd@6.7.2",
+        "open-pets-frontend@2.1.1|antd@6.7.3",
         "open-pets-frontend@2.1.1|axios@1.22.0",
         "open-pets-frontend@2.1.1|crypto-js@4.2.0",
         "open-pets-frontend@2.1.1|echarts-for-react@3.1.0",
         "open-pets-frontend@2.1.1|echarts@6.1.0",
         "open-pets-frontend@2.1.1|i18next@26.7.2",
-        "open-pets-frontend@2.1.1|lucide-react@1.88.0",
+        "open-pets-frontend@2.1.1|lucide-react@1.91.0",
         "open-pets-frontend@2.1.1|papaparse@5.7.1",
         "open-pets-frontend@2.1.1|react-dom@19.3.1",
         "open-pets-frontend@2.1.1|react-i18next@17.1.13",
@@ -5860,7 +5860,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@ant-design/cssinjs-utils@2.1.2",
+      "ref": "open-pets-frontend@2.1.1|@ant-design/cssinjs-utils@2.1.3",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@ant-design/cssinjs@2.1.2",
         "open-pets-frontend@2.1.1|@babel/runtime@7.29.7",
@@ -5929,7 +5929,7 @@
     {
       "ref": "open-pets-frontend@2.1.1|@rc-component/cascader@1.26.0",
       "dependsOn": [
-        "open-pets-frontend@2.1.1|@rc-component/select@1.12.0",
+        "open-pets-frontend@2.1.1|@rc-component/select@1.12.1",
         "open-pets-frontend@2.1.1|@rc-component/tree@1.5.3",
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
         "open-pets-frontend@2.1.1|clsx@2.1.1",
@@ -5990,7 +5990,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/drawer@1.4.3",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/drawer@1.4.4",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/motion@1.4.0",
         "open-pets-frontend@2.1.1|@rc-component/portal@2.2.1",
@@ -6001,7 +6001,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/dropdown@2.0.1",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/dropdown@2.0.2",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/trigger@3.10.1",
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
@@ -6021,7 +6021,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/image@1.10.0",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/image@1.10.1",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/motion@1.4.0",
         "open-pets-frontend@2.1.1|@rc-component/portal@2.2.1",
@@ -6032,7 +6032,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/input-number@1.8.0",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/input-number@1.8.1",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/mini-decimal@1.1.4",
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
@@ -6042,7 +6042,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/input@1.4.1",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/input@1.4.2",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/resize-observer@1.1.2",
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
@@ -6052,7 +6052,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/listy@1.4.0",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/listy@1.5.0",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/motion@1.4.0",
         "open-pets-frontend@2.1.1|@rc-component/portal@2.2.1",
@@ -6067,8 +6067,8 @@
     {
       "ref": "open-pets-frontend@2.1.1|@rc-component/mentions@1.14.1",
       "dependsOn": [
-        "open-pets-frontend@2.1.1|@rc-component/input@1.4.1",
-        "open-pets-frontend@2.1.1|@rc-component/menu@1.6.2",
+        "open-pets-frontend@2.1.1|@rc-component/input@1.4.2",
+        "open-pets-frontend@2.1.1|@rc-component/menu@1.6.3",
         "open-pets-frontend@2.1.1|@rc-component/trigger@3.10.1",
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
         "open-pets-frontend@2.1.1|clsx@2.1.1",
@@ -6077,7 +6077,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/menu@1.6.2",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/menu@1.6.3",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/motion@1.4.0",
         "open-pets-frontend@2.1.1|@rc-component/overflow@1.0.1",
@@ -6104,7 +6104,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/mutate-observer@2.0.1",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/mutate-observer@2.0.2",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
         "open-pets-frontend@2.1.1|react-dom@19.3.1",
@@ -6181,7 +6181,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/rate@1.0.1",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/rate@1.0.2",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
         "open-pets-frontend@2.1.1|clsx@2.1.1",
@@ -6212,7 +6212,7 @@
       "ref": "open-pets-frontend@2.1.1|@rc-component/segmented@1.4.0|@babel/runtime@8.1.0"
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/select@1.12.0",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/select@1.12.1",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/overflow@1.0.1",
         "open-pets-frontend@2.1.1|@rc-component/trigger@3.10.1",
@@ -6224,7 +6224,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/slider@1.2.1",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/slider@1.2.2",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
         "open-pets-frontend@2.1.1|clsx@2.1.1",
@@ -6233,7 +6233,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/steps@1.2.3",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/steps@1.2.5",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
         "open-pets-frontend@2.1.1|clsx@2.1.1",
@@ -6242,7 +6242,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/switch@1.0.3",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/switch@1.0.4",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
         "open-pets-frontend@2.1.1|clsx@2.1.1",
@@ -6251,7 +6251,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/table@1.12.0",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/table@1.12.1",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/context@2.0.2",
         "open-pets-frontend@2.1.1|@rc-component/resize-observer@1.1.2",
@@ -6265,8 +6265,8 @@
     {
       "ref": "open-pets-frontend@2.1.1|@rc-component/tabs@2.0.0",
       "dependsOn": [
-        "open-pets-frontend@2.1.1|@rc-component/dropdown@2.0.1",
-        "open-pets-frontend@2.1.1|@rc-component/menu@1.6.2",
+        "open-pets-frontend@2.1.1|@rc-component/dropdown@2.0.2",
+        "open-pets-frontend@2.1.1|@rc-component/menu@1.6.3",
         "open-pets-frontend@2.1.1|@rc-component/motion@1.4.0",
         "open-pets-frontend@2.1.1|@rc-component/resize-observer@1.1.2",
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
@@ -6276,7 +6276,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/tooltip@1.5.2",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/tooltip@1.5.3",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/trigger@3.10.1",
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
@@ -6286,7 +6286,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|@rc-component/tour@2.4.0",
+      "ref": "open-pets-frontend@2.1.1|@rc-component/tour@2.4.1",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@rc-component/portal@2.2.1",
         "open-pets-frontend@2.1.1|@rc-component/trigger@3.10.1",
@@ -6299,7 +6299,7 @@
     {
       "ref": "open-pets-frontend@2.1.1|@rc-component/tree-select@1.19.0",
       "dependsOn": [
-        "open-pets-frontend@2.1.1|@rc-component/select@1.12.0",
+        "open-pets-frontend@2.1.1|@rc-component/select@1.12.1",
         "open-pets-frontend@2.1.1|@rc-component/tree@1.5.3",
         "open-pets-frontend@2.1.1|@rc-component/util@1.14.1",
         "open-pets-frontend@2.1.1|clsx@2.1.1",
@@ -6372,10 +6372,10 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|antd@6.7.2",
+      "ref": "open-pets-frontend@2.1.1|antd@6.7.3",
       "dependsOn": [
         "open-pets-frontend@2.1.1|@ant-design/colors@8.0.1",
-        "open-pets-frontend@2.1.1|@ant-design/cssinjs-utils@2.1.2",
+        "open-pets-frontend@2.1.1|@ant-design/cssinjs-utils@2.1.3",
         "open-pets-frontend@2.1.1|@ant-design/cssinjs@2.1.2",
         "open-pets-frontend@2.1.1|@ant-design/fast-color@3.0.1",
         "open-pets-frontend@2.1.1|@ant-design/icons@6.3.4",
@@ -6386,33 +6386,33 @@
         "open-pets-frontend@2.1.1|@rc-component/collapse@1.3.0",
         "open-pets-frontend@2.1.1|@rc-component/color-picker@3.1.1",
         "open-pets-frontend@2.1.1|@rc-component/dialog@1.10.0",
-        "open-pets-frontend@2.1.1|@rc-component/drawer@1.4.3",
-        "open-pets-frontend@2.1.1|@rc-component/dropdown@2.0.1",
+        "open-pets-frontend@2.1.1|@rc-component/drawer@1.4.4",
+        "open-pets-frontend@2.1.1|@rc-component/dropdown@2.0.2",
         "open-pets-frontend@2.1.1|@rc-component/form@1.8.6",
-        "open-pets-frontend@2.1.1|@rc-component/image@1.10.0",
-        "open-pets-frontend@2.1.1|@rc-component/input-number@1.8.0",
-        "open-pets-frontend@2.1.1|@rc-component/input@1.4.1",
-        "open-pets-frontend@2.1.1|@rc-component/listy@1.4.0",
+        "open-pets-frontend@2.1.1|@rc-component/image@1.10.1",
+        "open-pets-frontend@2.1.1|@rc-component/input-number@1.8.1",
+        "open-pets-frontend@2.1.1|@rc-component/input@1.4.2",
+        "open-pets-frontend@2.1.1|@rc-component/listy@1.5.0",
         "open-pets-frontend@2.1.1|@rc-component/mentions@1.14.1",
-        "open-pets-frontend@2.1.1|@rc-component/menu@1.6.2",
+        "open-pets-frontend@2.1.1|@rc-component/menu@1.6.3",
         "open-pets-frontend@2.1.1|@rc-component/motion@1.4.0",
-        "open-pets-frontend@2.1.1|@rc-component/mutate-observer@2.0.1",
+        "open-pets-frontend@2.1.1|@rc-component/mutate-observer@2.0.2",
         "open-pets-frontend@2.1.1|@rc-component/notification@2.1.1",
         "open-pets-frontend@2.1.1|@rc-component/pagination@1.7.0",
         "open-pets-frontend@2.1.1|@rc-component/picker@1.17.0",
         "open-pets-frontend@2.1.1|@rc-component/progress@1.1.0",
         "open-pets-frontend@2.1.1|@rc-component/qrcode@2.0.0",
-        "open-pets-frontend@2.1.1|@rc-component/rate@1.0.1",
+        "open-pets-frontend@2.1.1|@rc-component/rate@1.0.2",
         "open-pets-frontend@2.1.1|@rc-component/resize-observer@1.1.2",
         "open-pets-frontend@2.1.1|@rc-component/segmented@1.4.0",
-        "open-pets-frontend@2.1.1|@rc-component/select@1.12.0",
-        "open-pets-frontend@2.1.1|@rc-component/slider@1.2.1",
-        "open-pets-frontend@2.1.1|@rc-component/steps@1.2.3",
-        "open-pets-frontend@2.1.1|@rc-component/switch@1.0.3",
-        "open-pets-frontend@2.1.1|@rc-component/table@1.12.0",
+        "open-pets-frontend@2.1.1|@rc-component/select@1.12.1",
+        "open-pets-frontend@2.1.1|@rc-component/slider@1.2.2",
+        "open-pets-frontend@2.1.1|@rc-component/steps@1.2.5",
+        "open-pets-frontend@2.1.1|@rc-component/switch@1.0.4",
+        "open-pets-frontend@2.1.1|@rc-component/table@1.12.1",
         "open-pets-frontend@2.1.1|@rc-component/tabs@2.0.0",
-        "open-pets-frontend@2.1.1|@rc-component/tooltip@1.5.2",
-        "open-pets-frontend@2.1.1|@rc-component/tour@2.4.0",
+        "open-pets-frontend@2.1.1|@rc-component/tooltip@1.5.3",
+        "open-pets-frontend@2.1.1|@rc-component/tour@2.4.1",
         "open-pets-frontend@2.1.1|@rc-component/tree-select@1.19.0",
         "open-pets-frontend@2.1.1|@rc-component/tree@1.5.3",
         "open-pets-frontend@2.1.1|@rc-component/trigger@3.10.1",
@@ -6609,7 +6609,7 @@
       ]
     },
     {
-      "ref": "open-pets-frontend@2.1.1|lucide-react@1.88.0",
+      "ref": "open-pets-frontend@2.1.1|lucide-react@1.91.0",
       "dependsOn": [
         "open-pets-frontend@2.1.1|react@19.3.1"
       ]
