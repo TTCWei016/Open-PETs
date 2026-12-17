@@ -1,8 +1,8 @@
 # Open-PETs 前端軟體物料清單（SBOM）摘要
 
-- 產生時間：2026-12-17T06:13:35Z
+- 產生時間：2026-12-17T06:44:21Z
 - 格式：CycloneDX 1.5（JSON），完整清單見 `frontend-sbom.cdx.json`
-- 主元件：open-pets-frontend 2.1.1（MIT）
+- 主元件：open-pets-frontend 2.1.2（MIT）
 - 範圍：正式執行相依（package.json 的 dependencies 及其傳遞相依）；建置與測試工具（devDependencies）不隨產品交付，不列入
 - 元件總數：121（直接相依 20、間接相依 101）
 - 後端（Python）與映像檔 SBOM 見同資料夾的 `image-sbom.cdx.json`（CycloneDX，Trivy 對映像檔產製）與 `THIRD_PARTY_NOTICES.txt`（映像檔內 Python 套件授權全文）
