@@ -2,9 +2,9 @@
   "bomFormat": "CycloneDX",
   "specVersion": "1.5",
   "version": 1,
-  "serialNumber": "urn:uuid:40c2d15e-fa88-4c50-a931-ca4715c56dea",
+  "serialNumber": "urn:uuid:83b8c8f4-cbf6-4af2-b9e2-fc8d0252d486",
   "metadata": {
-    "timestamp": "2026-12-14T03:35:42.736890200Z",
+    "timestamp": "2026-12-16T06:27:25.220800400Z",
     "tools": [
       {
         "vendor": "Astral Software Inc.",
@@ -28,28 +28,28 @@
   "components": [
     {
       "type": "library",
-      "bom-ref": "annotated-doc-2@0.0.4",
+      "bom-ref": "annotated-doc-2@0.0.7",
       "name": "annotated-doc",
-      "version": "0.0.4",
-      "purl": "pkg:pypi/annotated-doc@0.0.4",
+      "version": "0.0.7",
+      "purl": "pkg:pypi/annotated-doc@0.0.7",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/57/ba/046ceea27344560984e26a590f90bc7f4a75b06701f653222458922b558c/annotated_doc-0.0.4.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/0b/7d/bdbf3062e5dae31da8b3de1e3269110beb93d268df4a7f6d22b167c6cee0/annotated_doc-0.0.7.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "fbcda96e87e9c92ad167c2e53839e57503ecfda18804ea28102353485033faa4"
+              "content": "0a30ef8f5322a4173720ae6712dc9a5e58f5a19868f3f167b4b5778db066c2b5"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/1e/d3/26bf1008eb3d2daa8ef4cacc7f3bfdc11818d111f7e2d0201bc6e3b49d45/annotated_doc-0.0.4-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/5e/b1/9530d6bee606979d54501adcc767d958a38929827f11a524b0d93429d2ad/annotated_doc-0.0.7-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "571ac1dc6991c450b25a9c2d84a3705e2ae7a53467b5d111c24fa8baabbed320"
+              "content": "6bc31bbbec6dfaaedc1676dbc11dbda96fe22a2b5c400e9ebad113fec44a9dc6"
             }
           ]
         }
@@ -57,28 +57,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "annotated-types-3@0.7.0",
+      "bom-ref": "annotated-types-3@0.8.0",
       "name": "annotated-types",
-      "version": "0.7.0",
-      "purl": "pkg:pypi/annotated-types@0.7.0",
+      "version": "0.8.0",
+      "purl": "pkg:pypi/annotated-types@0.8.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/ee/67/531ea369ba64dcff5ec9c3402f9f51bf748cec26dde048a2f973a4eea7f5/annotated_types-0.7.0.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/5f/56/a8120250d128bed162cd73c76d45f6ef9991f3e068f62a8ee060afa3104a/annotated_types-0.8.0.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "aff07c09a53a08bc8cfccb9c85b05f1aa9a2a6f23728d790723543408344ce89"
+              "content": "13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/78/b6/6307fbef88d9b5ee7421e68d78a9f162e0da4900bc5f5793f6d3d0e34fb8/annotated_types-0.7.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "1f02e8b43a8fbbc3f3e0d4f0f4bfc8131bcb4eebe8849b8e5c773f3a1c582a53"
+              "content": "f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0"
             }
           ]
         }
@@ -86,28 +86,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "anyio-4@4.14.2",
+      "bom-ref": "anyio-4@4.16.0",
       "name": "anyio",
-      "version": "4.14.2",
-      "purl": "pkg:pypi/anyio@4.14.2",
+      "version": "4.16.0",
+      "purl": "pkg:pypi/anyio@4.16.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/61/cc/a381afa6efea9f496eff839d4a6a1aed3bfafc7b3ab4b0d1b243a12573dd/anyio-4.14.2.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "cfa139f3ed1a23ee8f88a145ddb5ac7605b8bbfd8592baacd7ce3d8bb4313c7f"
+              "content": "59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/da/35/f2287558c17e29fafc8ef3daf819bb9834061cfa43bff8014f7df7f63bdc/anyio-4.14.2-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "9f505dda5ac9f0c8309b5e8bd445a8c2bf7246f3ce950121e45ea15bc41d1494"
+              "content": "c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026"
             }
           ]
         }
@@ -144,7 +144,36 @@
     },
     {
       "type": "library",
-      "bom-ref": "colorama-6@0.4.6",
+      "bom-ref": "cloudpickle-6@3.1.3",
+      "name": "cloudpickle",
+      "version": "3.1.3",
+      "purl": "pkg:pypi/cloudpickle@3.1.3",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/59/df/0bf7ef6c2534c140bb4c3d787e1557542e50a96b393659efaa4f39f9a45a/cloudpickle-3.1.3.tar.gz",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "cbe9fde14429a5db009ea05ce94e5182cf998c97b96918d50c10f73f9c2f4f33"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/a4/42/3b121b42b114919ffc6195a81c1c7065a465f62f46477fbdb87a07699e51/cloudpickle-3.1.3-py3-none-any.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "colorama-7@0.4.6",
       "name": "colorama",
       "version": "0.4.6",
       "purl": "pkg:pypi/colorama@0.4.6",
@@ -179,7 +208,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "diffprivlib-7@0.6.6",
+      "bom-ref": "diffprivlib-8@0.6.6",
       "name": "diffprivlib",
       "version": "0.6.6",
       "purl": "pkg:pypi/diffprivlib@0.6.6",
@@ -208,7 +237,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "et-xmlfile-8@2.0.0",
+      "bom-ref": "et-xmlfile-9@2.0.0",
       "name": "et-xmlfile",
       "version": "2.0.0",
       "purl": "pkg:pypi/et-xmlfile@2.0.0",
@@ -237,28 +266,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "fastapi-9@0.165.2",
+      "bom-ref": "fastapi-10@0.168.0",
       "name": "fastapi",
-      "version": "0.165.2",
-      "purl": "pkg:pypi/fastapi@0.165.2",
+      "version": "0.168.0",
+      "purl": "pkg:pypi/fastapi@0.168.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/a4/c9/de721ad29209ed50c8a364d119462c02ff49e53c9116f31586f2b8443766/fastapi-0.165.2.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/55/bd/f8baf322449c82a5482d7a14255fead0ce1f8466e7c609f905270c8a3f2c/fastapi-0.168.0.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "ffafd88c235d7b710f37f4192ad1cb66ec893ca58dc4af7df7d40914ea703f16"
+              "content": "7f7f382445916c61eea70106ba4929099f661c17caf63f4e1d05e8013ec4e78d"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/47/8b/384714796410f3b953ecd5487ba70d0df8ee5dd9021dd9165e598f962e16/fastapi-0.165.2-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/cb/0a/9fed16b3e438813648fab616ec85298f2b2293c6dc2fd489a3d31c7186b4/fastapi-0.168.0-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "152bb705f68001b485d84082cd542b33629515ec6c17038e4bc868581de8a8c1"
+              "content": "9f16e57ab409c564c4e344bc40630150a37777f68166e83cac170ec23617bc98"
             }
           ]
         }
@@ -266,348 +295,568 @@
     },
     {
       "type": "library",
-      "bom-ref": "fonttools-10@4.63.0",
+      "bom-ref": "fonttools-11@4.69.1",
       "name": "fonttools",
-      "version": "4.63.0",
-      "purl": "pkg:pypi/fonttools@4.63.0",
+      "version": "4.69.1",
+      "purl": "pkg:pypi/fonttools@4.69.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/84/69/c97f2c18e0db87d2c7b15da1974dace76ae938f1cfa22e2727a648b7ed43/fonttools-4.63.0.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/06/7a/83dd380d74b56a57c3eafce90265035d8727469d05ca4d2942d14367a6c7/fonttools-4.69.1.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "caeb583deeb5168e694b65cda8b4ee62abedfa66cf88488734466f2366b9c4e0"
+              "content": "d09a2ea8ed4c71ac52e789ba9313da3e26cee3f812400d7e8a8b3a38d0f98dfe"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/08/ef/b3c6b9b5be2f82416d73fe2ed2e96e2793cd80e7510bd6a17ca79cdd88ec/fonttools-4.63.0-cp312-cp312-macosx_10_13_universal2.whl",
+          "url": "https://files.pythonhosted.org/packages/34/4c/9cb1be468c036994a719e5c42cb31c0fdc452c99051a3c4e3ce9a23948f8/fonttools-4.69.1-cp312-cp312-macosx_10_13_universal2.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "37dd23e621e3b0aef1baa70a303b80aaf38449632cfc8fd2a55fb285bbccfc02"
+              "content": "42d8b7c35023553e4adeaab89266fbcf47871675bea53111c93c030e733c3160"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/44/a0/c815bea63117fa63e4e1c01f8a1110d2112fa003f838e6467094ec2432ce/fonttools-4.63.0-cp312-cp312-macosx_10_13_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/bc/96/0a894f670237772d17d09a7584b2dc31befd15d134af177b0ea025a9184c/fonttools-4.69.1-cp312-cp312-macosx_10_13_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "a9faff9e0c1f76f9fd55899d2ce785832efebab37eb8ae13995853aef178bef0"
+              "content": "ddd3fe4dbcfad028944eabf123fa848780180bd5c52381a7b448edbe2d98062e"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/44/04/0b91d8e916e92ad1fac9e4624760baf0fd5ff2ead614c2f68fb21373f03f/fonttools-4.63.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "url": "https://files.pythonhosted.org/packages/8e/f9/b6c12bc0f666a8c87bafc57c2213e76179a14578e5845e039a7b38e05b8c/fonttools-4.69.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "ef3048ef05dbb552b89817713d9cac912e00d0fde4a3105c00d29e52e10c89af"
+              "content": "1a5db60afd86a933a755e62bef2dcdd2156ea0d7b5c501ecfaf1fbf29d733b4a"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/77/c7/2342da9830e3e9d4870305ca5d2091d2a83284f2953079b7bdd3b5e029d8/fonttools-4.63.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/ba/5e/f81d7eb69048a5216b28b32f24c85f4ec6d3502cef7e2ebcb968b6a8e1fb/fonttools-4.69.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "58dc6bb86a78d782f00f9190ca02c119cf5bbe2807536e361e18d42019f877d8"
+              "content": "b5d90b9fac1989a85661c3e4b2a9d482f98b62b7fdc817178f117a26e7329118"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/e6/6d/67fe16c48d7ce050979b33f47e0d28a318f02da030602e944c34f7a16ef3/fonttools-4.63.0-cp312-cp312-musllinux_1_2_aarch64.whl",
+          "url": "https://files.pythonhosted.org/packages/39/09/15b4b649983519b04ed60d7941342d0e6000c3e480f11fca6503b6cc80fb/fonttools-4.69.1-cp312-cp312-musllinux_1_2_aarch64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "ee08ebfa58f6e1aeff5697ab9582105bb620008c1caafb681e4c557e7483027b"
+              "content": "168b7389527bae9c585277270714a5c733d8b1905287ab686672351379cee2a0"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/f2/00/3bbab338c07c71fa56269953845e92c951a61457bbbb0f1022551ea266d9/fonttools-4.63.0-cp312-cp312-musllinux_1_2_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/9e/60/5ab23ba66101d4afd5861b75d894183eeb309902a141190c6a22c3db85e1/fonttools-4.69.1-cp312-cp312-musllinux_1_2_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "27fdc65af8da6f88b9c6121c47a464cbe359fcfff7ff6fc2d37a1f395d755b78"
+              "content": "41130f24b457d09faaa038cb770956146ebef8040b05c17914c97ba0e864be0c"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/62/f2/aa27c7f98db5b064883dadcc5283947e81e034de42e22a33675878d98b54/fonttools-4.63.0-cp312-cp312-win32.whl",
+          "url": "https://files.pythonhosted.org/packages/75/10/251781c9e490b34bcf03fe26b01e88d39c0c424c6c86672c72b52b146f7d/fonttools-4.69.1-cp312-cp312-win32.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "af2fd1664d00a397d75f806985ddb36282091c2131a73a6485c23b4a34722263"
+              "content": "ad1a471e2bf87980df95671fdf299a2d31aa8a61a44b2e8b577d062de3cd412e"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/87/36/cccb9bc2a6ab63d1b2980374f0dca72ce95ae267c9b4cfe77455bb70d0d4/fonttools-4.63.0-cp312-cp312-win_amd64.whl",
+          "url": "https://files.pythonhosted.org/packages/37/a4/c64ac8a6259a43b00e1690898d25df897cc6ccdd61b3336c49048ed7e5bc/fonttools-4.69.1-cp312-cp312-win_amd64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "59ac449f8cca9b4ffa08d2e7bbadad87ce710d69d1eda5c3c1ce579baa987272"
+              "content": "fc373eed76df520e33cdc37709f0e86c2b519a54faa0e84e7d9f772ce88d063a"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/0f/8d/d8fec3dcde2963f8c908fb315e5ff2cd0ac34f82394bbbf73a2aa5145ce3/fonttools-4.63.0-cp313-cp313-macosx_10_13_universal2.whl",
+          "url": "https://files.pythonhosted.org/packages/37/42/7d41bff435615b5e930896913ffd026b78898cf8294985e13a6122539f76/fonttools-4.69.1-cp312-cp312-win_arm64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "cd7e9857e5e63738b9d9fd707bc1f59c8b09e5177726d23664db393c59bb08bd"
+              "content": "56dae8593a36baead9c3aedf8e4f06a3f0a508dfe12eeaeca47bd4f1fa26e1ba"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/ef/71/d935dc54e4ff121bfdd11e08702db63a7e6f25af21d8a3d7b7212df53641/fonttools-4.63.0-cp313-cp313-macosx_10_13_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/71/66/1724ed27d9e7a3ef3a59706fe94c64bdf207344329f9191248cb910af138/fonttools-4.69.1-cp313-cp313-macosx_10_13_universal2.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "c2a2a42198b696a6f48fad91709afb55176e66a5e566131219dba372fb7f8c59"
+              "content": "c3b749eb66ee30072e35948cdc1b4653eb7dd8bbc155406acfea65e9579a0e1f"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/8e/40/e76320afa1df918e146155ef239b1719ee266092e96f5423bfd075affba1/fonttools-4.63.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "url": "https://files.pythonhosted.org/packages/5d/15/29831762760501240c56e6b61e0de87fb6dfef953daaa86f90e6df7f19da/fonttools-4.69.1-cp313-cp313-macosx_10_13_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "1e874792a8212b44583ea02189d9e693906b2f78b261f372f95d6c563210ac1d"
+              "content": "880c714c885d03be2059a1ea514be11f92ee2eb54ab9b641e701a79d72b86348"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/ce/36/0b805d8c485f872f65a509cbe3b58a5d0d17bee855333b54a150c79d3061/fonttools-4.63.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/7e/2c/d2f98fa2f01f7001b596d98e869574312de605cf96db6a9aaa5efcd6d13b/fonttools-4.69.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "22135da48a348785c5e2d5d2d9d6bec5ed44adacbaeb9db12d9493bf6c6bfa68"
+              "content": "eecfdfc4ebd28fdc8938536516c50ebc241b5520ac4adede6fdd498defe1a829"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/c8/26/2cee03d0aa083ab022da5c07aff9ed3f689da1defb81ad6917c9627896da/fonttools-4.63.0-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "url": "https://files.pythonhosted.org/packages/96/b2/5f331aaaa041a10e63e7bf171ab7002f2f8ee9c07f3a35f2907193d36e20/fonttools-4.69.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "ccf41f2efdf56994d22d73bef4ced1052161958169428d06ba9724ea9e9a64be"
+              "content": "845682da756e7d04f194778a9bdde667f34ab12da9d51068fbc752043d125150"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/7e/48/cc4b66d9058c0d0982c833fad10127c4b0e9324606aafa41382295ca4102/fonttools-4.63.0-cp313-cp313-musllinux_1_2_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/c8/9f/4aadb58b57cc98b670aa1ba7d1254c115e1886167274c35211aed55b4d06/fonttools-4.69.1-cp313-cp313-musllinux_1_2_aarch64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "9ced0bd02ac751dd6319b0da88aaef24414e3b0dbc32bb4f24944821a3741a27"
+              "content": "20df01aebde8c1a7da627f3ece9587d544814c092a4e0beb3e6ec1745f451892"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/d8/1f/a98a30a814b9ddef3a2e706025f90b9e0bc94890e6cb15254bc86547d11a/fonttools-4.63.0-cp313-cp313-win32.whl",
+          "url": "https://files.pythonhosted.org/packages/db/df/3b7432817644101870086c29d46a14b8ae5c94bc7de351b5fb388f8552d0/fonttools-4.69.1-cp313-cp313-musllinux_1_2_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "85be818f5506e8a7753153def2c9550178f0ecae6a47b5e0e8dbb23f7cc90380"
+              "content": "267dbdc676f388b241899d3b8475264f41cffa6cf41330b46eabe0242363e37d"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/92/46/5177b01f3b4abfdd4409f31cca4ab279c9343a26efbe9ec78c97fc612e02/fonttools-4.63.0-cp313-cp313-win_amd64.whl",
+          "url": "https://files.pythonhosted.org/packages/ea/33/5721727271d8b8c4c14748653964c421d4e97ee98e83c8b08a55c30f304b/fonttools-4.69.1-cp313-cp313-win32.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "ba04cb5891d4c0c21b6da95eda8d7b090021508a294fff33464fc7d241e0856b"
+              "content": "2a77c569b5556ac9222bbec70330bf647f5d63279d70fc6a5b21dd13e36600db"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/27/d2/23d25e3f247b328be58d04a4c9f894178a0d1eda7d42867cfb388adaf416/fonttools-4.63.0-cp314-cp314-macosx_10_15_universal2.whl",
+          "url": "https://files.pythonhosted.org/packages/4e/ea/c23aa74379403076715fe3ba0b30528b0eed177c8003ad92c98fd881cafe/fonttools-4.69.1-cp313-cp313-win_amd64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "fd1e3094f42d806d3d7c79162fc59e5910fcbe3a7360c385b8da969bc4493745"
+              "content": "a1dedfe496cf57d0ff5f3874aaa87f618a61062e39d9cb6a8b809b87a8fe2ee9"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/cd/58/7dfa0c761cb3b2964e2a84c4dc986c926a87de0cb9fb60d5b28ded3f2914/fonttools-4.63.0-cp314-cp314-macosx_10_15_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/2b/e0/bc81080adbb5a9494cd5600406134b324e94f64506e41bab4b079e418ccc/fonttools-4.69.1-cp313-cp313-win_arm64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "6e528da43bc3791085f8cb6141b1d13e459226790240340fcbb4625649238b03"
+              "content": "6186fc88e6d2a899bf5dfc4a9f959beb4d19e6e8e1b0d64617909706851a03c9"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/dd/87/64cfa18a7a1621d17b7f4502b2b0ed8a135a90c3db51ea590ee99043e76b/fonttools-4.63.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "url": "https://files.pythonhosted.org/packages/6f/dd/b08f1c88bd171d113220502036ed36c0ecdbc4a137aa15893fe2d5363403/fonttools-4.69.1-cp314-cp314-macosx_10_15_universal2.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "6b2248c5decb223562f7902ff6325077a073f608ee8e33e88ad88db734eb9f49"
+              "content": "10a0effa186298c2ad6f5e743d85387b7ccee3692d57c5c8a33258177f07fb8e"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/36/e1/a8933a72c45a87177fbde2696e0d0755c8c9062f8c077a961c6215fa27b1/fonttools-4.63.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/10/f0/731ea65fabf2c663f254e661321f0d68302597386b3fec7b8e81b76148a0/fonttools-4.69.1-cp314-cp314-macosx_10_15_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "308f957cdeaf8abe4e5f2f124902ef405448af92c90f80e302a3b771c2e6116b"
+              "content": "a939ef8b4bf65cbb8e7de316700e4dd0d4151c6a18882599a6f13b5c7b071c63"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/27/60/872e6e233b8c5e8b41413796ff18b7fe479661bd40147e071b450dfad7a1/fonttools-4.63.0-cp314-cp314-musllinux_1_2_aarch64.whl",
+          "url": "https://files.pythonhosted.org/packages/4a/36/09ce1d45f49b0ab691c7b29ba7e6fc95fb23f774ab5926cff12d823cac1e/fonttools-4.69.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "bf00f21eb5fb721dbaf73d1e9da6d02a1af7768f2ebcf9798be98beab8ba90f6"
+              "content": "bdb61f68ab0eec23c7bfd8b21ada1f81a65f0bcb82a7140b3f5b63a293265b2f"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/30/c4/83c24f2ec38b90cfda84bf4b1a1f49df80e84a1db4e7ac6e0d41bf23bc39/fonttools-4.63.0-cp314-cp314-musllinux_1_2_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/1b/d2/c1833090bc2598fd907bd30ead74d40460542232e4962a416590880262ca/fonttools-4.69.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "c1aaa4b9c75798400ac043ce04d74e7830376c85095a5a6ed7cba2f17a266bf4"
+              "content": "b8049f31d648732458a4b1c7b2e68b5ce90c7f033961990bf3dbfecfe688343c"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/de/40/3ae22b60ff1d41ce0bd044b31238cdc72cef99f28b976f1e128ebd618c9b/fonttools-4.63.0-cp314-cp314-win32.whl",
+          "url": "https://files.pythonhosted.org/packages/e3/28/db59c21bd2d322e7f3e199ac8a8aca0e86234393e3f8e8530379edbc29e0/fonttools-4.69.1-cp314-cp314-musllinux_1_2_aarch64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "22693918177bd9ceabec4736d338045f357769416fc6b0b2508eefef75b08616"
+              "content": "6e57b734b6e53b04995a202bc85bd6b1055c83f501e17abca61ce9ef1b4e9d37"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/c3/d4/98078064ccc76b45cb0f6c002452011e93c4bd26f6850344f0951cc1fe89/fonttools-4.63.0-cp314-cp314-win_amd64.whl",
+          "url": "https://files.pythonhosted.org/packages/9e/b5/01e95164bff8e7c8cbf56d9eb1445f5c35fd8a67caa812b417530b33a343/fonttools-4.69.1-cp314-cp314-musllinux_1_2_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "7d782fac32985914c351556f68ac0855391572bcd87de50e05970d3cd4c96fc5"
+              "content": "62f4c1a2162fb29c615c4eca17de5afda4069baa34ad7ecf679ce0da07cba672"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/49/4e/652d1580c5f4e39f7d103b0c793e4773129ad633dce4addd0cf4dfebde02/fonttools-4.63.0-cp314-cp314t-macosx_10_15_universal2.whl",
+          "url": "https://files.pythonhosted.org/packages/fb/54/4c8fe90c9816ef73d9dc9c99632df119fcf669a8a522f219d60e2d8af9ec/fonttools-4.69.1-cp314-cp314-win32.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "6db5140a60a5d731d21ec076745b40a310607731b0a565b50776393188649001"
+              "content": "ef194c7d1be37b12201b427e6efb58bcb9479c1d1086acd67fccfda5c7a2f05d"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/0e/55/ad864c9a9b219f552eb46b32cd7906c466e5a578ba0c3abfcc0fe7413eb6/fonttools-4.63.0-cp314-cp314t-macosx_10_15_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/18/63/0057e999a328987a9be98418d2c9e8dbffafe79bd3237976b59dab60e046/fonttools-4.69.1-cp314-cp314-win_amd64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "7d76edbff9014094dbf03bd2d074709dfa6ec7aba13d838c937a2b33d2d6a86e"
+              "content": "84f2d9610b216bd13d2b9a2a26f0e7d31791f4564a7d5a8bc3048919ec2b678a"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/ea/2b/0aa8db70f18cf52e49b4ed5ecec68547f981160bf5ded3b5aed6faa0a6f9/fonttools-4.63.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "url": "https://files.pythonhosted.org/packages/d2/4e/411b2194a06567b2fa310bbe03f89b7af704f5fafd7ae8c3a935c58e5689/fonttools-4.69.1-cp314-cp314-win_arm64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "0eac00b9118c3c2f87d272e45341871c5b3066baa3c86897fa634a7c3fb59096"
+              "content": "702578c858ee25a1ddd9b95411a7ce0cf134263e06e230a553ab2b56b96862aa"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/7f/63/18e4369c25043096f1048e0c9915951adc4f842bd81c6b18155824d6fa99/fonttools-4.63.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/30/ce/7fb0561998b2bef8badf72e3f5459e7a7e16566fc8a5547f185fd7120d03/fonttools-4.69.1-cp314-cp314t-macosx_10_15_universal2.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "51394295f1a51de8b5f30bdb1e1b9a4231536c7064ef5c6e211eec19fa36036f"
+              "content": "4b2b7fb2fb7003adcab018bca2601bdf4597df782fffe8dcdf2ba9188a1662d0"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/a1/3f/67f3eac2ffd8a98446c5022f8ed3864eac878a5ff7af8df4c8286dba16cc/fonttools-4.63.0-cp314-cp314t-musllinux_1_2_aarch64.whl",
+          "url": "https://files.pythonhosted.org/packages/fe/53/30c2213768900a6d20b2a8cdc15ced8d457d1dfde481d2af5ab36a716536/fonttools-4.69.1-cp314-cp314t-macosx_10_15_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "9e12f105d2b6342c559c298afb674006bb2893afc7102dcf8a1b55b0486b4e40"
+              "content": "0c5bd43871a8b763ed7c3e19320e7293cb758bf0cc3f38dfa9621e45be415f07"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/1a/ba/4e6214cb38a7b04779e97bb7636de9a5c7f20af7018d03dee0b64c08510a/fonttools-4.63.0-cp314-cp314t-musllinux_1_2_x86_64.whl",
+          "url": "https://files.pythonhosted.org/packages/6f/f9/bc377ed14c0c82edbb80f0ecb85b257061eae129585eb174a9d8309aaa0d/fonttools-4.69.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "796f27556dbe094c4824f75ca85267e4df776c79036c8441469a4df37038c196"
+              "content": "16360f39bff8f5180ff6fc5b1db069aeb5a5ad34f310e65703a37051974bd92e"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/34/3b/214dcc19ee31d3d38fb5ad2755c11ef0514e5dc300bbaf41c0b69f393799/fonttools-4.63.0-cp314-cp314t-win32.whl",
+          "url": "https://files.pythonhosted.org/packages/40/58/161cf90de31188a5abfbf965555e2f3aae6c1077224672cbbe33188755ef/fonttools-4.69.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "948428a275741f0b64b113c955425a953314f4b9ab9997f73a72c83e68e569c8"
+              "content": "2dbfc4666c94f45c573c9b55b17dca57173e3d872041bf10eed03ae719a6d134"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/dd/1e/3ff1a9b523058c2eeb6a9d50f5574e2a738200d0d94107d5bc4105e8da3f/fonttools-4.63.0-cp314-cp314t-win_amd64.whl",
+          "url": "https://files.pythonhosted.org/packages/8e/25/1a53cd77809f0ae93b674060429fce7a8acf405062ac4bc2ee3e55d19233/fonttools-4.69.1-cp314-cp314t-musllinux_1_2_aarch64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "6d4741eb179121cab9eea4cb2393d24492373a260d7945006358c08cfbf45419"
+              "content": "fd54bec546f8aefa27433ede1fa351aa1d659010afba77a4051636ea3ffdb384"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/2c/47/c99d5268f354002ce80f8d029cd9d7d872969da1de8b93d32de4dc56d6f4/fonttools-4.63.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/f5/92/85493c245f12eeed5fe89de95f277e127fc9c28ed5105607fe88e549b321/fonttools-4.69.1-cp314-cp314t-musllinux_1_2_x86_64.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "445af2eab030a16b9171ea8bdda7ebf7d96bda2df88ee182a464252f6e05e20d"
+              "content": "3c1f2c17f7b6f87abcbb89cb200386bbb48bd106483ad4250e669f5022b2460c"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/6f/97/741402faf4baf87ce8f3bd2f2b21706e81a8b0ab9e8ffe5fa1b3b8c77fc7/fonttools-4.69.1-cp314-cp314t-win32.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "67e94b0be5657a62ee5f96fe9eaca69eaac9e7d671574fb5fcb6f6ac3facd35f"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/fc/7b/92b3f920ca567f80812efe9148f5f777f13d070dd574b5a8eb9eb003bf59/fonttools-4.69.1-cp314-cp314t-win_amd64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "16547febc419641e57d3630c9027db42d1d4d87870c9398d6195a643171b79f6"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/36/5e/223b6d058881bf638bc79cc7e81d3dfcb8b51b72ba638ac75b6023b40dec/fonttools-4.69.1-cp314-cp314t-win_arm64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1cc82d3dc7bbd22f5413f5f106d9bfce90e77d9eca0ae5a73d8f5bdb91476efd"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/a2/6d/93278d29716c2217bc72ff7b6ff9614c9ff73a28eb8f2bebedbe935c9bff/fonttools-4.69.1-cp315-cp315-macosx_10_15_universal2.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ce2489d42524fecd5880eaf33a845099dfa31cf255a3b409bb0e0fbe24503b38"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/60/22/dc6d71b97686b0fae3b5cfddd00230ea721b9c52030719cfe73cad6ab8fd/fonttools-4.69.1-cp315-cp315-macosx_10_15_x86_64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "de09446b2cc483b04b86230f3e1d3733f044372c438a6561b523c128a9939c20"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/c3/8a/e33cff6ebbeb44f8347968c454eede89f00ffd4a6255629ab46fd03d36d9/fonttools-4.69.1-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "44d291b5ad3b142d3a10d39b9acb04da1e9e20bcc3732c543f15fd37fd8b413c"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/85/08/22ed1792d74d93df1f31d16a9fc7107a99e6737f1ec90417e90acfe7b62d/fonttools-4.69.1-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "f3e90a720ea5dcfb26fe604aba49250a174620b3fc08d7c0350e6fa999e7d5df"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/1d/52/089e5ee950e1d2617aab007fd16ef8bd849b9cc4d26c3927fe9d22592733/fonttools-4.69.1-cp315-cp315-musllinux_1_2_aarch64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "aefc016b617d7e860aeb139656d31382fd5239a8ac714780cdabd1f0a8ca6d96"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/eb/d9/4e4ba7bda40a194d4c7d499a8c624fbc2ace6ed0d4d3a77276d76a336858/fonttools-4.69.1-cp315-cp315-musllinux_1_2_x86_64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1761f85fb01fbea8fee9f7d1addbcef4b4ea145941a7a371f475a62e8aa96cdc"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/85/b1/4d2ed1ebb2ca4f92975124273af0f30e0c2cd6315b2f2cd62407de624347/fonttools-4.69.1-cp315-cp315-win32.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ae2e9c0d727b2d0a5f8a02318107d49bb7169687f47c123eaaa665d61b5e45e5"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/4e/a6/ec05ec4ca564b56d2b5c12a0cad6d3a3a71795744d342bca26db13caeb86/fonttools-4.69.1-cp315-cp315-win_amd64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "bd0ab3278a88b8da248086236e4babc8b8b7e5a2293b47d2042323d60d7890da"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/a3/ad/5bbe03a6af7d47b34635dfe6e050e544fc5e61154f739e5c34646c6bdcbb/fonttools-4.69.1-cp315-cp315-win_arm64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "634d7302bd50476e9d4b880db62e4a97d93a1ff516b37ade75bd12d0284af50a"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/61/a6/a698ccf1c6d9487ce1613c6cbe17d34bb31dbc3e9ba824e32eacc109c5b9/fonttools-4.69.1-cp315-cp315t-macosx_10_15_universal2.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "017ef6361db599dd1f16c6508cc929607d690abdb66824997582819a21457b9d"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/8b/81/aeedc33cd915c8c00e823a978f9815d298b3ab119f41124c6176099730a9/fonttools-4.69.1-cp315-cp315t-macosx_10_15_x86_64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "a489f75c71414a4c845a924a61bfdae6196e7847aa33c62f1d517c8670c3d80a"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/98/fb/e96626f8eabb786d67048c3a519c8ec59643f2196bed4a7c98b4122b64a6/fonttools-4.69.1-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "9cb69f5a28fc736befee9ee6fc12c23681fcd6fc8b35fe3bde59861adf77dd8d"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/1f/d5/082959f670b96b1553d5d01c8611561cc78a6102d65c1ef05c127ea16ec6/fonttools-4.69.1-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "1de071656a22f564cc1d2a4268120336478948ec361af9d14535fa8cf5a15975"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/ad/1c/c1d718db6265c5b8abbb3dc010d5fd387e4911c5b4258ccfa1f616804e6a/fonttools-4.69.1-cp315-cp315t-musllinux_1_2_aarch64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "ccf9f1afad6f0cf485f23322a100ece3c0bf12bd673d5ce9c007a2a0c766729f"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/39/3c/2f09629983cfd19fbc1365144da6744b0e5b4323781635d638fa18efba96/fonttools-4.69.1-cp315-cp315t-musllinux_1_2_x86_64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d8867ec31e3e6c35a877317414999243bb9d827fca44c6cc53dcfdffed1ad6d2"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/e7/50/1494495cfd09c02d3c5e008047ea26ae5a3f2b6c5f7e9a03020411d02552/fonttools-4.69.1-cp315-cp315t-win32.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "d8421685945c228b9e43634a017bec8912ee43408aef5cf0d419333e9aab03d5"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/5f/19/69ccf8e483762f8d62778d82b090128f052c1804b35054276dc47985a67c/fonttools-4.69.1-cp315-cp315t-win_amd64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "922bb6d9c8113f8320d111c1e7d138ce80d32d7aeb290e766a9ff8c3bfb966c1"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/4f/07/8c8da7e679df42213c77dad8c41d6f1ba7b605ad0e27ed88a8ab65aad7fb/fonttools-4.69.1-cp315-cp315t-win_arm64.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "4724852d6b2e613782286f247153f0a77bcb06c2a291b129400de582f208cb4d"
+            }
+          ]
+        },
+        {
+          "type": "distribution",
+          "url": "https://files.pythonhosted.org/packages/43/ef/3575cacafe63d7d78b639e815bb3637cd0a66c6365efc5aed636a92cdb12/fonttools-4.69.1-py3-none-any.whl",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835"
             }
           ]
         }
@@ -615,7 +864,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "fpdf2-11@2.9.0",
+      "bom-ref": "fpdf2-12@2.9.0",
       "name": "fpdf2",
       "version": "2.9.0",
       "purl": "pkg:pypi/fpdf2@2.9.0",
@@ -644,7 +893,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "h11-12@0.16.0",
+      "bom-ref": "h11-13@0.16.0",
       "name": "h11",
       "version": "0.16.0",
       "purl": "pkg:pypi/h11@0.16.0",
@@ -673,28 +922,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "idna-13@3.16",
+      "bom-ref": "idna-14@3.22",
       "name": "idna",
-      "version": "3.16",
-      "purl": "pkg:pypi/idna@3.16",
+      "version": "3.22",
+      "purl": "pkg:pypi/idna@3.22",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/1a/88/bcf9709822fe69d02c2a6a77956c98ce6ea8ca8767a9aadcedc7eb6a2390/idna-3.16.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/f4/93/83426e4c44739bb1a111a50d9bbb4a6153da9626b0a662a5abf646d95a02/idna-3.22.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "d7a6da03db833450fca25d2358ac9ff06cd624577a4aea3a596d5c0f77b8e03d"
+              "content": "136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/94/16/70255075a9859a0e3adb789b68ceb0e210dec03934245fd98d248226572f/idna-3.16-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/30/a7/caf58945e4b58d65a2e1600a58874c054186ed409c4ea39de423a0862dcb/idna-3.22-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "cc246e3a3f89580c3a951b5ad298ca4638078b2cdd4f115654332b5c26daded5"
+              "content": "31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4"
             }
           ]
         }
@@ -702,28 +951,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "joblib-14@1.5.3",
+      "bom-ref": "joblib-15@1.6.0",
       "name": "joblib",
-      "version": "1.5.3",
-      "purl": "pkg:pypi/joblib@1.5.3",
+      "version": "1.6.0",
+      "purl": "pkg:pypi/joblib@1.6.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/41/f2/d34e8b3a08a9cc79a50b2208a93dce981fe615b64d5a4d4abee421d898df/joblib-1.5.3.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/d5/1d/537ab090f302b838943a1b56497dd53059b9a9b46a074936470173a2e207/joblib-1.6.0.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "8561a3269e6801106863fd0d6d84bb737be9e7631e33aaed3fb9ce5953688da3"
+              "content": "2ccc96785b12046c08fd6d55839c12857831b54a3c1673ffadd2f04bfc4eda03"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/7b/91/984aca2ec129e2757d1e4e3c81c3fcda9d0f85b74670a094cc443d9ee949/joblib-1.5.3-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/18/53/84099323c2ec4be98d935f63c033ac4151ee83836ca1050ede3b3aadf155/joblib-1.6.0-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "5fc3c5039fc5ca8c0276333a188bbd59d6b7ab37fe6632daa76bc7f9ec18e713"
+              "content": "3dbbf9f6e4b592a2357b854608e980fe6390d131d7a82f011a377ef2ebef7aba"
             }
           ]
         }
@@ -731,28 +980,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "markdown-it-py-15@4.2.0",
+      "bom-ref": "markdown-it-py-16@4.3.0",
       "name": "markdown-it-py",
-      "version": "4.2.0",
-      "purl": "pkg:pypi/markdown-it-py@4.2.0",
+      "version": "4.3.0",
+      "purl": "pkg:pypi/markdown-it-py@4.3.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/06/ff/7841249c247aa650a76b9ee4bbaeae59370dc8bfd2f6c01f3630c35eb134/markdown_it_py-4.2.0.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/16/fc/cee2c45553c9a9bf77d8b0c391560c556d7ed756b1f0bb35eb5d48db09ea/markdown_it_py-4.3.0.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "04a21681d6fbb623de53f6f364d352309d4094dd4194040a10fd51833e418d49"
+              "content": "91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/b3/81/4da04ced5a082363ecfa159c010d200ecbd959ae410c10c0264a38cac0f5/markdown_it_py-4.2.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a"
+              "content": "7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa"
             }
           ]
         }
@@ -760,7 +1009,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "mdurl-16@0.1.2",
+      "bom-ref": "mdurl-17@0.1.2",
       "name": "mdurl",
       "version": "0.1.2",
       "purl": "pkg:pypi/mdurl@0.1.2",
@@ -789,7 +1038,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "numpy-17@2.5.5",
+      "bom-ref": "numpy-18@2.5.5",
       "name": "numpy",
       "version": "2.5.5",
       "purl": "pkg:pypi/numpy@2.5.5",
@@ -1458,7 +1707,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "openpyxl-18@3.1.5",
+      "bom-ref": "openpyxl-19@3.1.5",
       "name": "openpyxl",
       "version": "3.1.5",
       "purl": "pkg:pypi/openpyxl@3.1.5",
@@ -1487,28 +1736,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "opentelemetry-api-19@1.45.2",
+      "bom-ref": "opentelemetry-api-20@1.46.1",
       "name": "opentelemetry-api",
-      "version": "1.45.2",
-      "purl": "pkg:pypi/opentelemetry-api@1.45.2",
+      "version": "1.46.1",
+      "purl": "pkg:pypi/opentelemetry-api@1.46.1",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/19/14/cf3a6b6448849656e1e5f4e2101f3988dc6789724050096aba1bc5ccf592/opentelemetry_api-1.45.2.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/7d/b0/99de1d44362c8cafb4ea383f28274fd5af2c06ca538983c912e1f9a6ec67/opentelemetry_api-1.46.1.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4"
+              "content": "070965952c8c5c5fe4784b19c1a413aaa9d4f9e0651bc3cbac4aa8a74888acd9"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/a9/2d/610db864d7513158cebb8f36cc88e67e73bd6c7aa1905ef18d89e1281c81/opentelemetry_api-1.45.2-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/f1/f0/20152aa78eaed1f3546b5ab5694084370244c562f930f74c4ad8a31170dd/opentelemetry_api-1.46.1-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34"
+              "content": "d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5"
             }
           ]
         }
@@ -1516,7 +1765,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "pandas-20@3.1.2",
+      "bom-ref": "pandas-21@3.1.2",
       "name": "pandas",
       "version": "3.1.2",
       "purl": "pkg:pypi/pandas@3.1.2",
@@ -2025,7 +2274,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "pillow-21@13.0.0",
+      "bom-ref": "pillow-22@13.0.0",
       "name": "pillow",
       "version": "13.0.0",
       "purl": "pkg:pypi/pillow@13.0.0",
@@ -2724,7 +2973,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "pyarrow-22@26.0.1",
+      "bom-ref": "pyarrow-23@26.0.1",
       "name": "pyarrow",
       "version": "26.0.1",
       "purl": "pkg:pypi/pyarrow@26.0.1",
@@ -3163,7 +3412,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "pydantic-23@2.14.4",
+      "bom-ref": "pydantic-24@2.14.4",
       "name": "pydantic",
       "version": "2.14.4",
       "purl": "pkg:pypi/pydantic@2.14.4",
@@ -3192,7 +3441,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "pydantic-core-24@2.50.5",
+      "bom-ref": "pydantic-core-25@2.50.5",
       "name": "pydantic-core",
       "version": "2.50.5",
       "purl": "pkg:pypi/pydantic-core@2.50.5",
@@ -4191,28 +4440,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "pygments-25@2.20.0",
+      "bom-ref": "pygments-26@2.21.0",
       "name": "pygments",
-      "version": "2.20.0",
-      "purl": "pkg:pypi/pygments@2.20.0",
+      "version": "2.21.0",
+      "purl": "pkg:pypi/pygments@2.21.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/c3/b2/bc9c9196916376152d655522fdcebac55e66de6603a76a02bca1b6414f6c/pygments-2.20.0.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "6757cd03768053ff99f3039c1a36d6c0aa0b263438fcab17520b30a303a82b5f"
+              "content": "610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/f4/7e/a72dd26f3b0f4f2bf1dd8923c85f7ceb43172af56d63c7383eb62b332364/pygments-2.20.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "81a9e26dd42fd28a23a2d169d86d7ac03b46e2f8b59ed4698fb4785f946d0176"
+              "content": "2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9"
             }
           ]
         }
@@ -4220,7 +4469,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "pyjwt-26@2.15.1",
+      "bom-ref": "pyjwt-27@2.15.1",
       "name": "pyjwt",
       "version": "2.15.1",
       "purl": "pkg:pypi/pyjwt@2.15.1",
@@ -4249,7 +4498,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "python-dateutil-27@2.9.0.post0",
+      "bom-ref": "python-dateutil-28@2.9.0.post0",
       "name": "python-dateutil",
       "version": "2.9.0.post0",
       "purl": "pkg:pypi/python-dateutil@2.9.0.post0",
@@ -4278,7 +4527,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "python-dotenv-28@1.2.4",
+      "bom-ref": "python-dotenv-29@1.2.4",
       "name": "python-dotenv",
       "version": "1.2.4",
       "purl": "pkg:pypi/python-dotenv@1.2.4",
@@ -4307,7 +4556,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "python-multipart-29@0.0.34",
+      "bom-ref": "python-multipart-30@0.0.34",
       "name": "python-multipart",
       "version": "0.0.34",
       "purl": "pkg:pypi/python-multipart@0.0.34",
@@ -4336,7 +4585,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "pyyaml-30@6.0.4",
+      "bom-ref": "pyyaml-31@6.0.4",
       "name": "pyyaml",
       "version": "6.0.4",
       "purl": "pkg:pypi/pyyaml@6.0.4",
@@ -4915,7 +5164,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "rich-31@15.0.0",
+      "bom-ref": "rich-32@15.0.0",
       "name": "rich",
       "version": "15.0.0",
       "purl": "pkg:pypi/rich@15.0.0",
@@ -4944,7 +5193,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "scikit-learn-32@1.8.0",
+      "bom-ref": "scikit-learn-33@1.8.0",
       "name": "scikit-learn",
       "version": "1.8.0",
       "purl": "pkg:pypi/scikit-learn@1.8.0",
@@ -5263,7 +5512,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "scipy-33@1.18.1",
+      "bom-ref": "scipy-34@1.18.1",
       "name": "scipy",
       "version": "1.18.1",
       "purl": "pkg:pypi/scipy@1.18.1",
@@ -5882,7 +6131,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "setuptools-34@84.2.1",
+      "bom-ref": "setuptools-35@84.2.1",
       "name": "setuptools",
       "version": "84.2.1",
       "purl": "pkg:pypi/setuptools@84.2.1",
@@ -5917,7 +6166,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "shellingham-35@1.5.4",
+      "bom-ref": "shellingham-36@1.5.4",
       "name": "shellingham",
       "version": "1.5.4",
       "purl": "pkg:pypi/shellingham@1.5.4",
@@ -5946,7 +6195,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "six-36@1.17.0",
+      "bom-ref": "six-37@1.17.0",
       "name": "six",
       "version": "1.17.0",
       "purl": "pkg:pypi/six@1.17.0",
@@ -5975,7 +6224,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "sqlalchemy-37@2.1.10",
+      "bom-ref": "sqlalchemy-38@2.1.10",
       "name": "sqlalchemy",
       "version": "2.1.10",
       "purl": "pkg:pypi/sqlalchemy@2.1.10",
@@ -6604,7 +6853,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "starlette-38@1.10.0",
+      "bom-ref": "starlette-39@1.10.0",
       "name": "starlette",
       "version": "1.10.0",
       "purl": "pkg:pypi/starlette@1.10.0",
@@ -6633,28 +6882,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "threadpoolctl-39@3.6.0",
+      "bom-ref": "threadpoolctl-40@3.8.0",
       "name": "threadpoolctl",
-      "version": "3.6.0",
-      "purl": "pkg:pypi/threadpoolctl@3.6.0",
+      "version": "3.8.0",
+      "purl": "pkg:pypi/threadpoolctl@3.8.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/b7/4d/08c89e34946fce2aec4fbb45c9016efd5f4d7f24af8e5d93296e935631d8/threadpoolctl-3.6.0.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/56/97/b4748951a683e369513691c8eea33d100298d556308dcb0ab66b132a67f0/threadpoolctl-3.8.0.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "8ab8b4aa3491d812b623328249fab5302a68d2d71745c8a4c719a2fcaba9f44e"
+              "content": "01080674ad7ac6182429c918a79de92da789bb448acc02fc0b620b1abd6b6137"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/32/d5/f9a850d79b0851d1d4ef6456097579a9005b31fea68726a4ae5f2d82ddd9/threadpoolctl-3.6.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/54/1b/831f2de4840a25db1dd7b1afea433ccafe6bb10aca07e13264f2079462d0/threadpoolctl-3.8.0-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "43a0b8fd5a2928500110039e43a5eed8480b918967083ea48dc3ab9f13c4a7fb"
+              "content": "f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da"
             }
           ]
         }
@@ -6662,7 +6911,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "typer-40@0.29.3",
+      "bom-ref": "typer-41@0.29.3",
       "name": "typer",
       "version": "0.29.3",
       "purl": "pkg:pypi/typer@0.29.3",
@@ -6691,7 +6940,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "typing-extensions-41@4.16.0",
+      "bom-ref": "typing-extensions-42@4.16.0",
       "name": "typing-extensions",
       "version": "4.16.0",
       "purl": "pkg:pypi/typing-extensions@4.16.0",
@@ -6720,7 +6969,7 @@
     },
     {
       "type": "library",
-      "bom-ref": "typing-inspection-42@0.4.5",
+      "bom-ref": "typing-inspection-43@0.4.5",
       "name": "typing-inspection",
       "version": "0.4.5",
       "purl": "pkg:pypi/typing-inspection@0.4.5",
@@ -6749,28 +6998,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "tzdata-43@2026.2",
+      "bom-ref": "tzdata-44@2026.6",
       "name": "tzdata",
-      "version": "2026.2",
-      "purl": "pkg:pypi/tzdata@2026.2",
+      "version": "2026.6",
+      "purl": "pkg:pypi/tzdata@2026.6",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/ba/19/1b9b0e29f30c6d35cb345486df41110984ea67ae69dddbc0e8a100999493/tzdata-2026.2.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/7a/29/6a1391d31cd00ff9e927215a224a880e1e84e826b64ba80a499e51c074d8/tzdata-2026.6.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "9173fde7d80d9018e02a662e168e5a2d04f87c41ea174b139fbef642eda62d10"
+              "content": "85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/ce/e4/dccd7f47c4b64213ac01ef921a1337ee6e30e8c6466046018326977efd95/tzdata-2026.2-py2.py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/0a/66/9a06c2227fedfd4919f0eaaa8b94377d9730882a7e4f95823c9a331ab5e1/tzdata-2026.6-py2.py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "bbe9af844f658da81a5f95019480da3a89415801f6cc966806612cc7169bffe7"
+              "content": "0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec"
             }
           ]
         }
@@ -6784,28 +7033,28 @@
     },
     {
       "type": "library",
-      "bom-ref": "uvicorn-44@0.55.0",
+      "bom-ref": "uvicorn-45@0.56.0",
       "name": "uvicorn",
-      "version": "0.55.0",
-      "purl": "pkg:pypi/uvicorn@0.55.0",
+      "version": "0.56.0",
+      "purl": "pkg:pypi/uvicorn@0.56.0",
       "externalReferences": [
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/60/32/ed1b49f4eca183639f1048bc48494c8e24386c865dce1357cd108d5871ea/uvicorn-0.55.0.tar.gz",
+          "url": "https://files.pythonhosted.org/packages/b5/ed/e5edf642fd8ce51f4695d71ce6ac8a3396bf04ddc0c58fa1e88979096117/uvicorn-0.56.0.tar.gz",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "b65ae5f0f30cdcbc26a104b93d7d19723aa5f46fec3915a6c247d5795449331c"
+              "content": "060a22a20146effda0dc29a84b500504a5645f357b796f2e53c075b39c3ca440"
             }
           ]
         },
         {
           "type": "distribution",
-          "url": "https://files.pythonhosted.org/packages/d2/05/3f8e143f2180eb21ed5e28b3c319143960c797c68852744c4d9116480928/uvicorn-0.55.0-py3-none-any.whl",
+          "url": "https://files.pythonhosted.org/packages/89/03/e02c59c64b5e225d7a277e10586ac3e60ddb3c9ee839ce201313520d914a/uvicorn-0.56.0-py3-none-any.whl",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "bee604c5af6e15fb0584913c632b222c09db1048c26fc05053203207c4b9e37d"
+              "content": "978b4f27e7959078085df9213cc290aa1e3eb03de47dbee9dc3522dbd861827d"
             }
           ]
         }
@@ -6814,241 +7063,247 @@
   ],
   "dependencies": [
     {
-      "ref": "annotated-doc-2@0.0.4"
+      "ref": "annotated-doc-2@0.0.7"
     },
     {
-      "ref": "annotated-types-3@0.7.0"
+      "ref": "annotated-types-3@0.8.0"
     },
     {
-      "ref": "anyio-4@4.14.2",
+      "ref": "anyio-4@4.16.0",
       "dependsOn": [
-        "idna-13@3.16",
-        "typing-extensions-41@4.16.0"
+        "idna-14@3.22",
+        "typing-extensions-42@4.16.0"
       ]
     },
     {
       "ref": "click-5@8.5.1"
     },
     {
-      "ref": "colorama-6@0.4.6"
+      "ref": "cloudpickle-6@3.1.3"
     },
     {
-      "ref": "diffprivlib-7@0.6.6",
+      "ref": "colorama-7@0.4.6"
+    },
+    {
+      "ref": "diffprivlib-8@0.6.6",
       "dependsOn": [
-        "joblib-14@1.5.3",
-        "numpy-17@2.5.5",
-        "scikit-learn-32@1.8.0",
-        "scipy-33@1.18.1",
-        "setuptools-34@84.2.1"
+        "joblib-15@1.6.0",
+        "numpy-18@2.5.5",
+        "scikit-learn-33@1.8.0",
+        "scipy-34@1.18.1",
+        "setuptools-35@84.2.1"
       ]
     },
     {
-      "ref": "et-xmlfile-8@2.0.0"
+      "ref": "et-xmlfile-9@2.0.0"
     },
     {
-      "ref": "fastapi-9@0.165.2",
+      "ref": "fastapi-10@0.168.0",
       "dependsOn": [
-        "annotated-doc-2@0.0.4",
-        "anyio-4@4.14.2",
-        "opentelemetry-api-19@1.45.2",
-        "pydantic-23@2.14.4",
-        "starlette-38@1.10.0",
-        "typing-extensions-41@4.16.0",
-        "typing-inspection-42@0.4.5"
+        "annotated-doc-2@0.0.7",
+        "anyio-4@4.16.0",
+        "opentelemetry-api-20@1.46.1",
+        "pydantic-24@2.14.4",
+        "starlette-39@1.10.0",
+        "typing-extensions-42@4.16.0",
+        "typing-inspection-43@0.4.5"
       ]
     },
     {
-      "ref": "fonttools-10@4.63.0"
+      "ref": "fonttools-11@4.69.1"
     },
     {
-      "ref": "fpdf2-11@2.9.0",
+      "ref": "fpdf2-12@2.9.0",
       "dependsOn": [
-        "fonttools-10@4.63.0",
-        "pillow-21@13.0.0"
+        "fonttools-11@4.69.1",
+        "pillow-22@13.0.0"
       ]
     },
     {
-      "ref": "h11-12@0.16.0"
+      "ref": "h11-13@0.16.0"
     },
     {
-      "ref": "idna-13@3.16"
+      "ref": "idna-14@3.22"
     },
     {
-      "ref": "joblib-14@1.5.3"
-    },
-    {
-      "ref": "markdown-it-py-15@4.2.0",
+      "ref": "joblib-15@1.6.0",
       "dependsOn": [
-        "mdurl-16@0.1.2"
+        "cloudpickle-6@3.1.3"
       ]
     },
     {
-      "ref": "mdurl-16@0.1.2"
+      "ref": "markdown-it-py-16@4.3.0",
+      "dependsOn": [
+        "mdurl-17@0.1.2"
+      ]
     },
     {
-      "ref": "numpy-17@2.5.5"
+      "ref": "mdurl-17@0.1.2"
+    },
+    {
+      "ref": "numpy-18@2.5.5"
     },
     {
       "ref": "open-pets-1@2.1.1",
       "dependsOn": [
         "click-5@8.5.1",
-        "diffprivlib-7@0.6.6",
-        "fastapi-9@0.165.2",
-        "fpdf2-11@2.9.0",
-        "numpy-17@2.5.5",
-        "openpyxl-18@3.1.5",
-        "pandas-20@3.1.2",
-        "pyarrow-22@26.0.1",
-        "pydantic-23@2.14.4",
-        "pyjwt-26@2.15.1",
-        "python-dotenv-28@1.2.4",
-        "python-multipart-29@0.0.34",
-        "pyyaml-30@6.0.4",
-        "rich-31@15.0.0",
-        "scikit-learn-32@1.8.0",
-        "scipy-33@1.18.1",
-        "sqlalchemy-37@2.1.10",
-        "starlette-38@1.10.0",
-        "typer-40@0.29.3",
-        "uvicorn-44@0.55.0"
+        "diffprivlib-8@0.6.6",
+        "fastapi-10@0.168.0",
+        "fpdf2-12@2.9.0",
+        "numpy-18@2.5.5",
+        "openpyxl-19@3.1.5",
+        "pandas-21@3.1.2",
+        "pyarrow-23@26.0.1",
+        "pydantic-24@2.14.4",
+        "pyjwt-27@2.15.1",
+        "python-dotenv-29@1.2.4",
+        "python-multipart-30@0.0.34",
+        "pyyaml-31@6.0.4",
+        "rich-32@15.0.0",
+        "scikit-learn-33@1.8.0",
+        "scipy-34@1.18.1",
+        "sqlalchemy-38@2.1.10",
+        "starlette-39@1.10.0",
+        "typer-41@0.29.3",
+        "uvicorn-45@0.56.0"
       ]
     },
     {
-      "ref": "openpyxl-18@3.1.5",
+      "ref": "openpyxl-19@3.1.5",
       "dependsOn": [
-        "et-xmlfile-8@2.0.0"
+        "et-xmlfile-9@2.0.0"
       ]
     },
     {
-      "ref": "opentelemetry-api-19@1.45.2",
+      "ref": "opentelemetry-api-20@1.46.1",
       "dependsOn": [
-        "typing-extensions-41@4.16.0"
+        "typing-extensions-42@4.16.0"
       ]
     },
     {
-      "ref": "pandas-20@3.1.2",
+      "ref": "pandas-21@3.1.2",
       "dependsOn": [
-        "numpy-17@2.5.5",
-        "python-dateutil-27@2.9.0.post0",
-        "tzdata-43@2026.2"
+        "numpy-18@2.5.5",
+        "python-dateutil-28@2.9.0.post0",
+        "tzdata-44@2026.6"
       ]
     },
     {
-      "ref": "pillow-21@13.0.0"
+      "ref": "pillow-22@13.0.0"
     },
     {
-      "ref": "pyarrow-22@26.0.1"
+      "ref": "pyarrow-23@26.0.1"
     },
     {
-      "ref": "pydantic-23@2.14.4",
+      "ref": "pydantic-24@2.14.4",
       "dependsOn": [
-        "annotated-types-3@0.7.0",
-        "pydantic-core-24@2.50.5",
-        "typing-extensions-41@4.16.0",
-        "typing-inspection-42@0.4.5"
+        "annotated-types-3@0.8.0",
+        "pydantic-core-25@2.50.5",
+        "typing-extensions-42@4.16.0",
+        "typing-inspection-43@0.4.5"
       ]
     },
     {
-      "ref": "pydantic-core-24@2.50.5",
+      "ref": "pydantic-core-25@2.50.5",
       "dependsOn": [
-        "typing-extensions-41@4.16.0"
+        "typing-extensions-42@4.16.0"
       ]
     },
     {
-      "ref": "pygments-25@2.20.0"
+      "ref": "pygments-26@2.21.0"
     },
     {
-      "ref": "pyjwt-26@2.15.1"
+      "ref": "pyjwt-27@2.15.1"
     },
     {
-      "ref": "python-dateutil-27@2.9.0.post0",
+      "ref": "python-dateutil-28@2.9.0.post0",
       "dependsOn": [
-        "six-36@1.17.0"
+        "six-37@1.17.0"
       ]
     },
     {
-      "ref": "python-dotenv-28@1.2.4"
+      "ref": "python-dotenv-29@1.2.4"
     },
     {
-      "ref": "python-multipart-29@0.0.34"
+      "ref": "python-multipart-30@0.0.34"
     },
     {
-      "ref": "pyyaml-30@6.0.4"
+      "ref": "pyyaml-31@6.0.4"
     },
     {
-      "ref": "rich-31@15.0.0",
+      "ref": "rich-32@15.0.0",
       "dependsOn": [
-        "markdown-it-py-15@4.2.0",
-        "pygments-25@2.20.0"
+        "markdown-it-py-16@4.3.0",
+        "pygments-26@2.21.0"
       ]
     },
     {
-      "ref": "scikit-learn-32@1.8.0",
+      "ref": "scikit-learn-33@1.8.0",
       "dependsOn": [
-        "joblib-14@1.5.3",
-        "numpy-17@2.5.5",
-        "scipy-33@1.18.1",
-        "threadpoolctl-39@3.6.0"
+        "joblib-15@1.6.0",
+        "numpy-18@2.5.5",
+        "scipy-34@1.18.1",
+        "threadpoolctl-40@3.8.0"
       ]
     },
     {
-      "ref": "scipy-33@1.18.1",
+      "ref": "scipy-34@1.18.1",
       "dependsOn": [
-        "numpy-17@2.5.5"
+        "numpy-18@2.5.5"
       ]
     },
     {
-      "ref": "setuptools-34@84.2.1"
+      "ref": "setuptools-35@84.2.1"
     },
     {
-      "ref": "shellingham-35@1.5.4"
+      "ref": "shellingham-36@1.5.4"
     },
     {
-      "ref": "six-36@1.17.0"
+      "ref": "six-37@1.17.0"
     },
     {
-      "ref": "sqlalchemy-37@2.1.10",
+      "ref": "sqlalchemy-38@2.1.10",
       "dependsOn": [
-        "typing-extensions-41@4.16.0"
+        "typing-extensions-42@4.16.0"
       ]
     },
     {
-      "ref": "starlette-38@1.10.0",
+      "ref": "starlette-39@1.10.0",
       "dependsOn": [
-        "anyio-4@4.14.2",
-        "typing-extensions-41@4.16.0"
+        "anyio-4@4.16.0",
+        "typing-extensions-42@4.16.0"
       ]
     },
     {
-      "ref": "threadpoolctl-39@3.6.0"
+      "ref": "threadpoolctl-40@3.8.0"
     },
     {
-      "ref": "typer-40@0.29.3",
+      "ref": "typer-41@0.29.3",
       "dependsOn": [
-        "annotated-doc-2@0.0.4",
-        "colorama-6@0.4.6",
-        "pydantic-23@2.14.4",
-        "rich-31@15.0.0",
-        "shellingham-35@1.5.4"
+        "annotated-doc-2@0.0.7",
+        "colorama-7@0.4.6",
+        "pydantic-24@2.14.4",
+        "rich-32@15.0.0",
+        "shellingham-36@1.5.4"
       ]
     },
     {
-      "ref": "typing-extensions-41@4.16.0"
+      "ref": "typing-extensions-42@4.16.0"
     },
     {
-      "ref": "typing-inspection-42@0.4.5",
+      "ref": "typing-inspection-43@0.4.5",
       "dependsOn": [
-        "typing-extensions-41@4.16.0"
+        "typing-extensions-42@4.16.0"
       ]
     },
     {
-      "ref": "tzdata-43@2026.2"
+      "ref": "tzdata-44@2026.6"
     },
     {
-      "ref": "uvicorn-44@0.55.0",
+      "ref": "uvicorn-45@0.56.0",
       "dependsOn": [
         "click-5@8.5.1",
-        "h11-12@0.16.0"
+        "h11-13@0.16.0"
       ]
     }
   ]
