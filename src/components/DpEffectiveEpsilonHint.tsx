@@ -5,10 +5,10 @@
  */
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { formatEpsilonForDisplay, type DpEffectiveEpsilonItem } from '../utils/complianceReport';
+import { formatDpEffectiveEpsilon, formatEpsilonForDisplay, type DpEffectiveEpsilonItem } from '../utils/complianceReport';
 
 const describeDpEffectiveEpsilonItem = (item: DpEffectiveEpsilonItem): string =>
-    `${item.column}：ε ${formatEpsilonForDisplay(item.epsilon)} → 有效 ε 約 ${Number(item.effectiveEpsilon.toFixed(1))}`;
+    `${item.column}：ε ${formatEpsilonForDisplay(item.epsilon)} → 有效 ε 約 ${formatDpEffectiveEpsilon(item.effectiveEpsilon)}`;
 
 export const DpEffectiveEpsilonHint: React.FC<{ items: DpEffectiveEpsilonItem[] | null | undefined; color?: string }> = ({ items, color }) => {
     const { t: translate } = useTranslation();
