@@ -3,6 +3,7 @@
 三種攻擊（指認性／連結性／推斷性）共用同一回傳契約：
     (S_ori, S_ctrl, S_base) ＝ (主要攻擊成功率, 控制攻擊成功率, 基準攻擊成功率)
 規格的風險公式 max(0, (S_ori − max(S_ctrl, S_base)) / (1 − max(S_ctrl, S_base)))
+（算出 0 但 S_ori 高於 S_ctrl 時改用 (S_ori − S_ctrl)/(1 − S_ctrl)，見 formula.risk_score）
 由 AttackAssessor 統一套用，攻擊本身不需要知道公式。
 
 各攻擊所需的額外參數不同（n_iter／n_subset／sensitive_col），故介面只約定

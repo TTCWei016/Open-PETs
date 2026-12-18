@@ -51,6 +51,13 @@ class AttackReport(BaseModel):
     singling_out_risk: float
     linkability_risk: float
     inference_risk: float
+    # 各攻擊在幾輪中「主要攻擊未優於控制組」（S_ori ≤ S_ctrl，formula.has_no_excess）。
+    # 這種輪次風險以 0 計；如實揭露，供報告提示讀者該項的 0 是因為攻擊沒贏過控制組，
+    # 而非另有原因。（S_ori 高於 S_ctrl 但被基準攻擊壓低者，風險改用原式，不在此列。）
+    # 輪數上限為 n_repeats；未執行或降級者為 0。
+    singling_out_no_excess_rounds: int = 0
+    linkability_no_excess_rounds: int = 0
+    inference_no_excess_rounds: int = 0
     # 本次實際進入評估的資料筆數（全份評估，不抽樣）
     sample_size: int
     # 連結性實際評估筆數（0＝未執行）；如實揭露跑了幾筆。

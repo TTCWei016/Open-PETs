@@ -49,6 +49,108 @@ def test_attack_report_structure(sample_df):
     assert not hasattr(report, "cap_after")
 
 
+class _FixedAttack:
+    """固定回傳 (S_ori, S_ctrl, S_base) 的假攻擊；連結性另帶評估筆數。"""
+
+    def __init__(self, rates, with_count=False):
+        self._rates = rates
+        self._with_count = with_count
+
+    def run(self, *args, **kwargs):
+        return (*self._rates, 10) if self._with_count else self._rates
+
+
+def _assessor_with_fixed_rates(singling, linkability, inference, **kw):
+    assessor = _make_assessor(
+        ["年齡", "地區", "職業", "婚姻狀況"], ["疾病"], n_iter=5, **kw
+    )
+    assessor._singling_out = _FixedAttack(singling)
+    assessor._linkability = _FixedAttack(linkability, with_count=True)
+    assessor._inference = _FixedAttack(inference)
+    return assessor
+
+
+@pytest.mark.parametrize(
+    ("s_ori", "s_ctrl", "s_base", "expected"),
+    [
+        # 主式（max）為正 → 照主式，S_base 較高時仍受其保護
+        (0.6, 0.2, 0.5, 0.1 / 0.5),
+        (0.4, 0.1, 0.3, 0.1 / 0.7),
+        (0.4, 0.3, 0.1, 0.1 / 0.7),
+        (0.05, 0.0, 0.0, 0.05),
+        # 主式算出 0，但 S_ori 高於 S_ctrl（被 S_base 壓成 0）→ 改用原式
+        (0.4, 0.1, 0.5, 0.3 / 0.9),  # S_ori < S_base
+        (0.4, 0.1, 0.4, 0.3 / 0.9),  # S_ori == S_base
+        # S_ori 不高於 S_ctrl → 仍為 0
+        (0.2, 0.3, 0.1, 0.0),
+        (0.3, 0.3, 0.1, 0.0),
+        (0.1, 0.3, 0.2, 0.0),
+        (0.0, 0.0, 0.0, 0.0),
+    ],
+)
+def test_risk_score_falls_back_to_ctrl_formula_when_zeroed_by_base(s_ori, s_ctrl, s_base, expected):
+    """主式算出 0 但 S_ori 高於 S_ctrl 時改用原式 (S_ori − S_ctrl)/(1 − S_ctrl)。"""
+    from app.engines.risk.formula import risk_score
+
+    assert risk_score(s_ori, s_ctrl, s_base) == pytest.approx(expected, abs=1e-6)
+
+
+def test_has_no_excess_means_not_above_ctrl():
+    """has_no_excess 成立 ⇔ risk_score 為 0 ⇔ S_ori 不高於 S_ctrl。"""
+    from app.engines.risk.formula import has_no_excess, risk_score
+
+    cases = [
+        (0.2, 0.3, 0.1, True),  # S_ori < S_ctrl
+        (0.3, 0.3, 0.1, True),  # 相等
+        (0.1, 0.3, 0.2, True),
+        (0.0, 0.0, 0.0, True),
+        (0.4, 0.1, 0.5, False),  # 被 S_base 壓成 0 → 改用原式，有風險
+        (0.5, 0.3, 0.1, False),
+        (0.6, 0.2, 0.5, False),
+    ]
+    for ori, ctrl, base, expected in cases:
+        assert has_no_excess(ori, ctrl, base) is expected
+        assert (risk_score(ori, ctrl, base) == 0.0) is expected
+
+
+def test_no_excess_rounds_only_count_not_above_ctrl(sample_df):
+    """逐輪回報「主要攻擊未優於控制組」的輪數；被 S_base 壓成 0 但高於 S_ctrl 者改用原式，不計入。"""
+    report = _assessor_with_fixed_rates(
+        singling=(0.2, 0.3, 0.1),  # S_ori < S_ctrl → 0
+        linkability=(0.5, 0.3, 0.1),  # 贏過控制組 → 有風險
+        inference=(0.4, 0.1, 0.5),  # 贏過控制組、被 S_base 壓成 0 → 改用原式，有風險
+    ).run(sample_df)
+
+    assert report.singling_out_risk == 0.0
+    assert report.linkability_risk > 0.0
+    assert report.inference_risk == pytest.approx(0.3 / 0.9, abs=1e-4)
+    assert report.singling_out_no_excess_rounds == 1
+    assert report.linkability_no_excess_rounds == 0
+    assert report.inference_no_excess_rounds == 0
+
+
+def test_no_excess_rounds_counts_each_round(sample_df):
+    """多輪：每輪各自判斷，輪數逐輪累計。"""
+    report = _assessor_with_fixed_rates(
+        singling=(0.3, 0.3, 0.1),  # 與控制組相等 → 0，每輪皆計
+        linkability=(0.2, 0.3, 0.1),  # 低於控制組 → 0，每輪皆計
+        inference=(0.5, 0.3, 0.1),  # 贏過控制組
+        n_repeats=3,
+    ).run(sample_df)
+
+    assert report.singling_out_no_excess_rounds == 3
+    assert report.linkability_no_excess_rounds == 3
+    assert report.inference_no_excess_rounds == 0
+
+
+def test_no_excess_rounds_default_zero_when_degraded(sample_df):
+    """降級報告不回報輪數（維持 0），避免與「無法評估」混淆。"""
+    report = _make_assessor([], ["疾病"]).run(sample_df)
+    assert report.singling_out_no_excess_rounds == 0
+    assert report.linkability_no_excess_rounds == 0
+    assert report.inference_no_excess_rounds == 0
+
+
 def test_qi_empty_degrade(sample_df):
     """QI 為空 → 三指標降級 -1.0 並附警告。"""
     report = _make_assessor([], ["疾病"]).run(sample_df)

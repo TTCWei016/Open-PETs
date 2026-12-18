@@ -19,7 +19,7 @@ from .validation import RiskInputValidator, check_inference_feasible, check_scal
 from .splitter import RepeatedSplitter
 from .attacks import SinglingOutAttack, LinkabilityAttack, InferenceAttack
 from .deid_bridge import DeidBridge
-from .formula import risk_score
+from .formula import has_no_excess, risk_score
 from .uniqueness import unique_record_ratio
 
 
@@ -201,6 +201,10 @@ class AttackAssessor:
         link_evaluated_list = []
         unique_ratios: list[float] = []
         unique_cols: list[str] = []
+        # 「主要攻擊未優於控制組」（S_ori ≤ S_ctrl，見 formula.has_no_excess）的輪數；該輪風險以 0 計，如實回報供前端提示
+        so_no_excess = 0
+        link_no_excess = 0
+        inf_no_excess = 0
         inf_block_note = ""
         for ori, ctrl in round_pairs:
             check_cancelled()  # ★ TTC 2026-10-31：每輪、每個攻擊之間可取消
@@ -223,6 +227,7 @@ class AttackAssessor:
                 syn, ori, ctrl, qi_cols, n_iter=self.n_iter, rng=rng
             )
             so_scores.append(risk_score(s_ori, s_ctrl, s_base))
+            so_no_excess += int(has_no_excess(s_ori, s_ctrl, s_base))
 
             check_cancelled()
             if run_linkability:
@@ -238,6 +243,7 @@ class AttackAssessor:
                     cols_B=self.link_cols_b,
                 )
                 link_scores.append(risk_score(sl_ori, sl_ctrl, sl_base))
+                link_no_excess += int(has_no_excess(sl_ori, sl_ctrl, sl_base))
                 link_evaluated_list.append(n_evaluated)
 
             # 推斷性以敏感欄為分類目標，目標欄位須是可列舉的類別；相異值數量接近筆數
@@ -251,6 +257,7 @@ class AttackAssessor:
                     syn, ori, ctrl, qi_cols, s_col, rng=rng
                 )
                 inf_scores.append(risk_score(sinf_ori, sinf_ctrl, sinf_base))
+                inf_no_excess += int(has_no_excess(sinf_ori, sinf_ctrl, sinf_base))
 
         risk_so = sum(so_scores) / len(so_scores)
         # 任一輪判定不可執行，整項即不成立——已收集到的輪次不足以代表整次評估
@@ -302,6 +309,10 @@ class AttackAssessor:
             singling_out_risk=round(risk_so, 4),
             linkability_risk=round(risk_link, 4),
             inference_risk=round(risk_inf, 4),
+            singling_out_no_excess_rounds=so_no_excess,
+            linkability_no_excess_rounds=link_no_excess if run_linkability else 0,
+            # 推斷性整項降級（-1.0）時不回報輪數，避免與「無法評估」混淆
+            inference_no_excess_rounds=0 if inf_block_note else inf_no_excess,
             sample_size=sample_size,
             linkability_evaluated=link_evaluated,
             unique_record_ratio=avg_unique,

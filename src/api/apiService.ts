@@ -379,6 +379,10 @@ export interface AttackReport {
   singling_out_risk: number;
   linkability_risk: number;
   inference_risk: number;
+  // 各攻擊有幾輪「主要攻擊未優於控制組」（S_ori ≤ S_ctrl，該輪風險以 0 計）；舊版後端不回傳
+  singling_out_no_excess_rounds?: number;
+  linkability_no_excess_rounds?: number;
+  inference_no_excess_rounds?: number;
   sample_size: number;
   linkability_evaluated: number;
   n_repeats: number;

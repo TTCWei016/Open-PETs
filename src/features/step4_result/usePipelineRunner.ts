@@ -814,7 +814,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                         dpDefaultDelta: globalTargetDeltaValue,
                         riskAttackParams: effectiveRiskAttackParams,
                         attackRisks: attackReportResult
-                            ? { singling: generatedSimulationMetricsObject.singling.risk, linkability: generatedSimulationMetricsObject.linkability.risk, inference: generatedSimulationMetricsObject.inference.risk }
+                            ? { singling: generatedSimulationMetricsObject.singling.risk, linkability: generatedSimulationMetricsObject.linkability.risk, inference: generatedSimulationMetricsObject.inference.risk, noExcess: generatedSimulationMetricsObject.noExcess ?? null }
                             : null,
                         capReport: riskAssessmentResult.capReport,
                         suppressionRatePercent: currentPrivacyModeTypeStr === 'k-anonymity' ? (finalApiReportData as KAnonymityQualityReport | null)?.suppression_rate_percent : null,
