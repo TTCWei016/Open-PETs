@@ -12,7 +12,7 @@ const report = (overrides: Partial<AttackReport> = {}): AttackReport => ({
     processing_config: null, message: '', ...overrides
 });
 
-describe('主要攻擊未優於控制組或亂猜基準（S_ori ≤ max(S_ctrl, S_base)）提示', () => {
+describe('主要攻擊未優於控制組（S_ori ≤ S_ctrl）提示', () => {
     it('沒有報告時回 null；舊版後端不回傳欄位時視為 0 輪', () => {
         expect(extractNoExcess(null)).toBeNull();
         expect(extractNoExcess(report())).toEqual({
@@ -30,9 +30,9 @@ describe('主要攻擊未優於控制組或亂猜基準（S_ori ≤ max(S_ctrl, 
     });
 
     it('全部輪次發生 → 風險已以 0 計；部分輪次 → 註明輪數；沒發生 → 不顯示', () => {
-        expect(describeNoExcess({ below: 1, rounds: 1 }, translate)).toBe('主要攻擊未優於控制組或亂猜基準，風險已以 0 計');
-        expect(describeNoExcess({ below: 3, rounds: 3 }, translate)).toBe('主要攻擊未優於控制組或亂猜基準，風險已以 0 計');
-        expect(describeNoExcess({ below: 2, rounds: 5 }, translate)).toBe('2／5 輪主要攻擊未優於控制組或亂猜基準，該輪風險以 0 計');
+        expect(describeNoExcess({ below: 1, rounds: 1 }, translate)).toBe('主要攻擊未優於控制組，風險已以 0 計');
+        expect(describeNoExcess({ below: 3, rounds: 3 }, translate)).toBe('主要攻擊未優於控制組，風險已以 0 計');
+        expect(describeNoExcess({ below: 2, rounds: 5 }, translate)).toBe('2／5 輪主要攻擊未優於控制組，該輪風險以 0 計');
         expect(describeNoExcess({ below: 0, rounds: 5 }, translate)).toBeNull();
         expect(describeNoExcess(undefined, translate)).toBeNull();
     });

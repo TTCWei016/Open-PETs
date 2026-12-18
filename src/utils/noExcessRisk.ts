@@ -1,10 +1,10 @@
 /**
- * 「主要攻擊未優於控制組或亂猜基準」提示（S_ori ≤ max(S_ctrl, S_base)）。
+ * 「主要攻擊未優於控制組」提示（S_ori ≤ S_ctrl）。
  *
- * 風險公式 max(0, (S_ori − max(S_ctrl, S_base)) / (1 − max(S_ctrl, S_base)))：
- * 當主要攻擊成功率 S_ori 不高於 max(S_ctrl, S_base)（控制攻擊與基準攻擊中較強者）時，
- * 分子不為正，風險以 0 計。此時 0 的意思是攻擊沒有贏過「不需該筆資料也能達到」的成功率
- * （控制組，或只看欄位分布的亂猜），兩者差距屬抽樣隨機性，並非另有風險被掩蓋。
+ * 風險公式（後端 formula.risk_score）：主式 max(0, (S_ori − max(S_ctrl, S_base)) / (1 − max(S_ctrl, S_base)))；
+ * 主式算出 0 但 S_ori 高於 S_ctrl 時改用 (S_ori − S_ctrl)/(1 − S_ctrl)。因此風險為 0 只剩一種情形：
+ * 主要攻擊成功率 S_ori 不高於控制攻擊 S_ctrl——攻擊在原始資料上的表現不比在未參與處理的資料上好，
+ * 兩者差距屬抽樣隨機性，並非另有風險被掩蓋。
  * 後端（AttackReport.*_no_excess_rounds）回報各攻擊有幾輪發生此情形，
  * 前端據以在 Step 4 與合規報告提示，讓讀者知道該項 0 的由來。
  *
@@ -35,9 +35,9 @@ export const extractNoExcess = (report: AttackReport | null | undefined): NoExce
 export const describeNoExcess = (info: NoExcessInfo | null | undefined, translate: TranslateFn): string | null => {
     if (!info || info.below <= 0) return null;
     if (info.below >= info.rounds) {
-        return translate('step4.risk.no_excess_all', '主要攻擊未優於控制組或亂猜基準，風險已以 0 計');
+        return translate('step4.risk.no_excess_all', '主要攻擊未優於控制組，風險已以 0 計');
     }
-    return translate('step4.risk.no_excess_partial', '{{below}}／{{rounds}} 輪主要攻擊未優於控制組或亂猜基準，該輪風險以 0 計')
+    return translate('step4.risk.no_excess_partial', '{{below}}／{{rounds}} 輪主要攻擊未優於控制組，該輪風險以 0 計')
         .replace('{{below}}', String(info.below))
         .replace('{{rounds}}', String(info.rounds));
 };

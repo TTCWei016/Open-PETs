@@ -57,7 +57,7 @@ export interface ComplianceReportSnapshot {
         defaultDelta: number;
     };
     riskAttackParams: ReportRiskAttackParams;
-    /** 三攻擊正規化後風險（0~1）；略過時為 null。noExcess＝各攻擊「主要攻擊未優於控制組或亂猜基準」輪數（舊紀錄沒有） */
+    /** 三攻擊正規化後風險（0~1）；略過時為 null。noExcess＝各攻擊「主要攻擊未優於控制組」輪數（舊紀錄沒有） */
     attackRisks: { singling: number; linkability: number; inference: number; noExcess?: NoExcessMap | null } | null;
     /** CAP 前後對比（後端回傳＋前端扣除基線）；略過時為 null */
     cap: Pick<CapReport, 'cap_before' | 'cap_after' | 'message' | 'cap_baseline_after' | 'cap_after_excess'> | null;

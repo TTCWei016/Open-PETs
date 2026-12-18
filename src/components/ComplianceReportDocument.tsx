@@ -60,7 +60,7 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
     const keyValueRowStyle: CSSProperties = { display: 'flex', justifyContent: 'space-between', fontSize: scaleFontSize(13), color: '#333333', padding: '3px 0' };
     const mutedTextStyle: CSSProperties = { fontSize: scaleFontSize(13), color: '#555555', padding: '3px 0' };
     const percentText = (ratio: number): string => `${(ratio * 100).toFixed(2)}%`;
-    // 「主要攻擊未優於控制組或亂猜基準」提示：該項風險為 0 的由來；舊紀錄沒有此資料時不顯示
+    // 「主要攻擊未優於控制組」提示：該項風險為 0 的由來；舊紀錄沒有此資料時不顯示
     const renderNoExcessNote = (info: NoExcessInfo | undefined) => {
         const noteText = describeNoExcess(info, translateText);
         return noteText ? <div style={{ ...mutedTextStyle, paddingLeft: '12px' }}>{noteText}</div> : null;

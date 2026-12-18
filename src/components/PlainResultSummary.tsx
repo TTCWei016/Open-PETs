@@ -98,7 +98,7 @@ export interface RiskQuestionRow {
     /** 風險比例（0~1）；未評估傳 null */
     value: number | null | undefined;
     notEvaluatedText?: string;
-    /** 補充說明（例如「主要攻擊未優於控制組或亂猜基準，風險已以 0 計」）；顯示在數字下方，僅在有評估值時出現 */
+    /** 補充說明（例如「主要攻擊未優於控制組，風險已以 0 計」）；顯示在數字下方，僅在有評估值時出現 */
     note?: string | null;
 }
 

@@ -17,7 +17,7 @@ export interface SimulationResult
     overallRiskPercent: string;
     /** 補充指標（不列入通過判定）：保留欄位組合下的唯一紀錄比例（0~1）與計算所涵蓋的欄位；後端未回傳時省略 */
     uniqueRecord?: { ratio: number; columns: string[] };
-    /** 各攻擊「主要攻擊未優於控制組或亂猜基準（S_ori ≤ max(S_ctrl, S_base)）」的輪數，供畫面與報告提示風險為何是 0；舊快取／舊後端沒有 */
+    /** 各攻擊「主要攻擊未優於控制組（S_ori ≤ S_ctrl）」的輪數，供畫面與報告提示風險為何是 0；舊快取／舊後端沒有 */
     noExcess?: NoExcessMap | null;
 }
 
@@ -60,7 +60,7 @@ export const evaluateComplianceValidity = (
  * 三攻擊風險分數：直接採用後端回傳值。
  * ★ 2026-10-14 修正：後端（app/engines/risk/formula.py 的 risk_score，三攻擊共用）回傳的
  *   singling_out_risk／linkability_risk／inference_risk 已是
- *     max(0, (S_ori − max(S_ctrl, S_base)) / (1 − max(S_ctrl, S_base)))
+ *     max(0, (S_ori − max(S_ctrl, S_base)) / (1 − max(S_ctrl, S_base)))；算出 0 但 S_ori 高於 S_ctrl 時改用 (S_ori − S_ctrl)/(1 − S_ctrl)
  *   ＝扣除控制組（ctrl_ratio 切出的 holdout）與亂猜基準後的最終風險，並取多輪平均。
  *   前端原本把它當成原始成功率，又以 1/樣本數 為基準再正規化一次（重複扣除，影響極小但邏輯錯誤），已移除。
  *   （依據：期中交付套件原始碼；v3 只有映像檔，待後端確認未改變。）

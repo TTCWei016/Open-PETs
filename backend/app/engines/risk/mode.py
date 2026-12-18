@@ -201,7 +201,7 @@ class AttackAssessor:
         link_evaluated_list = []
         unique_ratios: list[float] = []
         unique_cols: list[str] = []
-        # 「主要攻擊未優於控制攻擊與基準攻擊」（S_ori ≤ max(S_ctrl, S_base)）的輪數；該輪風險以 0 計，如實回報供前端提示
+        # 「主要攻擊未優於控制組」（S_ori ≤ S_ctrl，見 formula.has_no_excess）的輪數；該輪風險以 0 計，如實回報供前端提示
         so_no_excess = 0
         link_no_excess = 0
         inf_no_excess = 0
