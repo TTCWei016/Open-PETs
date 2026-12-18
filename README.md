@@ -6,7 +6,7 @@
 
 > 安裝所需的映像檔編號為 **`2.1.2`**，可至 [Releases](https://github.com/TTCWei016/Open-PETs/releases) 下載。
 
-📖 **完整手冊（有圖、有排解）：https://ttcwei016.github.io/Open-PETs/**
+📖 **[完整手冊（有圖、有排解）](https://ttcwei016.github.io/Open-PETs/)**
 
 ---
 
@@ -32,9 +32,10 @@ Unblock-File .\open-pets.ps1
 .\open-pets.ps1 setup
 ```
 
-完成後用 Chrome 或 Edge 開 **http://localhost:8080**，以剛建立的管理員帳號登入。
+完成後用 Chrome 或 Edge 開 **`http://localhost:8080`**，以剛建立的管理員帳號登入。
 
 > **出現「已停用指令碼執行」？** 每個指令改成這樣寫（只對那一次有效，不改系統設定）：
+>
 > `powershell -ExecutionPolicy Bypass -File .\open-pets.ps1 setup`
 >
 > **沒有網路？** 使用「離線交付包」，裡面已有工具與映像檔，見下方「取得方式」。
@@ -65,6 +66,7 @@ Unblock-File .\open-pets.ps1
 4. 使用者依說明檔「信任憑證」一次，再以瀏覽器開啟 **`https://主機IP`**。
 
 > ⚠️ **網址必須使用 `https://`。** 僅輸入 IP 會走 `http://`，頁面將持續載入，最後顯示 `ERR_CONNECTION_TIMED_OUT`。
+>
 > 更換網路、IP 變動時：`.\open-pets.ps1 mode lan -Hosts 新IP,舊IP`，根憑證不變，使用者無須重新信任。
 
 ---
