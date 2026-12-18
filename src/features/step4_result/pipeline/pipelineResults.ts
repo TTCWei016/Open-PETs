@@ -7,6 +7,7 @@ import type { AuditLogItem } from '../../../store/useAuditStore';
 import { countCsvDataRowsInBlob } from '../../../utils/blobStreaming';
 import { isDpBudgetExceeded } from '../../../utils/pipelineConfig';
 import { resolveAuditLogComplianceStatus, type ComplianceReportSnapshot } from '../../../utils/complianceReport';
+import { extractNoExcess, type NoExcessMap } from '../../../utils/noExcessRisk';
 
 export interface SimulationResult
 {
@@ -16,6 +17,8 @@ export interface SimulationResult
     overallRiskPercent: string;
     /** 補充指標（不列入通過判定）：保留欄位組合下的唯一紀錄比例（0~1）與計算所涵蓋的欄位；後端未回傳時省略 */
     uniqueRecord?: { ratio: number; columns: string[] };
+    /** 各攻擊「主要攻擊未優於控制組或亂猜基準（S_ori ≤ max(S_ctrl, S_base)）」的輪數，供畫面與報告提示風險為何是 0；舊快取／舊後端沒有 */
+    noExcess?: NoExcessMap | null;
 }
 
 export type PipelinePhase = 'uploading' | 'processing' | 'auditing' | 'completed';
@@ -76,7 +79,8 @@ export const computeSimulationMetrics = (attackReport: AttackReport | null): Sim
         // ★ 2026-12-09：不列入整體風險等級與通過判定，只供參考
         ...(typeof attackReport?.unique_record_ratio === 'number' && Number.isFinite(attackReport.unique_record_ratio) && attackReport.unique_record_ratio >= 0
             ? { uniqueRecord: { ratio: attackReport.unique_record_ratio, columns: [...(attackReport.unique_record_columns ?? [])] } }
-            : {})
+            : {}),
+        noExcess: extractNoExcess(attackReport)
     };
 };
 

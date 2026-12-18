@@ -49,6 +49,81 @@ def test_attack_report_structure(sample_df):
     assert not hasattr(report, "cap_after")
 
 
+class _FixedAttack:
+    """固定回傳 (S_ori, S_ctrl, S_base) 的假攻擊；連結性另帶評估筆數。"""
+
+    def __init__(self, rates, with_count=False):
+        self._rates = rates
+        self._with_count = with_count
+
+    def run(self, *args, **kwargs):
+        return (*self._rates, 10) if self._with_count else self._rates
+
+
+def _assessor_with_fixed_rates(singling, linkability, inference, **kw):
+    assessor = _make_assessor(
+        ["年齡", "地區", "職業", "婚姻狀況"], ["疾病"], n_iter=5, **kw
+    )
+    assessor._singling_out = _FixedAttack(singling)
+    assessor._linkability = _FixedAttack(linkability, with_count=True)
+    assessor._inference = _FixedAttack(inference)
+    return assessor
+
+
+def test_has_no_excess_matches_zero_risk():
+    """has_no_excess 與 risk_score 同一比較基礎：成立 ⇔ 風險為 0。"""
+    from app.engines.risk.formula import has_no_excess, risk_score
+
+    cases = [
+        (0.2, 0.3, 0.1),  # S_ori < S_ctrl
+        (0.4, 0.1, 0.5),  # S_ctrl < S_ori < S_base：被亂猜基準壓成 0
+        (0.3, 0.3, 0.1),  # 相等
+        (0.0, 0.0, 0.0),  # 全為 0
+        (0.5, 0.3, 0.1),  # 贏過兩者 → 有風險
+        (0.6, 0.2, 0.5),  # 贏過 S_base → 有風險
+    ]
+    for ori, ctrl, base in cases:
+        assert has_no_excess(ori, ctrl, base) == (risk_score(ori, ctrl, base) == 0.0)
+
+
+def test_no_excess_rounds_cover_both_ctrl_and_base(sample_df):
+    """風險以 0 計的原因包含控制組與亂猜基準，各攻擊逐輪回報。"""
+    report = _assessor_with_fixed_rates(
+        singling=(0.2, 0.3, 0.1),  # S_ori < S_ctrl → 0
+        linkability=(0.5, 0.3, 0.1),  # 贏過兩者 → 有風險
+        inference=(0.4, 0.1, 0.5),  # S_ctrl < S_ori < S_base → 被亂猜基準壓成 0
+    ).run(sample_df)
+
+    assert report.singling_out_risk == 0.0
+    assert report.inference_risk == 0.0
+    assert report.linkability_risk > 0.0
+    assert report.singling_out_no_excess_rounds == 1
+    assert report.linkability_no_excess_rounds == 0
+    assert report.inference_no_excess_rounds == 1
+
+
+def test_no_excess_rounds_counts_each_round(sample_df):
+    """多輪：每輪各自判斷，輪數逐輪累計；S_ori 超過比較基礎的攻擊為 0。"""
+    report = _assessor_with_fixed_rates(
+        singling=(0.3, 0.3, 0.1),  # 與控制攻擊相等 → 未優於，每輪皆計
+        linkability=(0.2, 0.3, 0.1),
+        inference=(0.5, 0.3, 0.1),  # 贏過兩者
+        n_repeats=3,
+    ).run(sample_df)
+
+    assert report.singling_out_no_excess_rounds == 3
+    assert report.linkability_no_excess_rounds == 3
+    assert report.inference_no_excess_rounds == 0
+
+
+def test_no_excess_rounds_default_zero_when_degraded(sample_df):
+    """降級報告不回報輪數（維持 0），避免與「無法評估」混淆。"""
+    report = _make_assessor([], ["疾病"]).run(sample_df)
+    assert report.singling_out_no_excess_rounds == 0
+    assert report.linkability_no_excess_rounds == 0
+    assert report.inference_no_excess_rounds == 0
+
+
 def test_qi_empty_degrade(sample_df):
     """QI 為空 → 三指標降級 -1.0 並附警告。"""
     report = _make_assessor([], ["疾病"]).run(sample_df)

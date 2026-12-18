@@ -98,6 +98,8 @@ export interface RiskQuestionRow {
     /** 風險比例（0~1）；未評估傳 null */
     value: number | null | undefined;
     notEvaluatedText?: string;
+    /** 補充說明（例如「主要攻擊未優於控制組或亂猜基準，風險已以 0 計」）；顯示在數字下方，僅在有評估值時出現 */
+    note?: string | null;
 }
 
 export function RiskSummaryCard({ summary, rows, colors, helpIcon }: {
@@ -138,7 +140,12 @@ export function RiskSummaryCard({ summary, rows, colors, helpIcon }: {
                             colors={colors}
                             answer={rowInfo && per100Text ? per100Text : (row.notEvaluatedText || '未評估')}
                             answerColor={rowInfo ? rowInfo.color : colors.muted}
-                            detail={rowInfo ? `${((row.value as number) * 100).toFixed(1)}%・${rowInfo.labelText}` : undefined}
+                            detail={rowInfo ? (
+                                <>
+                                    {`${((row.value as number) * 100).toFixed(1)}%・${rowInfo.labelText}`}
+                                    {row.note && <div data-testid={`risk-note-${row.key}`}>{row.note}</div>}
+                                </>
+                            ) : undefined}
                         />
                     );
                 })}

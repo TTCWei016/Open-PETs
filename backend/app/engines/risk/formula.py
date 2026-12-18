@@ -23,3 +23,12 @@ def risk_score(s_ori: float, s_ctrl: float, s_base: float) -> float:
     """
     baseline = max(s_ctrl, s_base)
     return max(0.0, (s_ori - baseline) / (1.0 - baseline + 1e-9))
+
+
+def has_no_excess(s_ori: float, s_ctrl: float, s_base: float) -> bool:
+    """主要攻擊是否未優於比較基礎（控制攻擊與基準攻擊中較強者）。
+
+    ＝ risk_score 的分子 ≤ 0、風險以 0 計的情形：S_ori 低於或等於 max(S_ctrl, S_base)。
+    與 risk_score 共用同一個比較基礎，供報告如實揭露「風險為 0 是因為攻擊沒贏過比較基礎」。
+    """
+    return s_ori <= max(s_ctrl, s_base)

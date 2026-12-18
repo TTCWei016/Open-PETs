@@ -36,6 +36,7 @@ import { findRawPassthroughColumns, excludeColumnsDroppedByPreprocess } from '..
 import { buildDownloadFilenameSuffix, resolveDownloadPolicy } from '../../utils/downloadPolicy';
 import { buildComplianceReportSnapshot, buildDeidentificationChecks, describeNoDpGuaranteeText, describeUniqueRecordText, extractDpEffectiveEpsilon, formatEpsilonForDisplay, isCapEvaluated, resolveComplianceStatus, resolveSensitiveGuessRisk } from '../../utils/complianceReport';
 import { useAuthStore } from '../../store/useAuthStore';
+import { describeNoExcess } from '../../utils/noExcessRisk';
 import { RiskSummaryCard, UtilitySummaryCard, type RiskQuestionRow, type PlainCardColors } from '../../components/PlainResultSummary';
 import { DpUtilityCard } from '../../components/DpUtilityCard';
 import { DpDeviationReminder } from '../../components/DpDeviationReminder';
@@ -475,14 +476,20 @@ export default function Step4_Result(): React.ReactElement
     const riskSummaryRowsList: RiskQuestionRow[] = [
         {
             key: 'singling', question: riskQuestionSinglingText, value: attackSimulationMetricsData?.singling.risk,
+            note: describeNoExcess(attackSimulationMetricsData?.noExcess?.singling, translate),
             tooltip: translate('step4.risk.q_singling_tooltip', '模擬攻擊者自資料中鎖定「僅對應至特定個人」之紀錄。每 100 次嘗試中，成功次數超出隨機猜測基線之次數。')
         },
         {
             key: 'linkability', question: riskQuestionLinkabilityText, value: attackSimulationMetricsData?.linkability.risk,
+            note: describeNoExcess(attackSimulationMetricsData?.noExcess?.linkability, translate),
             tooltip: translate('step4.risk.q_linkability_tooltip', '模擬攻擊者另持有一份資料（例如其他機關之名冊），能否據以將同一人之紀錄相互比對連結。')
         },
         {
             key: 'sensitive', question: riskQuestionSensitiveText, value: sensitiveGuessRiskValue,
+            // 此列取推斷性攻擊與扣除基線後 CAP 的較高者；只有數字確實來自推斷性攻擊時才提示
+            note: sensitiveGuessRiskValue === attackSimulationMetricsData?.inference.risk
+                ? describeNoExcess(attackSimulationMetricsData?.noExcess?.inference, translate)
+                : null,
             tooltip: translate('step4.risk.q_sensitive_tooltip', '模擬攻擊者利用年齡、地區等欄位，推知特定個人之敏感資料（例如疾病）。已扣除純屬隨機猜測可達成之部分。'),
             notEvaluatedText: translate('step4.risk.row_not_evaluated', '未評估')
         },
@@ -657,7 +664,7 @@ export default function Step4_Result(): React.ReactElement
                 dpDefaultDelta: globalTargetDeltaValue,
                 riskAttackParams: riskAttackParamsForReport,
                 attackRisks: attackSimulationMetricsData
-                    ? { singling: attackSimulationMetricsData.singling.risk, linkability: attackSimulationMetricsData.linkability.risk, inference: attackSimulationMetricsData.inference.risk }
+                    ? { singling: attackSimulationMetricsData.singling.risk, linkability: attackSimulationMetricsData.linkability.risk, inference: attackSimulationMetricsData.inference.risk, noExcess: attackSimulationMetricsData.noExcess ?? null }
                     : null,
                 capReport: capReportData,
                 suppressionRatePercent: kReport ? kReport.suppression_rate_percent : null,

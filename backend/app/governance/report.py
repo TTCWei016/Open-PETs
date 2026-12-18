@@ -178,9 +178,9 @@ def _render_risk_metrics(
     rows = []
     if attack_report is not None:
         rows += [
-            ("指認性攻擊成功率 (Singling Out):", attack_report.get("singling_out_risk")),
-            ("連結性攻擊成功率 (Linkability):", attack_report.get("linkability_risk")),
-            ("推斷性攻擊成功率 (Inference):", attack_report.get("inference_risk")),
+            ("指認性風險 (Singling Out):", attack_report.get("singling_out_risk")),
+            ("連結性風險 (Linkability):", attack_report.get("linkability_risk")),
+            ("推斷性風險 (Inference):", attack_report.get("inference_risk")),
         ]
         # 補充指標：僅供參考，不列入判定；降級或舊版報告沒有此欄就不列
         if attack_report.get("unique_record_ratio") is not None:

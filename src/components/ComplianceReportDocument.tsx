@@ -18,6 +18,7 @@ import AuditIntegrityPanel from './AuditIntegrityPanel';
 import { OverallRiskLevelPanel } from './RiskLevelBadge';
 import { computeReportOverallRisk, describeNoDpGuaranteeText, describeUniqueRecordText, formatDpEffectiveEpsilon, formatEpsilonForDisplay, isCapEvaluated, resolveAuditLogComplianceStatus, resolveDpUnnoisedColumns, resolveReportColumnTechText, type ComplianceReportEntry, type DeidentificationCheck } from '../utils/complianceReport';
 import { DP_DEVIATION_LABELS, describeDpColumnUtility } from '../utils/dpUtility';
+import { describeNoExcess, type NoExcessInfo } from '../utils/noExcessRisk';
 import { scaleFontSize } from '../utils/fontScale';
 import { formatHashAlgorithmLabel } from '../utils/reportDescriptions';
 
@@ -59,6 +60,11 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
     const keyValueRowStyle: CSSProperties = { display: 'flex', justifyContent: 'space-between', fontSize: scaleFontSize(13), color: '#333333', padding: '3px 0' };
     const mutedTextStyle: CSSProperties = { fontSize: scaleFontSize(13), color: '#555555', padding: '3px 0' };
     const percentText = (ratio: number): string => `${(ratio * 100).toFixed(2)}%`;
+    // 「主要攻擊未優於控制組或亂猜基準」提示：該項風險為 0 的由來；舊紀錄沒有此資料時不顯示
+    const renderNoExcessNote = (info: NoExcessInfo | undefined) => {
+        const noteText = describeNoExcess(info, translateText);
+        return noteText ? <div style={{ ...mutedTextStyle, paddingLeft: '12px' }}>{noteText}</div> : null;
+    };
 
     // 一、專案與檢測權限資訊（2026-09-23 起只保留檔案名稱與保護模式）
     const projectInfoRowsList: { label: string; value: string }[] = [
@@ -291,9 +297,12 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
                         <>
                             {attackRisks ? (
                                 <>
-                                    <div style={keyValueRowStyle}><span>{translate('step4.report.singling_risk', '指認性攻擊成功率 (Singling Out)：')}</span><span>{percentText(attackRisks.singling)}</span></div>
-                                    <div style={keyValueRowStyle}><span>{translate('step4.report.linkability_risk', '連結性攻擊成功率 (Linkability)：')}</span><span>{percentText(attackRisks.linkability)}</span></div>
-                                    <div style={keyValueRowStyle}><span>{translate('step4.report.inference_risk', '推斷性攻擊成功率 (Inference)：')}</span><span>{percentText(attackRisks.inference)}</span></div>
+                                    <div style={keyValueRowStyle}><span>{translate('step4.report.singling_risk', '指認性風險 (Singling Out)：')}</span><span>{percentText(attackRisks.singling)}</span></div>
+                                    {renderNoExcessNote(attackRisks.noExcess?.singling)}
+                                    <div style={keyValueRowStyle}><span>{translate('step4.report.linkability_risk', '連結性風險 (Linkability)：')}</span><span>{percentText(attackRisks.linkability)}</span></div>
+                                    {renderNoExcessNote(attackRisks.noExcess?.linkability)}
+                                    <div style={keyValueRowStyle}><span>{translate('step4.report.inference_risk', '推斷性風險 (Inference)：')}</span><span>{percentText(attackRisks.inference)}</span></div>
+                                    {renderNoExcessNote(attackRisks.noExcess?.inference)}
                                 </>
                             ) : (
                                 <div style={mutedTextStyle}>{riskNotEvaluatedText}</div>
@@ -348,9 +357,9 @@ export default function ComplianceReportDocument({ entry, isExportingPdf, contai
                         </>
                     ) : isLegacyRiskEvaluated ? (
                         <>
-                            <div style={keyValueRowStyle}><span>{translate('step4.report.singling_risk', '指認性攻擊成功率 (Singling Out)：')}</span><span>{entry.singlingRisk}</span></div>
-                            <div style={keyValueRowStyle}><span>{translate('step4.report.linkability_risk', '連結性攻擊成功率 (Linkability)：')}</span><span>{entry.linkabilityRisk}</span></div>
-                            <div style={keyValueRowStyle}><span>{translate('step4.report.inference_risk', '推斷性攻擊成功率 (Inference)：')}</span><span>{entry.inferenceRisk}</span></div>
+                            <div style={keyValueRowStyle}><span>{translate('step4.report.singling_risk', '指認性風險 (Singling Out)：')}</span><span>{entry.singlingRisk}</span></div>
+                            <div style={keyValueRowStyle}><span>{translate('step4.report.linkability_risk', '連結性風險 (Linkability)：')}</span><span>{entry.linkabilityRisk}</span></div>
+                            <div style={keyValueRowStyle}><span>{translate('step4.report.inference_risk', '推斷性風險 (Inference)：')}</span><span>{entry.inferenceRisk}</span></div>
                             <div style={mutedTextStyle}>{translate('step4.report.legacy_cap_note', 'CAP 前後對比與整體風險等級：')}{notSavedText}</div>
                         </>
                     ) : (

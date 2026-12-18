@@ -515,13 +515,31 @@ export const mergeWorstCaseAttackReport = (
         !worstCaseReport ||
         Math.max(thisRoundReport.singling_out_risk, thisRoundReport.linkability_risk, thisRoundReport.inference_risk) >
         Math.max(worstCaseReport.singling_out_risk, worstCaseReport.linkability_risk, worstCaseReport.inference_risk);
+    // 「主要攻擊低於控制攻擊」輪數跟著該攻擊風險較高的那一輪走；風險相同時取較少者（不誇大提示）
+    const pickNoExcessRounds = (
+        worstRisk: number | undefined, worstRounds: number | undefined, thisRisk: number, thisRounds: number | undefined
+    ): number => {
+        if (worstRisk === undefined) return thisRounds ?? 0;
+        if (thisRisk > worstRisk) return thisRounds ?? 0;
+        if (thisRisk < worstRisk) return worstRounds ?? 0;
+        return Math.min(worstRounds ?? 0, thisRounds ?? 0);
+    };
     return {
         isThisRoundNewWorstCase,
         mergedReport: {
             ...(isThisRoundNewWorstCase ? thisRoundReport : worstCaseReport!),
             singling_out_risk: Math.max(worstCaseReport?.singling_out_risk ?? -Infinity, thisRoundReport.singling_out_risk),
             linkability_risk: Math.max(worstCaseReport?.linkability_risk ?? -Infinity, thisRoundReport.linkability_risk),
-            inference_risk: Math.max(worstCaseReport?.inference_risk ?? -Infinity, thisRoundReport.inference_risk)
+            inference_risk: Math.max(worstCaseReport?.inference_risk ?? -Infinity, thisRoundReport.inference_risk),
+            singling_out_no_excess_rounds: pickNoExcessRounds(
+                worstCaseReport?.singling_out_risk, worstCaseReport?.singling_out_no_excess_rounds,
+                thisRoundReport.singling_out_risk, thisRoundReport.singling_out_no_excess_rounds),
+            linkability_no_excess_rounds: pickNoExcessRounds(
+                worstCaseReport?.linkability_risk, worstCaseReport?.linkability_no_excess_rounds,
+                thisRoundReport.linkability_risk, thisRoundReport.linkability_no_excess_rounds),
+            inference_no_excess_rounds: pickNoExcessRounds(
+                worstCaseReport?.inference_risk, worstCaseReport?.inference_no_excess_rounds,
+                thisRoundReport.inference_risk, thisRoundReport.inference_no_excess_rounds)
         }
     };
 };
