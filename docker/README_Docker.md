@@ -62,7 +62,7 @@ Open-PETs 是資料去識別化工具（K-匿名化與差分隱私）。前端�
 - **使用者的網址必須使用 `https://`**。僅輸入 IP 會走 `http://`，頁面將持續載入，最後顯示「回應時間過長」。
 - **更換網路、IP 變動時**：執行 `.\open-pets.ps1 mode lan -Hosts 新IP,舊IP`。根憑證不變，使用者無須重新信任。
 - 根憑證的私鑰在 `caddy-data` 磁碟區，請當作機密並一起備份。
-- 離線環境要先帶 Caddy 映像檔：`docker pull caddy:2.11.9`、`docker save`，到主機 `docker load`。
+- 離線環境要先帶 Caddy 映像檔。`docker-compose.lan.yml` 以摘要值指定版本，而同一標籤可能被重新發布，所以要用摘要值下載，不能只用 `caddy:2.11.9`：在有網路的電腦執行 `docker pull caddy:2.11.9@sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0`、`docker tag caddy:2.11.9@sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0 caddy:2.11.9`、`docker save -o caddy-2.11.9.tar caddy:2.11.9`，到主機 `docker load -i caddy-2.11.9.tar`。
 
 ## 三、手動安裝（不使用安裝工具）
 

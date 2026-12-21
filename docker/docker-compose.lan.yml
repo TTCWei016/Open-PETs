@@ -7,7 +7,8 @@
 #       應用程式的 8080 仍只綁本機，內網其他電腦只能走 https://<內網IP或主機名稱>:443。
 # 注意：
 #   - 使用者電腦要信任 Caddy 的根憑證，否則瀏覽器會顯示憑證警告（匯出與安裝步驟見說明文件「內網」一節）。
-#   - 離線環境要先在有網路的電腦取得 Caddy 映像檔：docker pull caddy:2.11.9，再 docker save／docker load 帶過去。
+#   - 離線環境要先在有網路的電腦取得 Caddy 映像檔，且要用下方 image 的摘要值下載（同一標籤可能被重新發布，只用 caddy:2.11.9 會拿到不同版本）：
+#       docker pull caddy:2.11.9@sha256:<下方摘要值>，再 docker tag 成 caddy:2.11.9，docker save／docker load 帶過去。
 #   - 本機的 443 已被占用時，在 .env 加 OPEN_PETS_HTTPS_PORT=8443，網址要跟著加上 :8443。
 #   - 防火牆要開放這個埠（說明文件有指令）。
 services:

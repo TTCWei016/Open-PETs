@@ -572,8 +572,19 @@ curl -fsSLO "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/Caddyf
 {{< /tabs >}}
 
 {{< callout type="warning" >}}
-**離線環境要先帶 Caddy 映像檔。** `docker-compose.lan.yml` 用到 `caddy:2.11.9`。在有網路的電腦執行 `docker pull caddy:2.11.9` 與 `docker save caddy:2.11.9 -o caddy.tar`，把 `caddy.tar` 帶到主機後 `docker load -i caddy.tar`。
+**離線環境要先帶 Caddy 映像檔。** `docker-compose.lan.yml` 以摘要值（sha256）指定 `caddy:2.11.9`。同一標籤可能被重新發布，只用標籤下載會拿到不同版本，離線主機啟動時會嘗試連網下載而失敗，所以要依下列指令用摘要值下載。
 {{< /callout >}}
+
+在有網路的電腦執行：
+
+```powershell
+$d = 'caddy:2.11.9@sha256:0c2243efcf437ab7f7a978f1027fcf0d4f9be8a75df27b1b3fbc5dbe0ffa8cf0'
+docker pull $d
+docker tag $d caddy:2.11.9
+docker save -o caddy.tar caddy:2.11.9
+```
+
+把 `caddy.tar` 帶到主機後執行 `docker load -i caddy.tar`，再用 `docker images --digests caddy` 確認摘要值相同。
 
 啟動（兩個檔案疊加）：
 
