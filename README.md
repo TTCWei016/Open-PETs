@@ -6,6 +6,60 @@
 
 > 映像檔版本：**`2.1.3`**（[Releases](https://github.com/TTCWei016/Open-PETs/releases)）　📖 **[完整手冊](https://ttcwei016.github.io/Open-PETs/)**
 
+**目錄：** [功能](#功能) ・ [安裝](#安裝windows) ・ [使用模式](#使用模式) ・ [日常指令](#日常指令) ・ [常見問題](#常見問題) ・ [文件索引](#文件索引) ・ [取得方式與驗證](#取得方式與驗證) ・ [開發者](#給資訊人員與開發者) ・ [授權](#授權)
+
+---
+
+## 功能
+
+依處理流程分為六類。每類的操作方式見表中「文件」欄。
+
+### 1. 資料前處理
+
+| 功能 | 說明 | 文件 |
+|---|---|---|
+| 欄位清理 | 去空白、型態轉換、刪除欄位、缺值處理、數值與字串處理 | [前端 Step 2](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+| 遮蔽與假名化 | 欄位遮蔽、雜湊（可預覽結果）；鹽值由部署者於 `.env` 設定，不經 API 與 CLI 傳入 | [後端說明 §2.1](backend/README.md) |
+| 多種資料格式 | 輸入輸出：CSV、Excel（.xlsx）、JSON、JSONL；輸入另支援 SQLite | [命令列](https://ttcwei016.github.io/Open-PETs/docs/cli/) |
+
+### 2. 去識別化
+
+| 功能 | 說明 | 文件 |
+|---|---|---|
+| K-匿名化 | 泛化、遮蔽、抑制；含 l-多樣性與 t-相近性達標檢測 | [前端 Step 2–4](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+| 差分隱私 | 數值、類別、時間欄位加噪；逐欄選擇是否加噪，隱私預算（ε）自動分配並累計 | [前端：差分隱私模式](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+| 保護強度選擇 | 依風險檢測結果調整 K 值或 ε，並提供進階參數 | [前端 Step 3](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+
+### 3. 風險評估
+
+| 功能 | 說明 | 文件 |
+|---|---|---|
+| 三種再識別攻擊模擬 | 識別個人、與其他資料集連結、推知敏感資料；扣除隨機猜測基線後，超額風險須低於 9% 方為通過 | [前端 Step 4](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+| CAP 前後對比 | 比較原始資料與已去識別資料的風險差異 | [API](https://ttcwei016.github.io/Open-PETs/docs/api/)、[命令列](https://ttcwei016.github.io/Open-PETs/docs/cli/) |
+
+### 4. 報告與交付
+
+| 功能 | 說明 | 文件 |
+|---|---|---|
+| PDF 檢測報告 | 由風險評估結果產生可交付的 PDF | [前端：處理紀錄與交付](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+| 處理紀錄 | 保存每次處理，附簽章可事後驗證 | [API](https://ttcwei016.github.io/Open-PETs/docs/api/) |
+
+### 5. 帳號與稽核
+
+| 功能 | 說明 | 文件 |
+|---|---|---|
+| 角色與權限 | 管理員（Admin）與一般使用者（User）；不開放自行註冊 | [前端：帳號管理](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+| 登入保護 | 失敗鎖定、閒置登出、密碼規則、首次登入強制變更密碼 | [需求文件](docs/requirements/force-password-change.md) |
+| 稽核紀錄 | 鏈式防篡改，可用 `verify-log` 檢查 | [命令列](https://ttcwei016.github.io/Open-PETs/docs/cli/) |
+
+### 6. 操作介面與大檔處理
+
+| 功能 | 說明 | 文件 |
+|---|---|---|
+| 網頁介面 | 四步驟引導操作；介面支援主題、語系、字體大小偏好 | [前端操作說明](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+| 命令列（CLI） | 9 個指令，處理功能與 API 對等，適合批次作業與帳號維護 | [命令列](https://ttcwei016.github.io/Open-PETs/docs/cli/) |
+| REST API | 供系統整合；含非同步任務與分塊上傳，可處理大型資料集 | [API](https://ttcwei016.github.io/Open-PETs/docs/api/) |
+
 ---
 
 ## 安裝（Windows）
@@ -30,7 +84,7 @@
 完成後以 Chrome 或 Edge 開啟 **`http://localhost:8080`**，用剛建立的管理員帳號登入。
 
 - **「已停用指令碼執行」：** 改用 `powershell -ExecutionPolicy Bypass -File .\open-pets.ps1 setup`（僅該次有效）。
-- **無網路：** 使用離線安裝包（見「取得方式與驗證」）。
+- **無網路：** 使用離線安裝包（見[取得方式與驗證](#取得方式與驗證)）。
 - **Linux：** 下載 `open-pets.sh`，指令中的 `.\open-pets.ps1` 改為 `./open-pets.sh`。
 
 ## 使用模式
@@ -59,7 +113,7 @@
 | 查看紀錄 | `logs` |
 | 全部指令 | `help` |
 
-一般使用者由管理員於「系統設定 → 帳號與權限管理」建立，不開放自行註冊。操作說明見[前端操作說明](https://ttcwei016.github.io/Open-PETs/docs/frontend/)。
+一般使用者由管理員於「系統設定 → 帳號與權限管理」建立，不開放自行註冊。
 
 ## 常見問題
 
@@ -77,6 +131,47 @@
 
 ---
 
+## 文件索引
+
+依讀者分類。線上手冊為主要入口，倉庫內文件供資訊人員、開發者與審查使用。
+
+### 使用者
+
+| 主題 | 文件 |
+|---|---|
+| 安裝並首次使用 | [新手快速上手](https://ttcwei016.github.io/Open-PETs/docs/quickstart/) |
+| 登入後的去識別化操作、帳號管理 | [前端操作說明](https://ttcwei016.github.io/Open-PETs/docs/frontend/) |
+| 無法連線、登入失敗、上傳失敗 | [常見問題](https://ttcwei016.github.io/Open-PETs/docs/faq/) |
+
+### 資訊人員（部署與維運）
+
+| 主題 | 文件 |
+|---|---|
+| 手動安裝、更新、備份、驗證、授權 | [安裝教學（完整參考）](https://ttcwei016.github.io/Open-PETs/docs/deploy/) |
+| 離線交付包與 Docker 安裝 | [`docker/README_Docker.md`](docker/README_Docker.md) |
+| 自行建置映像檔 | [`docker/REBUILD.md`](docker/REBUILD.md) |
+| 批次作業、帳號維護 | [命令列使用說明](https://ttcwei016.github.io/Open-PETs/docs/cli/) |
+| 通報資安問題 | [`SECURITY.md`](SECURITY.md) |
+
+### 系統整合與開發
+
+| 主題 | 文件 |
+|---|---|
+| REST API 端點與呼叫範例 | [API 使用說明](https://ttcwei016.github.io/Open-PETs/docs/api/) |
+| 後端架構、引擎、環境建置 | [`backend/README.md`](backend/README.md) |
+| 功能需求規格（首次登入強制變更密碼） | [`docs/requirements/force-password-change.md`](docs/requirements/force-password-change.md) |
+| 第三方授權與 SBOM 更新流程 | [`sbom/LICENSE_SBOM_PROCESS.md`](sbom/LICENSE_SBOM_PROCESS.md) |
+
+### 測試與驗證
+
+| 主題 | 文件 |
+|---|---|
+| 逐項功能手動測試（附可複製的範例） | [`backend/docs/manual_test/README.md`](backend/docs/manual_test/README.md) |
+| 三種實務情境測試（醫療、金融、交通，各 500 萬筆） | [`backend/scenarios/README.md`](backend/scenarios/README.md) |
+| 功能驗證結果與佐證 | [`docs/功能驗證結果與佐證附錄.md`](docs/功能驗證結果與佐證附錄.md) |
+
+---
+
 ## 取得方式與驗證
 
 三種管道為**同一版本**（版本號不含 `v`，不提供 `latest`，須指定明確版本）：
@@ -91,8 +186,7 @@
 
 ## 給資訊人員與開發者
 
-- **參考文件：** [安裝教學](https://ttcwei016.github.io/Open-PETs/docs/deploy/)、[API](https://ttcwei016.github.io/Open-PETs/docs/api/)、[命令列](https://ttcwei016.github.io/Open-PETs/docs/cli/)、[`docker/README_Docker.md`](docker/README_Docker.md)。
-- **架構：** 前端（React＋TypeScript＋Vite）與後端（FastAPI，`backend/`）同一容器、同一埠（8080）；模式由 `OPEN_PETS_MODE`（`local`／`lan`）決定；容器預設非 root、唯讀根檔案系統、只綁 `127.0.0.1`。
+- **架構：** 前端（React＋TypeScript＋Vite）與後端（FastAPI，`backend/`）同一容器、同一埠（8080）；模式由 `OPEN_PETS_MODE`（`local`／`lan`）決定；容器預設非 root、唯讀根檔案系統、只綁 `127.0.0.1`。後端分為引擎（前處理、K-匿名化、差分隱私、風險）、HTTP 介面、命令列、共用基礎與資料治理五層，詳見 [`backend/README.md`](backend/README.md)。
 - **本機開發：**
 
   ```bash
