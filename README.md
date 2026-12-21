@@ -6,7 +6,7 @@
 
 > 映像檔版本：**`2.1.3`**（[Releases](https://github.com/TTCWei016/Open-PETs/releases)）　📖 **[完整手冊](https://ttcwei016.github.io/Open-PETs/)**
 
-**目錄：** [功能](#功能) ・ [安裝](#安裝windows) ・ [使用模式](#使用模式) ・ [日常指令](#日常指令) ・ [常見問題](#常見問題) ・ [文件索引](#文件索引) ・ [取得方式與驗證](#取得方式與驗證) ・ [開發者](#給資訊人員與開發者) ・ [授權](#授權)
+**目錄：** [功能](#功能) ・ [安裝](#安裝windows) ・ [使用模式](#使用模式) ・ [日常指令](#日常指令) ・ [常見問題](#常見問題) ・ [文件索引](#文件索引) ・ [取得方式與驗證](#取得方式與驗證) ・ [開發者](#給資訊人員與開發者) ・ [授權與安全](#授權與安全)
 
 ---
 
@@ -117,6 +117,9 @@
 
 ## 常見問題
 
+<details>
+<summary>展開：安裝、登入與內網連線的常見狀況</summary>
+
 | 現象 | 處理 |
 |---|---|
 | 「Docker 沒有在執行」 | 開啟 Docker Desktop，等 Engine running 後重跑 |
@@ -128,6 +131,8 @@
 | 內網：頁面持續載入 | 確認為 `https://`、防火牆已開放、與主機在同一網路（手機熱點常隔離裝置） |
 
 更多見[常見問題](https://ttcwei016.github.io/Open-PETs/docs/faq/)。
+
+</details>
 
 ---
 
@@ -159,6 +164,7 @@
 |---|---|
 | REST API 端點與呼叫範例 | [API 使用說明](https://ttcwei016.github.io/Open-PETs/docs/api/) |
 | 後端架構、引擎、環境建置 | [`backend/README.md`](backend/README.md) |
+| 本機開發、測試、CI／發佈 | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 | 功能需求規格（首次登入強制變更密碼） | [`docs/requirements/force-password-change.md`](docs/requirements/force-password-change.md) |
 | 第三方授權與 SBOM 更新流程 | [`sbom/LICENSE_SBOM_PROCESS.md`](sbom/LICENSE_SBOM_PROCESS.md) |
 
@@ -187,17 +193,9 @@
 ## 給資訊人員與開發者
 
 - **架構：** 前端（React＋TypeScript＋Vite）與後端（FastAPI，`backend/`）同一容器、同一埠（8080）；模式由 `OPEN_PETS_MODE`（`local`／`lan`）決定；容器預設非 root、唯讀根檔案系統、只綁 `127.0.0.1`。後端分為引擎（前處理、K-匿名化、差分隱私、風險）、HTTP 介面、命令列、共用基礎與資料治理五層，詳見 [`backend/README.md`](backend/README.md)。
-- **本機開發：**
+- **本機開發、測試與 CI／發佈：** 見 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
 
-  ```bash
-  npm ci && npm run dev    # 前端相依套件與開發伺服器
-  npm test                 # 前端測試（vitest）
-  npm run build            # 型別檢查並打包
-  cd backend && uv sync --locked --group test && uv run pytest -q   # 後端測試
-  ```
+## 授權與安全
 
-- **CI／發佈：** `.github/workflows/` 的 `ci.yml`（測試）、`docker-image.yml`（推 `v*` 標籤時建置、掃描、簽章、產生離線包與 Release）、`pages.yml`（手冊網站，原始檔在 `doc_site/`）。
-
-## 授權
-
-MIT 授權（[`LICENSE`](LICENSE)、`backend/LICENSE`）。第三方授權與 SBOM 見映像檔內 `/licenses` 及 Release 附件（`THIRD_PARTY_NOTICES.txt`、`FRONTEND_THIRD_PARTY_LICENSES.md`、`FRONTEND_LICENSES_FULLTEXT.txt`、`image-sbom.cdx.json`、`frontend-sbom.cdx.json`）；新增或更新第三方元件的檢核與 SBOM 更新步驟見 [`sbom/LICENSE_SBOM_PROCESS.md`](sbom/LICENSE_SBOM_PROCESS.md)。資安通報見 [`SECURITY.md`](SECURITY.md)。
+- **授權：** MIT（[`LICENSE`](LICENSE)、`backend/LICENSE`）。第三方元件授權與 SBOM 見[安裝教學第 13 節](https://ttcwei016.github.io/Open-PETs/docs/deploy/#13-授權與原始碼)；更新流程見 [`sbom/LICENSE_SBOM_PROCESS.md`](sbom/LICENSE_SBOM_PROCESS.md)。
+- **資安通報：** 見 [`SECURITY.md`](SECURITY.md)。
