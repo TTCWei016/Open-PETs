@@ -58,7 +58,7 @@ Authorization: Bearer <access_token>
 
 | 名稱 | 規則 |
 | --- | --- |
-| access_token | 有效 15 分鐘（`expires_in = 900` 秒）。沒帶或過期時回 401。 |
+| access_token | 有效 15 分鐘（`expires_in = 900` 秒）。沒帶或過期時回 401；帳號刪除後，即使重建同名帳號，舊憑證仍回 401。 |
 | refresh_token | 有效 7 天，每個只能用一次。 |
 | 換發憑證 | `POST /auth/refresh`，body 帶 `{"refresh_token": "…"}`，回傳一組新的憑證，舊的 refresh_token 隨即作廢。 |
 | 登出 | `POST /auth/logout`，body 帶 `{"refresh_token": "…"}`，作廢該 refresh_token。已發出的 access_token 會在到期前持續有效。 |

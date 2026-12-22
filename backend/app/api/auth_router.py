@@ -93,6 +93,10 @@ def get_current_user_allow_pending(
     if user is None or not user["is_active"]:
         # 帳號在 token 有效期內被刪除或停用：token 本身驗得過，但持有者已無資格。
         raise PetsError("ERR_UNAUTHORIZED", "帳號不存在或已停用。")
+    # 帳號名稱可在刪除後重新建立：token 須屬於「這一個」帳號，不能只看名稱相同。
+    # 升級前簽出的 token 沒有 uid，同樣拒絕，呼叫端以 refresh token 換發即可。
+    if payload.get("uid") != user["user_id"]:
+        raise PetsError("ERR_UNAUTHORIZED", "access token 無效，請以 refresh token 換發或重新登入。")
     return user
 
 
@@ -154,7 +158,7 @@ def login(req: LoginRequest, _: None = Depends(ensure_auth_enabled)):
         raise PetsError("ERR_UNAUTHORIZED", _CREDENTIALS_MESSAGE)
 
     tokens = get_token_manager()
-    access_token = create_access_token(result.username, result.role)
+    access_token = create_access_token(result.username, result.role, result.user_id)
     refresh_token = tokens.issue(result.username)
     login_params = {"username": req.username}
     if result.must_change_password:
@@ -190,7 +194,7 @@ def refresh(req: RefreshRequest, _: None = Depends(ensure_auth_enabled)):
 
     new_refresh = tokens.issue(username)
     return {
-        "access_token": create_access_token(username, user["role"]),
+        "access_token": create_access_token(username, user["role"], user["user_id"]),
         "refresh_token": new_refresh,
         "token_type": "bearer",
         "expires_in": ACCESS_TOKEN_TTL_MINUTES * 60,

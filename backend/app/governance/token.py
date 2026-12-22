@@ -83,15 +83,19 @@ def _secret() -> str:
     return secret
 
 
-def create_access_token(username: str, role: str) -> str:
+def create_access_token(username: str, role: str, user_id: str) -> str:
     """簽發 access token。欄位沿用 JWT 的標準命名（RFC 7519）：
 
     sub 主體（本系統以帳號為主鍵，故即帳號）、iat 簽發時間、exp 到期時間、
     jti 本張 token 的唯一識別，username／role 為附帶資訊。
+
+    uid 為帳號不可變的 user_id：帳號名稱在刪除後可被重新建立，只認 sub 的話，前一人尚未到期的
+    token 會變成新帳號的 token。驗證時須與資料庫比對（見 api/auth_router 的 get_current_user_allow_pending）。
     """
     now = datetime.now(UTC)
     payload = {
         "sub": username,
+        "uid": user_id,
         "username": username,
         "role": role,
         "iat": int(now.timestamp()),

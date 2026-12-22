@@ -131,6 +131,7 @@ class AuthResult:
     reason: str = "ok"  # ok／invalid（帳密錯或帳號不存在）／inactive／locked
     retry_after: int | None = None  # 僅 locked 時有值，單位為秒
     must_change_password: bool = False  # 登入成功但須先變更密碼（管理員建立或重設的帳號）
+    user_id: str | None = None  # 僅登入成功時有值，寫入 access token（見 token.create_access_token）
 
     @property
     def ok(self) -> bool:
@@ -385,7 +386,7 @@ class AuthManager:
         with sqlite3.connect(self.db_path) as conn:
             row = conn.execute(
                 "SELECT password_hash, role, is_active, failed_login_count, "
-                "login_first_failed_at, login_locked_until, must_change_password "
+                "login_first_failed_at, login_locked_until, must_change_password, user_id "
                 "FROM users WHERE username = ?",
                 (username,),
             ).fetchone()
@@ -394,7 +395,9 @@ class AuthManager:
             self._hash_password(password)
             return AuthResult(username, reason="invalid")
 
-        stored_hash, role, is_active, fail_count, first_failed_at, locked_until, must_change = row
+        (
+            stored_hash, role, is_active, fail_count, first_failed_at, locked_until, must_change, user_id
+        ) = row
 
         if not is_active:
             # 仍走一次雜湊計算：停用帳號若回得比較快，等於洩漏該帳號存在且已停用。
@@ -420,7 +423,9 @@ class AuthManager:
         retry_after = self._reset_login_failures_unless_locked(username)
         if retry_after is not None:
             return AuthResult(username, reason="locked", retry_after=retry_after)
-        return AuthResult(username, role=role, must_change_password=bool(must_change))
+        return AuthResult(
+            username, role=role, must_change_password=bool(must_change), user_id=user_id
+        )
 
     def _record_login_failure(self, username: str) -> None:
         """記錄一次登入失敗；於時間窗內累積達門檻即上鎖。

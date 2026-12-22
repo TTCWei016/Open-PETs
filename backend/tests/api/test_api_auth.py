@@ -210,6 +210,49 @@ def test_token_of_deleted_account_is_rejected(client, api_auth, login):
 # ──────────────────────────────────────────────────────────────
 # 未設簽章金鑰：只停用會員端點，三大功能不受影響
 # ──────────────────────────────────────────────────────────────
+def test_old_tokens_do_not_work_for_a_recreated_account(client, api_auth):
+    """刪除帳號後重建同名帳號：前一人手上的憑證不得變成新帳號的憑證（角色每次從資料庫重讀，
+    新帳號若是 admin，舊憑證會直接取得管理權限）"""
+    old = client.post(f"{BASE}/auth/login", json={"username": "user", "password": "user123"}).json()
+    old_headers = {"Authorization": f"Bearer {old['access_token']}"}
+    assert client.get(f"{BASE}/preferences", headers=old_headers).status_code == 200
+
+    api_auth.delete_user("user")
+    api_auth.create_user("user", "another-password", "admin")
+
+    assert client.get(f"{BASE}/preferences", headers=old_headers).status_code == 401
+    assert client.get(f"{BASE}/users", headers=old_headers).status_code == 401
+    # 變更密碼端點走的是另一個相依項（不檢查須先變更密碼），一併確認
+    resp = client.patch(
+        f"{BASE}/auth/password",
+        json={"current_password": "another-password", "new_password": "hijacked-password"},
+        headers=old_headers,
+    )
+    assert resp.status_code == 401
+    resp = client.post(f"{BASE}/auth/refresh", json={"refresh_token": old["refresh_token"]})
+    assert resp.status_code == 401
+
+    # 新帳號自己登入、換發後的憑證都正常
+    new = client.post(
+        f"{BASE}/auth/login", json={"username": "user", "password": "another-password"}
+    ).json()
+    renewed = client.post(f"{BASE}/auth/refresh", json={"refresh_token": new["refresh_token"]}).json()
+    for tokens in (new, renewed):
+        headers = {"Authorization": f"Bearer {tokens['access_token']}"}
+        assert client.get(f"{BASE}/users", headers=headers).status_code == 200
+
+
+def test_access_token_without_user_id_is_rejected(client, api_auth):
+    """升級前簽出的 access token 沒有 uid，無從確認屬於哪個帳號，一律要求換發"""
+    import jwt
+
+    from app.core.settings import get_jwt_secret
+
+    legacy = jwt.encode({"sub": "admin", "role": "admin"}, get_jwt_secret(), algorithm="HS256")
+    resp = client.get(f"{BASE}/users", headers={"Authorization": f"Bearer {legacy}"})
+    assert resp.status_code == 401
+
+
 def test_member_endpoints_return_503_without_secret(client, api_auth, monkeypatch):
     """未設金鑰時 /auth 回 503，訊息不得提及環境變數名稱"""
     monkeypatch.delenv("OPEN_PETS_JWT_SECRET", raising=False)
