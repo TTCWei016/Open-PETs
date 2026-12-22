@@ -2,7 +2,7 @@
  * 專家回饋 P-06：差分隱私的資料實用性——逐欄比較處理前後，抓得出薪資平均被拉高、年齡被加噪成 0 這類問題。
  */
 import { describe, expect, it } from 'vitest';
-import { computeDpUtilityFromRows, type DpUtilityColumnSpec } from '../dpUtility';
+import { buildDpUtilityColumnSpecs, computeDpUtilityFromRows, describeDpColumnUtility, type DpUtilityColumnSpec } from '../dpUtility';
 
 const rowsOf = (header: string[], body: Array<Array<string | number>>): string[][] => [header, ...body.map((row) => row.map(String))];
 
@@ -93,6 +93,40 @@ describe('日期欄', () => {
         expect(column.maxShiftDays!).toBeCloseTo(10);
         expect(column.shiftPercentOfSpan!).toBeLessThan(1);
         expect(column.level).toBe(1);
+    });
+
+    // 一筆 1901 年的異常日期把原始跨度拉到一百多年，平均位移 200 天仍被標成「小」
+    const outlierBefore = rowsOf(['就診日'], [['1901-01-01'], ...Array.from({ length: 399 }, () => ['2026-01-01'])]);
+    const outlierAfter = rowsOf(['就診日'], [['2026-01-01'], ...Array.from({ length: 399 }, () => ['2026-07-20'])]);
+
+    it('有設上下限：以上下限寬度為分母，異常日期不會讓偏差被低估', () => {
+        const column = computeDpUtilityFromRows(outlierBefore, outlierAfter, [
+            { name: '就診日', type: 'datetime', epsilon: 1, timeBounds: ['2026-01-01', '2026-12-31'] }
+        ])!.columns[0];
+        expect(column.shiftPercentOfSpan!).toBeCloseTo((column.meanShiftDays! / 364) * 100);
+        expect(column.level).toBe(3);
+        expect(describeDpColumnUtility(column)).toContain(`約為範圍的 ${column.shiftPercentOfSpan!.toFixed(1)}%`);
+    });
+
+    it('上下限可含時間；無法解析或上下限顛倒時退回原始資料跨度', () => {
+        const before = rowsOf(['就診日'], [['2026-01-01 00:00:00'], ['2026-01-01 10:00:00']]);
+        const after = rowsOf(['就診日'], [['2026-01-01 02:00:00'], ['2026-01-01 08:00:00']]);
+        const percentOf = (timeBounds: [string, string] | null) =>
+            computeDpUtilityFromRows(before, after, [{ name: '就診日', type: 'datetime', timeBounds }])!.columns[0].shiftPercentOfSpan!;
+        expect(percentOf(['2026-01-01 00:00:00', '2026-01-01 20:00:00'])).toBeCloseTo(10);
+        expect(percentOf(null)).toBeCloseTo(20);
+        expect(percentOf(['不是日期', '2026-01-01 20:00:00'])).toBeCloseTo(20);
+        expect(percentOf(['2026-01-02', '2026-01-01'])).toBeCloseTo(20);
+    });
+
+    it('從設定檔取上下限：數值欄取 clipping_bounds、日期欄取 time_clipping_bounds', () => {
+        const specs = buildDpUtilityColumnSpecs(
+            [{ column: '年齡', type: 'continuous', epsilon: 1 }, { column: '就診日', type: 'datetime', epsilon: 2 }, { column: '地區', type: 'categorical', epsilon: 3 }],
+            { 年齡: { clipping_bounds: [0, 120] }, 就診日: { time_clipping_bounds: ['2026-01-01', '2026-12-31'], acceptable_error_percent: 30 } }
+        );
+        expect(specs[0]).toMatchObject({ name: '年齡', lowerBound: 0, upperBound: 120, timeBounds: null, acceptablePercent: null });
+        expect(specs[1]).toMatchObject({ name: '就診日', epsilon: 2, lowerBound: null, timeBounds: ['2026-01-01', '2026-12-31'], acceptablePercent: 30 });
+        expect(specs[2]).toMatchObject({ name: '地區', lowerBound: null, timeBounds: null });
     });
 });
 
