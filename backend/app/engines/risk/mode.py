@@ -20,6 +20,7 @@ from .splitter import RepeatedSplitter
 from .attacks import SinglingOutAttack, LinkabilityAttack, InferenceAttack
 from .deid_bridge import DeidBridge
 from .formula import has_no_excess, risk_score
+from .released_form import to_released_form
 from .uniqueness import unique_record_ratio
 
 
@@ -194,6 +195,13 @@ class AttackAssessor:
         run_linkability = has_custom_ab or len(qi_cols) >= 2
         s_col = sensitive_cols[0]
 
+        # 攻擊的比對基準：原始資料換算成釋出後的寫法（見 released_form）。整份只換算一次，各輪依索引取用；
+        # 產 syn 仍用原始資料。
+        attack_cols = [*qi_cols, *sensitive_cols, *(self.link_cols_a or []), *(self.link_cols_b or [])]
+        released = to_released_form(
+            self.method, eval_ori, self.deid_config, self.deid_params, attack_cols
+        )
+
         # ── Step 4：逐輪「產 syn → 三攻擊」，全部輪次跑完才平均（禁止邊跑邊丟）───
         so_scores = []
         link_scores = []
@@ -215,6 +223,7 @@ class AttackAssessor:
             # Step 1 當時只有原始資料可驗，驗不到這件事，此處是最早能發現的時機。
             # 不擋就會在攻擊工人取值時撞 KeyError，外顯成無從判讀的內部錯誤。
             self._require_columns_in_syn(syn, qi_cols, sensitive_cols)
+            ori, ctrl = released.loc[ori.index], released.loc[ctrl.index]
 
             # 補充指標：全部保留欄位組合的唯一紀錄比例（不列入判定，不影響三攻擊分數）
             round_cols = self._unique_ratio_columns(syn)

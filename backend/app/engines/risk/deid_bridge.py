@@ -21,6 +21,11 @@ _K_ANON_ALIASES = {"k-anon", "kanon", "k_anon", "k-anonymity", "anonymize"}
 _DP_ALIASES = {"dp", "differential-privacy", "differential_privacy"}
 
 
+def is_k_anonymity(method: str | None) -> bool:
+    """方法名稱是否為 K-匿名（含別名）。"""
+    return (method or "").strip().lower() in _K_ANON_ALIASES
+
+
 class DeidBridge:
     """依去識別方法分派，對 train 產生 syn（無狀態；只回資料集，去識別報告不外流）。"""
 
@@ -40,7 +45,7 @@ class DeidBridge:
         params = params or {}
         m = (method or "").strip().lower()
 
-        if m in _K_ANON_ALIASES:
+        if is_k_anonymity(method):
             if not isinstance(config, ColumnConfig):
                 raise PetsError(
                     "ERR_DEID_CONFIG_MISMATCH",
