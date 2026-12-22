@@ -202,7 +202,7 @@ class DPProcessor:
                         epsilon=budget.epsilon_budget,
                         delta=delta,
                         sensitivity=sensitivity,
-                        # 使用者有申報→user；否則系統以 max−min 推導→system（須揭露）
+                        # 使用者有申報→user；否則系統推導（有範圍取寬度、無範圍取 max−min）→system（須揭露）
                         sensitivity_source="user" if budget.sensitivity is not None else "system",
                         effective_epsilon=_effective_epsilon(budget),
                         # 揭露刻度：sensitivity 以它為單位；有設界線才有超界處理可言
@@ -291,7 +291,18 @@ class DPProcessor:
             )
 
         # 報告透明：sensitivity 未申報而由系統推導的欄位，於摘要主動告知（明細見 per_column）。
+        # 有截斷範圍者取範圍寬度（公開參數、與資料無關），只告知採用方式；沒有範圍者取自資料極值，須警告。
         system_derived = [d.column for d in per_column if d.sensitivity_source == "system"]
+        from_bounds = [
+            col for col in system_derived
+            if config.column_budgets[col].clipping_bounds is not None
+            or config.column_budgets[col].time_clipping_bounds is not None
+        ]
+        if from_bounds:
+            warnings.append(
+                f"欄位 {from_bounds} 未提供 sensitivity，系統已採用截斷範圍寬度（詳見逐欄明細）。"
+            )
+        system_derived = [col for col in system_derived if col not in from_bounds]
         if system_derived:
             warnings.append(
                 f"欄位 {system_derived} 未提供 sensitivity，系統已以資料實際 max-min 自動推導"

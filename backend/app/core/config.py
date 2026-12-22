@@ -565,7 +565,8 @@ class ColumnBudget(BaseModel):
     # 幾個 noise_unit 算一格：noise_unit: minute + noise_step: 5 ＝ 以 5 分鐘為刻度。
     # 未給即 1（＝1 個 noise_unit）。
     noise_step: int | None = None
-    # 後處理用的合理上下界，寫成日期字串 ["1930-01-01", "2026-12-31"]；未給即不做超界處理。
+    # 合理上下界，寫成日期字串 ["1930-01-01", "2026-12-31"]；未給即不做超界處理。
+    # 加噪前先把值夾進範圍，加噪後再依下方策略收回範圍。
     time_clipping_bounds: tuple[str, str] | None = None
     # 超界時的處理方式：clamp／wrap／fold（與數值欄同義，欄位名分開以免兩者混填）。
     # 有給 time_clipping_bounds 卻沒給策略時採 clamp。
@@ -656,7 +657,7 @@ class DPColumnConfig(BaseModel):
             noise_unit: minute # 未給即 day；sensitivity 的單位跟著它走
             noise_step: 5      # 選填，幾個 noise_unit 算一格（此例＝5 分鐘；未給即 1）
             sensitivity: 60    # ＝60 分鐘（若 noise_unit 為 day 則是 60 天）
-            time_clipping_bounds: ["2020-01-01", "2026-12-31"]  # 選填，加噪後的合理範圍
+            time_clipping_bounds: ["2020-01-01", "2026-12-31"]  # 選填，合理範圍（加噪前先截斷，加噪後再收回）
             time_out_of_bounds_strategy: clamp                  # 選填，未給即 clamp
     """
 

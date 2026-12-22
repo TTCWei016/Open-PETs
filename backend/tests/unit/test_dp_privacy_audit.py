@@ -155,3 +155,49 @@ def test_pipeline_audit_detects_sensitivity_below_bounds_width():
     epsilon = 1.0
     out0, out1 = _pipeline_outputs(low=0, high=100, epsilon=epsilon, declared_sensitivity=25)
     assert epsilon_lower_bound(out0, out1) > epsilon
+
+
+# ──────────────────────────── 管線層：日期欄 ────────────────────────────
+
+
+def _datetime_outputs(
+    values: tuple[str, str], epsilon: float, declared_sensitivity: float | None
+) -> tuple[np.ndarray, np.ndarray]:
+    """日期欄 canary：同一筆紀錄為兩個不同日期時的輸出分佈（以天計）。截斷範圍 100 天。"""
+    budget = {
+        "type": "datetime",
+        "epsilon_budget": epsilon,
+        "time_clipping_bounds": ["2000-01-01", "2000-04-10"],
+        "time_out_of_bounds_strategy": "clamp",
+    }
+    if declared_sensitivity is not None:
+        budget["sensitivity"] = declared_sensitivity
+    config = DPColumnConfig(column_budgets={"生日": budget})
+    outs = []
+    for value in values:
+        df_out, _ = run_dp(pd.DataFrame({"生日": [value] * N_SAMPLES}), config)
+        days = pd.to_datetime(df_out["生日"]) - pd.Timestamp("2000-01-01")
+        outs.append(days.dt.days.to_numpy(dtype=float))
+    return outs[0], outs[1]
+
+
+@pytest.mark.parametrize("declared_sensitivity", [100, None])
+@pytest.mark.parametrize(
+    "values",
+    [("2000-01-01", "2000-04-10"), ("1900-01-01", "2100-01-01")],
+    ids=["on_bounds", "outside_bounds"],
+)
+def test_pipeline_datetime_actual_epsilon_not_above_claim(values, declared_sensitivity):
+    """日期落在界線上或遠在界線外：實際 ε 下界都不得超過宣稱值（加噪前未截斷時，界線外的情形會超過）。"""
+    epsilon = 1.0
+    out0, out1 = _datetime_outputs(values, epsilon, declared_sensitivity)
+    lower = epsilon_lower_bound(out0, out1)
+    assert lower <= epsilon, f"實際 ε 下界 {lower:.3f} 高於宣稱 {epsilon}"
+    assert lower >= 0.4 * epsilon
+
+
+def test_pipeline_datetime_audit_detects_sensitivity_below_bounds_width():
+    """稽核有效性對照：申報敏感度為截斷寬度的 1/4，必須被抓到。"""
+    epsilon = 1.0
+    out0, out1 = _datetime_outputs(("2000-01-01", "2000-04-10"), epsilon, 25)
+    assert epsilon_lower_bound(out0, out1) > epsilon
