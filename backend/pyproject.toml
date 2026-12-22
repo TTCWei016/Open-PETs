@@ -1,6 +1,6 @@
 [project]
 name = "open-pets"
-version = "2.1.3"
+version = "2.1.4"
 description = "Open-PETs 資料隱私保護工具後端（FastAPI）"
 license = "MIT"
 readme = "README.md"

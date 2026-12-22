@@ -4,7 +4,7 @@ layout: hextra-home
 ---
 
 {{< hextra/hero-badge >}}
-  <span>v2.1.3・單一映像檔・本機／內網</span>
+  <span>v2.1.4・單一映像檔・本機／內網</span>
 {{< /hextra/hero-badge >}}
 
 <div class="hx:mt-6 hx:mb-6">
