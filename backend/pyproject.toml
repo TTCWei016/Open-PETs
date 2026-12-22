@@ -8,9 +8,9 @@ requires-python = ">=3.12"
 dependencies = [
     # === 核心 (Core) ===
     # 網頁框架與非同步
-    "fastapi==0.168.0",
-    "uvicorn==0.56.0",
-    "starlette==1.10.0",  # ★ TTC 2026-11-02：資安掃描 2-3（form 上限遭忽略 DoS）
+    "fastapi==0.168.3",
+    "uvicorn==0.58.0",
+    "starlette==1.11.2",  # ★ TTC 2026-11-02：資安掃描 2-3（form 上限遭忽略 DoS）
     
     # 資料處理與科學運算
     "pandas==3.1.2",
@@ -35,7 +35,7 @@ dependencies = [
     "sqlalchemy==2.1.10",
     
     # CLI 工具
-    "typer==0.29.3",
+    "typer==0.29.5",
     "click==8.5.1",
     "rich==15.0.0",
     
@@ -43,16 +43,16 @@ dependencies = [
     "fpdf2==2.9.0",  # ★ TTC 2026-11-02：資安掃描 2-3
     
     # 其他常用核心庫
-    "pyyaml==6.0.4",
+    "pyyaml==6.0.5",
     "python-dotenv==1.2.4",
-    "python-multipart==0.0.34",  # ★ TTC 2026-11-02：資安掃描 2-3（multipart 解析 DoS）
+    "python-multipart==0.0.37",  # ★ TTC 2026-11-02：資安掃描 2-3（multipart 解析 DoS）
     "openpyxl==3.1.5",
 ]
 
 [dependency-groups]
 # === 開發用 (Development) ===
 dev = [
-    "ruff==0.17.7",
+    "ruff==0.17.8",
     "pylint==4.2.0",
     "isort==8.0.1",
 ]
