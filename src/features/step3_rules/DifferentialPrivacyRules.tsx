@@ -512,7 +512,7 @@ export default function DifferentialPrivacyRules(): React.ReactElement
 
 				{activeFieldItemRecord.fieldType === 'Numeric' && (
 					<div>
-						<span style={labelStyle}>{translate('step3_dp.out_of_bounds_strategy_short', '邊界溢出處理')}{helpIcon(translate('step3_dp.plain_oob_tip', '加噪後超出 Step2 上下限時：截斷＝改成邊界值；環繞＝從另一端繞回；鏡像＝從邊界反彈。'))}</span>
+						<span style={labelStyle}>{translate('step3_dp.out_of_bounds_strategy_short', '邊界溢出處理')}{helpIcon(translate('step3_dp.plain_oob_tip', '加噪後超出 Step 2 上下限時：截斷＝改為邊界值；環繞＝自另一端接續；鏡像＝以邊界為軸反射。環繞與鏡像可能使平均數、標準差等統計結果產生偏差，建議優先採用截斷。'))}</span>
 						<Select
 							size="small"
 							value={activeFieldItemRecord.outOfBoundsStrategy ?? 'clip'}
@@ -578,6 +578,22 @@ export default function DifferentialPrivacyRules(): React.ReactElement
 						declared: formatNumber(underDeclared.declared),
 						width: formatNumber(underDeclared.width),
 						effective: underDeclared.effectiveEpsilon !== null ? `（有效 ε 約 ${formatNumber(underDeclared.effectiveEpsilon)}）` : ''
+					})}
+				/>
+			</div>
+		);
+	};
+
+	/** ★ 專家回饋 P-06：選用環繞或鏡像時提醒統計結果可能產生偏差（匯入設定檔帶入者亦同；僅提醒，不影響加噪與下一步） */
+	const renderOutOfBoundsBiasWarning = (activeFieldItemRecord: DPField): React.ReactNode => {
+		if (activeFieldItemRecord.fieldType !== 'Numeric' || !activeFieldItemRecord.enabled) return null;
+		const { outOfBoundsStrategy } = activeFieldItemRecord;
+		if (outOfBoundsStrategy !== 'wrap' && outOfBoundsStrategy !== 'reflect') return null;
+		return (
+			<div data-testid="dp-out-of-bounds-bias-warning">
+				<Alert type="warning" showIcon style={{ marginTop: 8, padding: '4px 12px', fontSize: scaleFontSize(12) }}
+					title={translate('step3_dp.out_of_bounds_bias_warning', '邊界溢出處理採用「{{strategy}}」，可能使平均數、標準差等統計結果產生偏差，建議改用「截斷」。', {
+						strategy: outOfBoundsStrategy === 'wrap' ? translate('step3_dp.strategy_wrap_short', '環繞 (Wrap)') : translate('step3_dp.strategy_reflect_short', '鏡像 (Reflect)')
 					})}
 				/>
 			</div>
@@ -765,6 +781,7 @@ export default function DifferentialPrivacyRules(): React.ReactElement
 											</div>
 											{isFieldAdvancedOpen && renderFieldAdvancedSettings(activeFieldItemRecord)}
 											{renderFieldHints(activeFieldItemRecord)}
+											{renderOutOfBoundsBiasWarning(activeFieldItemRecord)}
 											{renderUnderDeclaredSensitivityWarning(activeFieldItemRecord)}
 										</div>
 									);
