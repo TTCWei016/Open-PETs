@@ -152,3 +152,24 @@ describe('整體', () => {
         expect(computeDpUtilityFromRows(rows, rows, [{ name: '不存在', type: 'continuous' }])).toBeNull();
     });
 });
+
+describe('大量資料（逐列展開成函式參數會 RangeError，整塊「各欄位資料變化」因此消失）', () => {
+    const rowCount = 300_000;
+
+    it('日期欄 30 萬列：仍算得出平均與最大位移', () => {
+        const before = [['生日'], ...Array.from({ length: rowCount }, () => ['2000-01-01'])];
+        const after = [['生日'], ...Array.from({ length: rowCount }, (_, index) => [index === 7 ? '2000-01-11' : '2000-01-02'])];
+        const spec: DpUtilityColumnSpec = { name: '生日', type: 'datetime', epsilon: 1, timeBounds: ['1999-12-01', '2000-02-01'] };
+        const column = computeDpUtilityFromRows(before, after, [spec])!.columns[0];
+        expect(column.evaluatedCount).toBe(rowCount);
+        expect(column.maxShiftDays).toBeCloseTo(10);
+        expect(column.meanShiftDays).toBeCloseTo(1, 3);
+    });
+
+    it('數值欄 30 萬列且未設上下限：以原始資料的最小與最大值為範圍', () => {
+        const before = [['次數'], ...Array.from({ length: rowCount }, (_, index) => [String(index % 101)])];
+        const after = [['次數'], ...Array.from({ length: rowCount }, (_, index) => [String((index % 101) + 5)])];
+        const column = computeDpUtilityFromRows(before, after, [{ name: '次數', type: 'continuous', epsilon: 1 }])!.columns[0];
+        expect(column.errorPercentOfRange!).toBeCloseTo(5);
+    });
+});

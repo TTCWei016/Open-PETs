@@ -133,6 +133,9 @@ const applyAcceptableTolerance = (evaluated: DpColumnUtility, acceptablePercent:
 };
 
 const meanOf = (values: number[]): number => values.reduce((sum, value) => sum + value, 0) / values.length;
+// 逐筆比較求最小／最大值（大量資料時 Math.max(...陣列) 會因參數過多而 RangeError，整塊「各欄位資料變化」因此消失）
+const minOf = (values: number[]): number => values.reduce((smallest, value) => (value < smallest ? value : smallest), Infinity);
+const maxOf = (values: number[]): number => values.reduce((largest, value) => (value > largest ? value : largest), -Infinity);
 const stdOf = (values: number[], mean: number): number => Math.sqrt(values.reduce((sum, value) => sum + (value - mean) ** 2, 0) / values.length);
 const relativeChangePercent = (before: number, after: number): number | null =>
     Math.abs(before) < 1e-12 ? null : toPercent((after - before) / Math.abs(before));
@@ -156,7 +159,7 @@ const evaluateContinuous = (spec: DpUtilityColumnSpec, before: string[], after: 
     const hasBounds = typeof spec.lowerBound === 'number' && typeof spec.upperBound === 'number' && spec.upperBound > spec.lowerBound;
     const rangeWidth = hasBounds
         ? (spec.upperBound as number) - (spec.lowerBound as number)
-        : Math.max(...originalValues) - Math.min(...originalValues);
+        : maxOf(originalValues) - minOf(originalValues);
     const errorPercentOfRange = rangeWidth > 0 ? toPercent(meanAbsoluteError / rangeWidth) : null;
     const tolerance = rangeWidth > 0 ? rangeWidth * 1e-9 : 1e-9;
     const atLowerBoundPercent = hasBounds ? toPercent(processedValues.filter((value) => Math.abs(value - (spec.lowerBound as number)) <= tolerance).length / processedValues.length) : null;
@@ -223,7 +226,7 @@ const evaluateDatetime = (spec: DpUtilityColumnSpec, before: string[], after: st
         column: spec.name, type: spec.type, epsilon: spec.epsilon, evaluatedCount: shifts.length,
         level: levelFromPercent(shiftPercentOfSpan),
         primaryPercent: shiftPercentOfSpan,
-        meanShiftDays, maxShiftDays: Math.max(...shifts), shiftPercentOfSpan
+        meanShiftDays, maxShiftDays: maxOf(shifts), shiftPercentOfSpan
     };
 };
 
