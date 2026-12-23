@@ -16,6 +16,7 @@ import { CanceledError } from 'axios';
 import { cancelBackendRun } from '../../api/systemApi';
 import { getLoginGeneration } from '../../api/authApi';
 import { computeFileFingerprints } from '../../utils/auditIntegrity';
+import { buildCsvDownloadBlob } from '../../utils/csvDownloadBlob';
 import { takeLastProcessingRunId } from '../../api/apiErrorInterceptor';
 import { ensureDatasetProfile } from '../../utils/datasetProfile';
 import { RISK_ATTACK_DEFAULT_PARAMS, type HighCardinalitySensitiveInfo } from '../../utils/riskAssessment';
@@ -827,7 +828,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 });
                 // ★ 2026-10-29：計算原始檔／輸出檔 SHA-256 後送後端，由伺服器簽章（見 utils/auditIntegrity.ts）；
                 //   存不進後端時提示使用者（這次的結果仍可下載，但換頁或重新整理後紀錄不會留下）
-                const fileFingerprints = await computeFileFingerprints({ inputFile: safeDataFile, outputFile: finalCsvBlobData });
+                const fileFingerprints = await computeFileFingerprints({ inputFile: safeDataFile, outputFile: finalCsvBlobData ? buildCsvDownloadBlob(finalCsvBlobData) : null });
                 // ★ 2026-11-02：已取消或已登出時不送處理紀錄（避免記到下一個登入者名下）
                 ensurePipelineStillActive();
                 const lastRunIdValue = takeLastProcessingRunId();

@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { RISK_ATTACK_DEFAULT_PARAMS } from '../../utils/riskAssessment';
 import { triggerBlobDownload } from '../../utils/blobDownload';
+import { buildCsvDownloadBlob } from '../../utils/csvDownloadBlob';
 import type { DpStoreField } from '../../utils/pipelineConfig';
 import type { KAnonymityQualityReport, DpQualityReport } from '../../api/apiService';
 
@@ -707,7 +708,7 @@ export default function Step4_Result(): React.ReactElement
             messageApi.error(translate('step4.msg.download_failed', '無法取得脫敏檔案，請重新運算。'));
             return;
         }
-        triggerBlobDownload(processedCsvBlob, `deidentified_dataset_${usageNotesDownloadStampRef.current}${downloadFilenameSuffix}.csv`);
+        triggerBlobDownload(buildCsvDownloadBlob(processedCsvBlob), `deidentified_dataset_${usageNotesDownloadStampRef.current}${downloadFilenameSuffix}.csv`);
         setIsUsageNotesModalOpenStatus(false);
         messageApi.success(translate('step4.msg.download_success', '已成功匯出全量脫敏 CSV 數據！'));
     };
