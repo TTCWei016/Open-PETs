@@ -291,7 +291,7 @@ const DEIDENTIFYING_PREPROCESS_ACTIONS: ReadonlySet<string> = new Set(['hash', '
  * - processedColumns：已設定去識別化處理（K-匿名的識別欄位、間接識別欄位；差分隱私已啟用的欄位；或前處理做了雜湊／替換／截斷）
  * - rawColumns：沒有任何去識別化處理、原樣輸出的欄位，由使用者自行確認是否為非隱私資料
  * - unevaluatedRawColumns：原樣輸出、且沒有納入再識別風險評估（不是間接識別欄位也不是敏感欄位）的欄位
- * 已被刪除的欄位（前處理「刪除整欄」、K-匿名識別欄位選「刪除」）不在輸出裡，兩邊都不列。
+ * 已被刪除的欄位（前處理「刪除整欄」、K-匿名選「刪除」）不在輸出裡，兩邊都不列。
  */
 export interface OutputScope {
     processedColumns: string[];
@@ -319,10 +319,12 @@ export const computeOutputScope = (input: {
         const stepList = input.preprocessingRules ? input.preprocessingRules[columnName] : undefined;
         if (Array.isArray(stepList) && stepList.some((stepItem) => stepItem.action === 'drop_column')) continue; // 前處理已刪除
         const { role, maskStrategy } = input.resolveColumnRole(columnName);
-        if (!isDifferentialPrivacy && role === 'Identifier' && maskStrategy === 'remove') continue; // K-匿名識別欄位已刪除
+        // K-匿名選「刪除」的欄位不在輸出裡（識別、敏感、非敏感欄位皆可選；間接識別欄位無此選項）
+        if (!isDifferentialPrivacy && role !== 'Quasi-identifier' && maskStrategy === 'remove') continue;
+        const isNonSensitiveMasked = role === 'Non-sensitive' && ['mask', 'partial', 'hash', 'clear'].includes(String(maskStrategy ?? ''));
         const isPreprocessDeidentified = Array.isArray(stepList) && stepList.some((stepItem) => DEIDENTIFYING_PREPROCESS_ACTIONS.has(stepItem.action));
         const isDeidentified = isPreprocessDeidentified
-            || (isDifferentialPrivacy ? dpEnabledSet.has(columnName) : (role === 'Identifier' || role === 'Quasi-identifier'));
+            || (isDifferentialPrivacy ? dpEnabledSet.has(columnName) : (role === 'Identifier' || role === 'Quasi-identifier' || isNonSensitiveMasked));
         (isDeidentified ? processedColumns : rawColumns).push(columnName);
     }
     return { processedColumns, rawColumns, unevaluatedRawColumns: rawColumns.filter((columnName) => !evaluatedSet.has(columnName)) };

@@ -2,7 +2,7 @@
  * 專家回饋 P-18：欄名含 age 的 marriage_cd 不可被標成間接識別碼；真正的年齡、日期、站名等欄位仍要認得。
  */
 import { describe, expect, it } from 'vitest';
-import { looksLikeQuasiIdentifierByName } from '../columnNameRole';
+import { looksLikeQuasiIdentifierByName, resolveKAnonymityDisplayRole } from '../columnNameRole';
 
 describe('looksLikeQuasiIdentifierByName', () => {
     it.each(['marriage_cd', 'message', 'usage', 'image_url', 'stage', 'language', 'percentage'])('名稱只是「含有」關鍵字的子字串，不算：%s', (name) => {
@@ -21,5 +21,22 @@ describe('looksLikeQuasiIdentifierByName', () => {
         expect(looksLikeQuasiIdentifierByName('')).toBe(false);
         expect(looksLikeQuasiIdentifierByName('disability_lv')).toBe(false);
         expect(looksLikeQuasiIdentifierByName('is_in_active_fault')).toBe(false);
+    });
+});
+
+describe('resolveKAnonymityDisplayRole：明確設定的角色優先於欄名推測', () => {
+    it.each(['movein_date', 'b_age', 'station', '年齡', 'card_id', 'person_sn'])('%s 設為非敏感：不得因欄名被標成識別或間接識別', (name) => {
+        expect(resolveKAnonymityDisplayRole('Non-sensitive', name)).toBe('Non-sensitive');
+        expect(resolveKAnonymityDisplayRole('non_sensitive', name)).toBe('Non-sensitive');
+    });
+    it('其餘明確角色照設定', () => {
+        expect(resolveKAnonymityDisplayRole('Identifier', 'b_age')).toBe('Identifier');
+        expect(resolveKAnonymityDisplayRole('quasi_identifier', 'person_sn')).toBe('Quasi-identifier');
+        expect(resolveKAnonymityDisplayRole('Sensitive', 'movein_date')).toBe('Sensitive');
+    });
+    it('沒有設定角色時才依欄名推測', () => {
+        expect(resolveKAnonymityDisplayRole('', 'b_age')).toBe('Quasi-identifier');
+        expect(resolveKAnonymityDisplayRole('', 'person_sn')).toBe('Identifier');
+        expect(resolveKAnonymityDisplayRole(undefined, 'disability_lv')).toBe('Non-sensitive');
     });
 });

@@ -58,6 +58,21 @@ describe('computeOutputScope：K-匿名', () => {
         expect(scope.rawColumns).toEqual(['疾病', '備註']);
         expect(scope.unevaluatedRawColumns).toEqual(['備註']);
     });
+
+    it('敏感與非敏感欄位選「刪除」時不在輸出裡，不得列為原樣輸出', () => {
+        const scope = computeOutputScope({
+            ...input, evaluatedColumns: [],
+            resolveColumnRole: roleMap({ 疾病: { role: 'Sensitive', maskStrategy: 'remove' }, 備註: { role: 'Non-sensitive', maskStrategy: 'remove' } }),
+            columnNames: ['疾病', '備註']
+        });
+        expect(scope).toEqual({ processedColumns: [], rawColumns: [], unevaluatedRawColumns: [] });
+    });
+
+    it.each(['mask', 'partial', 'hash', 'clear'])('非敏感欄位選「%s」：後端會處理，算已處理', (maskStrategy) => {
+        const scope = computeOutputScope({ ...input, evaluatedColumns: [], resolveColumnRole: roleMap({ 備註: { role: 'Non-sensitive', maskStrategy } }), columnNames: ['備註'] });
+        expect(scope.processedColumns).toEqual(['備註']);
+        expect(scope.rawColumns).toEqual([]);
+    });
 });
 
 describe('資料使用注意事項', () => {
