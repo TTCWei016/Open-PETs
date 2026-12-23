@@ -42,6 +42,15 @@ describe('resolveColumnTreatment', () => {
         expect(resolveColumnTreatment({ ...base, privacyMode: 'differential-privacy', role: 'Identifier', maskStrategy: 'remove', isDpNoised: true }).bucket).toBe('blurred');
         expect(resolveColumnTreatment({ ...base, privacyMode: 'differential-privacy', role: 'Sensitive', isDpNoised: false }).bucket).toBe('kept');
     });
+    it('前處理已刪除整欄：輸出沒有該欄，兩種模式都歸為移除，不得標示為保留原值', () => {
+        for (const privacyMode of ['differential-privacy', 'k-anonymity']) {
+            const item = resolveColumnTreatment({ ...base, privacyMode, role: 'Non-sensitive', isActuallyDeidentified: false, isDroppedByPreprocess: true });
+            expect(item.bucket).toBe('removed');
+            expect(item.plainText).toBe('已移除');
+        }
+        // 刪除優先於加噪與泛化設定（欄位已不存在，後續設定不會執行）
+        expect(resolveColumnTreatment({ ...base, privacyMode: 'differential-privacy', role: 'Sensitive', isDpNoised: true, isDroppedByPreprocess: true }).bucket).toBe('removed');
+    });
 });
 
 import { resolveReleaseDecision, pickExampleValue } from '../plainResultSummary';

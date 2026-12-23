@@ -510,7 +510,8 @@ export default function Step4_Result(): React.ReactElement
             maskStrategy,
             isActuallyDeidentified: isColumnActuallyDeidentifiedFn(columnNameString),
             generalizationTechKey: role === 'Quasi-identifier' ? resolveQiGeneralizationTechKey(columnNameString) : undefined,
-            isDpNoised: (currentDpFieldsListArray || []).some((field: DpStoreField) => field.enabled && String(field.fieldName || '').replace(/^[\uFEFF\u200B]+/, '').trim() === cleanColName)
+            isDpNoised: (currentDpFieldsListArray || []).some((field: DpStoreField) => field.enabled && String(field.fieldName || '').replace(/^[\uFEFF\u200B]+/, '').trim() === cleanColName),
+            isDroppedByPreprocess: excludeColumnsDroppedByPreprocess([columnNameString], currentPreprocessingRulesMapDict).length === 0
         });
         // 每個欄位附一個處理後的範例值（取自去識別化結果預覽），讓使用者看到實際長相。
         // ★ 2026-10-28 使用者要求：「保留原值」等欄位也顯示實際值（原本只有「去識別化」欄位有範例，其餘顯示「—」）；
