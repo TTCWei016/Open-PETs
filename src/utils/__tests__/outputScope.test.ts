@@ -40,6 +40,15 @@ describe('computeOutputScope：差分隱私', () => {
         expect(scope.processedColumns).toEqual(['姓名']);
         expect(scope.rawColumns).toContain('縣市');
     });
+
+    it('前處理只做取代文字、未啟用 DP 的欄位列為原樣輸出；已啟用 DP 者仍算已處理', () => {
+        const scope = computeOutputScope({
+            ...base, dpEnabledFieldNames: ['年齡'], evaluatedColumns: [],
+            preprocessingRules: { 年齡: [{ action: 'regex_replace' }], 縣市: [{ action: 'regex_replace' }] }
+        });
+        expect(scope.processedColumns).toEqual(['年齡']);
+        expect(scope.rawColumns).toContain('縣市');
+    });
 });
 
 describe('computeOutputScope：K-匿名', () => {
@@ -72,6 +81,23 @@ describe('computeOutputScope：K-匿名', () => {
         const scope = computeOutputScope({ ...input, evaluatedColumns: [], resolveColumnRole: roleMap({ 備註: { role: 'Non-sensitive', maskStrategy } }), columnNames: ['備註'] });
         expect(scope.processedColumns).toEqual(['備註']);
         expect(scope.rawColumns).toEqual([]);
+    });
+
+    it('前處理只做取代文字（例如更正拼字）的非敏感欄位列為原樣輸出，不納入結論適用範圍', () => {
+        const scope = computeOutputScope({ ...input, evaluatedColumns: ['年齡', '疾病'], preprocessingRules: { 備註: [{ action: 'trim' }, { action: 'regex_replace' }] } });
+        expect(scope.processedColumns).not.toContain('備註');
+        expect(scope.rawColumns).toContain('備註');
+        expect(scope.unevaluatedRawColumns).toContain('備註');
+    });
+
+    it('間接識別欄位另做取代文字，仍依角色算已處理', () => {
+        const scope = computeOutputScope({ ...input, evaluatedColumns: ['年齡', '疾病'], preprocessingRules: { 年齡: [{ action: 'regex_replace' }] } });
+        expect(scope.processedColumns).toContain('年齡');
+    });
+
+    it.each(['hash', 'slice', 'anchor_truncate'])('前處理做了「%s」的非敏感欄位算已處理', (action) => {
+        const scope = computeOutputScope({ ...input, evaluatedColumns: [], preprocessingRules: { 備註: [{ action: 'regex_replace' }, { action }] } });
+        expect(scope.processedColumns).toContain('備註');
     });
 });
 

@@ -283,13 +283,16 @@ export const resolveCapExcessRisk = (cap: Pick<CapReport, 'cap_before' | 'cap_af
 export const resolveSensitiveGuessRisk = (inferenceRisk: number | null | undefined): number | null =>
     typeof inferenceRisk === 'number' && Number.isFinite(inferenceRisk) && inferenceRisk >= 0 ? inferenceRisk : null;
 
-/** ★ 專家回饋 P-01／P-02：這些前處理動作會把欄位改成「不再是原值」；去空白、轉型、正規化、限制範圍只是清洗，不算去識別化 */
-const DEIDENTIFYING_PREPROCESS_ACTIONS: ReadonlySet<string> = new Set(['hash', 'regex_replace', 'slice', 'anchor_truncate']);
+/** ★ 專家回饋 P-01／P-02：這些前處理動作會把欄位改成「不再是原值」；去空白、轉型、正規化、限制範圍只是清洗，不算去識別化。
+ * ★ 2026-12-24：移除 regex_replace。取代文字亦常用於更正拼字（例如 Parther → Partner），程式無法判斷是否已遮蔽個資；
+ *   只做取代文字的欄位改列為原樣輸出，由使用者自行確認，避免報告將未受保護的欄位納入結論適用範圍。
+ */
+const DEIDENTIFYING_PREPROCESS_ACTIONS: ReadonlySet<string> = new Set(['hash', 'slice', 'anchor_truncate']);
 
 /**
  * 檢測報告與下載注意事項的結論只適用「已設定去識別化處理的欄位」。
- * - processedColumns：已設定去識別化處理（K-匿名的識別欄位、間接識別欄位；差分隱私已啟用的欄位；或前處理做了雜湊／替換／截斷）
- * - rawColumns：沒有任何去識別化處理、原樣輸出的欄位，由使用者自行確認是否為非隱私資料
+ * - processedColumns：已設定去識別化處理（K-匿名的識別欄位、間接識別欄位；差分隱私已啟用的欄位；或前處理做了雜湊／截斷）
+ * - rawColumns：沒有任何去識別化處理、原樣輸出的欄位（含前處理只做清洗或取代文字者），由使用者自行確認是否為非隱私資料
  * - unevaluatedRawColumns：原樣輸出、且沒有納入再識別風險評估（不是間接識別欄位也不是敏感欄位）的欄位
  * 已被刪除的欄位（前處理「刪除整欄」、K-匿名選「刪除」）不在輸出裡，兩邊都不列。
  */
