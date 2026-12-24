@@ -24,6 +24,7 @@ import { useTranslation } from 'react-i18next';
 import { useWorkspaceStore } from '../../store/useWorkspaceStore';
 import { RISK_ATTACK_DEFAULT_PARAMS } from '../../utils/riskAssessment';
 import { triggerBlobDownload } from '../../utils/blobDownload';
+import { buildCsvDownloadBlob } from '../../utils/csvDownloadBlob';
 import type { DpStoreField } from '../../utils/pipelineConfig';
 import type { KAnonymityQualityReport, DpQualityReport } from '../../api/apiService';
 
@@ -44,7 +45,7 @@ import { DpEffectiveEpsilonHint } from '../../components/DpEffectiveEpsilonHint'
 import { classifyKAnonymityFidelity, resolveColumnTreatment, resolveReleaseDecision, pickExampleValue } from '../../utils/plainResultSummary';
 import { computeOverallRiskLevel } from '../../utils/riskLevel';
 import { useAuditStore } from '../../store/useAuditStore';
-import { looksLikeQuasiIdentifierByName } from '../../utils/columnNameRole';
+import { resolveKAnonymityDisplayRole, type KAnonymityDisplayRole } from '../../utils/columnNameRole';
 import { getDataUsageNotes, describeProcessingMethod, buildDataUsageNotesText, describeUnmetSuppressionWarning, type DataUsageNotesContext } from '../../utils/dataUsageNotes';
 
 // ★ 2026-10-02：使用者要求暫不顯示「後端處理報告明細」（內容偏技術，一般使用者看了反而更混淆），
@@ -57,6 +58,11 @@ import { resolveKAnonymityGeneralizationTechKey } from '../../utils/kAnonymityTe
 import { scaleFontSize } from '../../utils/fontScale';
 import { formatFidelityPercent, FIDELITY_PASS_THRESHOLD } from '../../utils/kAnonymityFidelity';
 import { printReportElement } from '../../utils/printReport';
+
+/** K-匿名欄位角色的標籤顏色 */
+const K_ANONYMITY_ROLE_TAG_COLOR: Record<KAnonymityDisplayRole, string> = {
+    Identifier: 'magenta', 'Quasi-identifier': 'orange', Sensitive: 'purple', 'Non-sensitive': 'blue'
+};
 const PDF_COMPILATION_DELAY_MS = 400;
 
 
@@ -169,7 +175,6 @@ export default function Step4_Result(): React.ReactElement
         (targetColumnNameString: string) =>
         {
             const cleanColName = targetColumnNameString.replace(/^[\uFEFF\u200B]+/, '').trim();
-            const lowerCaseColumnNameString = cleanColName.toLowerCase();
 
             // \u2605 \u512A\u5148\u6BD4\u5C0D kAnonymityFieldsList \u2014 \u6B64\u6E05\u55AE\u8207 runFullPipeline \u5BE6\u969B\u7D44\u88DD\u9001\u5F80\u5F8C\u7AEF config \u4E4B
             //   columnsMap \u70BA\u540C\u4E00\u8CC7\u6599\u4F86\u6E90\uFF0C\u907F\u514D\u8207 columnRoles (\u53EF\u80FD\u672A\u540C\u6B65\u66F4\u65B0) \u4E0D\u4E00\u81F4\uFF0C\u5C0E\u81F4\u8AA4\u5224\u70BA\u672A\u53BB\u8B58\u5225
@@ -208,31 +213,9 @@ export default function Step4_Result(): React.ReactElement
                 return { role: 'Retained', tagColor: 'gold', maskStrategy: matchedIdentifierMaskStrategyString };
             }
 
-            if (rawConfiguredRoleNameString.includes('identifier') && !rawConfiguredRoleNameString.includes('quasi'))
-                return { role: 'Identifier', tagColor: 'magenta', maskStrategy: matchedIdentifierMaskStrategyString };
-
-            if (rawConfiguredRoleNameString.includes('quasi') || rawConfiguredRoleNameString === 'qi')
-                return { role: 'Quasi-identifier', tagColor: 'orange', maskStrategy: matchedIdentifierMaskStrategyString };
-
-            // ★ 修正：「非敏感」(non-sensitive) 字串本身也包含 "sensitive" 子字串，先前用
-            //   .includes('sensitive') 判斷會把使用者明明選的是「非敏感」欄位誤判成「敏感」，
-            //   導致 K-匿名模式報告顯示錯誤角色標籤；差分隱私模式下更嚴重——只要該欄位名稱
-            //   曾在 K-匿名步驟被設定過角色（哪怕是切換模式前的舊資料），就會在這裡被攔截，
-            //   永遠不會走到下面差分隱私專屬的判斷邏輯，造成「實際去識別數」在 DP 模式恆為 0。
-            //   比照上面 quasi-identifier／identifier 的排除寫法，加上 !includes('non') 即可修正。
-            if (rawConfiguredRoleNameString.includes('sensitive') && !rawConfiguredRoleNameString.includes('non'))
-                return { role: 'Sensitive', tagColor: 'purple', maskStrategy: matchedIdentifierMaskStrategyString };
-
-            const isExplicitIdentifierMatched = /(^|_)(id|card_id|sn|person_sn|nric|phone|email|name|ssn)($|_)/i.test(lowerCaseColumnNameString);
-
-            if (isExplicitIdentifierMatched)
-                return { role: 'Identifier', tagColor: 'magenta', maskStrategy: matchedIdentifierMaskStrategyString };
-
-            // ★ 專家回饋 P-18：英文關鍵字改為整個單字才算（marriage_cd 不再因含有 age 被標成間接識別碼）
-            if (looksLikeQuasiIdentifierByName(lowerCaseColumnNameString))
-                return { role: 'Quasi-identifier', tagColor: 'orange', maskStrategy: matchedIdentifierMaskStrategyString };
-
-            return { role: 'Non-sensitive', tagColor: 'blue', maskStrategy: matchedIdentifierMaskStrategyString };
+            // 明確設定的角色優先，未設定才依欄名推測（見 utils/columnNameRole.ts）
+            const displayRole = resolveKAnonymityDisplayRole(rawConfiguredRoleNameString, cleanColName);
+            return { role: displayRole, tagColor: K_ANONYMITY_ROLE_TAG_COLOR[displayRole], maskStrategy: matchedIdentifierMaskStrategyString };
         },
         [columnPrivacyRolesMapDict, currentDpFieldsListArray, currentPrivacyModeTypeStr, kAnonymityFieldsList]
     );
@@ -510,7 +493,8 @@ export default function Step4_Result(): React.ReactElement
             maskStrategy,
             isActuallyDeidentified: isColumnActuallyDeidentifiedFn(columnNameString),
             generalizationTechKey: role === 'Quasi-identifier' ? resolveQiGeneralizationTechKey(columnNameString) : undefined,
-            isDpNoised: (currentDpFieldsListArray || []).some((field: DpStoreField) => field.enabled && String(field.fieldName || '').replace(/^[\uFEFF\u200B]+/, '').trim() === cleanColName)
+            isDpNoised: (currentDpFieldsListArray || []).some((field: DpStoreField) => field.enabled && String(field.fieldName || '').replace(/^[\uFEFF\u200B]+/, '').trim() === cleanColName),
+            isDroppedByPreprocess: excludeColumnsDroppedByPreprocess([columnNameString], currentPreprocessingRulesMapDict).length === 0
         });
         // 每個欄位附一個處理後的範例值（取自去識別化結果預覽），讓使用者看到實際長相。
         // ★ 2026-10-28 使用者要求：「保留原值」等欄位也顯示實際值（原本只有「去識別化」欄位有範例，其餘顯示「—」）；
@@ -724,7 +708,7 @@ export default function Step4_Result(): React.ReactElement
             messageApi.error(translate('step4.msg.download_failed', '無法取得脫敏檔案，請重新運算。'));
             return;
         }
-        triggerBlobDownload(processedCsvBlob, `deidentified_dataset_${usageNotesDownloadStampRef.current}${downloadFilenameSuffix}.csv`);
+        triggerBlobDownload(buildCsvDownloadBlob(processedCsvBlob), `deidentified_dataset_${usageNotesDownloadStampRef.current}${downloadFilenameSuffix}.csv`);
         setIsUsageNotesModalOpenStatus(false);
         messageApi.success(translate('step4.msg.download_success', '已成功匯出全量脫敏 CSV 數據！'));
     };

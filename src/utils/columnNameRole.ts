@@ -18,3 +18,23 @@ export const looksLikeQuasiIdentifierByName = (columnName: string): boolean => {
         keyword.includes('_') ? normalizedWhole === keyword || normalizedWhole.includes(`_${keyword}_`) || normalizedWhole.startsWith(`${keyword}_`) || normalizedWhole.endsWith(`_${keyword}`)
             : words.includes(keyword));
 };
+
+export type KAnonymityDisplayRole = 'Identifier' | 'Quasi-identifier' | 'Sensitive' | 'Non-sensitive';
+
+/**
+ * K-匿名模式下，結果預覽與報告顯示的欄位角色。明確設定的角色一律優先，沒有設定時才依欄名推測。
+ *
+ * ★ 2026-12-23：原本「非敏感」沒有對應分支，會落到欄名推測，movein_date、b_age 等原樣輸出的欄位
+ *   因此被標成間接識別碼並計為已處理，報告也誤列入結論適用範圍。
+ */
+export const resolveKAnonymityDisplayRole = (configuredRole: string | null | undefined, columnName: string): KAnonymityDisplayRole => {
+    const role = String(configuredRole ?? '').trim().toLowerCase();
+    if (role.includes('quasi') || role === 'qi') return 'Quasi-identifier';
+    if (role.includes('identifier')) return 'Identifier';
+    // 「non-sensitive」本身含有 sensitive，須先判斷
+    if (role.includes('non')) return 'Non-sensitive';
+    if (role.includes('sensitive')) return 'Sensitive';
+    const lowerCaseName = String(columnName ?? '').trim().toLowerCase();
+    if (/(^|_)(id|card_id|sn|person_sn|nric|phone|email|name|ssn)($|_)/i.test(lowerCaseName)) return 'Identifier';
+    return looksLikeQuasiIdentifierByName(lowerCaseName) ? 'Quasi-identifier' : 'Non-sensitive';
+};

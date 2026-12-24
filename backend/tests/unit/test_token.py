@@ -68,10 +68,11 @@ def test_startup_log_is_silent_when_configured(jwt_secret, app_logs):
 # ──────────────────────────────────────────────────────────────
 def test_access_token_round_trip(jwt_secret):
     """簽出的 token 驗得回來，欄位沿用 JWT 標準命名"""
-    payload = decode_access_token(create_access_token("admin", "admin"))
+    payload = decode_access_token(create_access_token("admin", "admin", "uid-1"))
     assert payload["sub"] == "admin"
     assert payload["username"] == "admin"
     assert payload["role"] == "admin"
+    assert payload["uid"] == "uid-1"
     assert payload["exp"] - payload["iat"] == ACCESS_TOKEN_TTL_MINUTES * 60
     assert payload["jti"]
 

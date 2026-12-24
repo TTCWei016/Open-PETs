@@ -10,8 +10,10 @@
 （加噪前除、加噪後乘回），欄位名分開只是為了避免兩種型別的參數混填。
 加噪機制為離散型，整數進整數出，加噪後不需再取整。
 
-加噪後可再以 `time_clipping_bounds`（日期字串的上下界）與 `time_out_of_bounds_strategy`
-（clamp／wrap／fold）把飄太遠的日期收回合理範圍——屬後處理，不影響隱私保證。
+有設 `time_clipping_bounds`（日期字串的上下界）時，前後各處理一次：
+加噪「前」先把日期夾進範圍，任何一筆的值最多只差到範圍寬度，sensitivity 才涵蓋得住；
+加噪「後」再依 `time_out_of_bounds_strategy`（clamp／wrap／fold）把飄太遠的日期收回合理
+範圍——這一步屬後處理，不影響隱私保證。
 界線換算成序數後才比較，故三種策略的算術與數值欄完全一致；但界線本身不見得落在
 noise_step 的格子上，clamp 到界線時會停在界線那一點（依定義如此，不對齊回格子）。
 
@@ -20,8 +22,8 @@ noise_step 的格子上，clamp 到界線時會停在界線那一點（依定義
   **sensitivity 的單位跟著它走**——同樣申報 30，day 是 30 天、second 是 30 秒。
 - 輸入寬鬆解析（pd.to_datetime，能讀就收）。
 - δ=0 → 離散型 Laplace、δ>0 → 離散型 Gaussian（由 NumericNoiser 內部分派）。
-- sensitivity 使用者申報優先；未申報則以序數的 max−min 推導（復用 SensitivityResolver），
-  實際採用值隨結果一併回傳供報告揭露。
+- sensitivity 使用者申報優先；未申報時，有上下界取範圍寬度，沒有上下界才以序數的 max−min
+  推導（復用 SensitivityResolver），實際採用值隨結果一併回傳供報告揭露。
   ★ 自動推導與 noise_unit 無關痛癢：換單位時資料值與 sensitivity 同步放大，
   雜訊在真實時間上的幅度不變（跨數十年的欄位不申報就是偏移數十年）。
   noise_unit 改變的是對齊與輸出的精細度，不是擾動的幅度。
@@ -38,6 +40,7 @@ pd.to_datetime 掃過整欄，同欄混用兩種寫法會被擋在門外，故�
 該格以空值輸出（errors="coerce"），不中斷整欄。
 """
 
+import math
 import re
 from typing import NamedTuple
 
@@ -214,19 +217,32 @@ class DatetimeNoiser:
         # 刻度粗到整欄只剩一格 → 加噪結果無意義，交回 pipeline 於報告提醒（能跑，故不擋）
         coarse_step = bool(values.dropna().nunique() <= 1 < ordinals.dropna().nunique())
 
-        # ④ sensitivity 決議（申報值單位＝noise_unit，除以 step 換成格數）
+        # ④ 加噪前先夾到範圍內（與數值欄同一套，見 pipeline 的 clipping_bounds）。只在加噪後才處理超界的話，
+        #    遠在界線外的日期加完雜訊仍明顯超界、事後一律被收到界線上，等於洩漏「這筆是極端值」，ε 的保證不成立。
+        bounds = self._bounds_to_ordinals(time_clipping_bounds, unit)
+        clip_width_units = None
+        if bounds is not None:
+            # 取範圍「內」的格點：下界進位、上界捨去。範圍比一格還窄、裡面沒有格點時，全部夾到同一格。
+            high_units = math.floor(bounds[1] / step)
+            low_units = min(math.ceil(bounds[0] / step), high_units)
+            values = values.clip(lower=low_units, upper=high_units)
+            clip_width_units = high_units - low_units
+
+        # ⑤ sensitivity 決議（申報值單位＝noise_unit，除以 step 換成格數；未申報時有範圍取範圍寬度）
         #    ＋復用數值機制加噪（NaN 自動跳過）
-        sensitivity = self._sensitivity.resolve(values, declared_sensitivity, step)
+        sensitivity = self._sensitivity.resolve(
+            values, declared_sensitivity, step, clip_width_units
+        )
         noised = self._numeric.apply(values, epsilon, delta, sensitivity)
 
-        # ⑤ 乘回序數後做超界後處理（界線同樣換算成序數，算術與數值欄一致）
+        # ⑥ 乘回序數後做超界後處理（界線同樣換算成序數，算術與數值欄一致）
         out_ordinals = apply_bounds(
             from_units(noised, step),
-            self._bounds_to_ordinals(time_clipping_bounds, unit),
+            bounds,
             time_out_of_bounds_strategy,
         )
 
-        # ⑥ 轉回日期，依偵測到的格式輸出；NaN 維持空值
+        # ⑦ 轉回日期，依偵測到的格式輸出；NaN 維持空值
         #    （離散機制整數進整數出，不必再取整）
         out_dt = pd.to_datetime(
             out_ordinals, unit=unit.origin_unit, origin="unix", errors="coerce"

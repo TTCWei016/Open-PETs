@@ -16,12 +16,13 @@ import { CanceledError } from 'axios';
 import { cancelBackendRun } from '../../api/systemApi';
 import { getLoginGeneration } from '../../api/authApi';
 import { computeFileFingerprints } from '../../utils/auditIntegrity';
+import { buildCsvDownloadBlob } from '../../utils/csvDownloadBlob';
 import { takeLastProcessingRunId } from '../../api/apiErrorInterceptor';
 import { ensureDatasetProfile } from '../../utils/datasetProfile';
 import { RISK_ATTACK_DEFAULT_PARAMS, type HighCardinalitySensitiveInfo } from '../../utils/riskAssessment';
 import { buildComplianceReportSnapshot, buildDeidentificationChecks, computeOutputScope, extractDpEffectiveEpsilon } from '../../utils/complianceReport';
 import { computeKAnonymityFidelityInWorker, type KAnonymityFidelityResult } from '../../utils/kAnonymityFidelity';
-import { computeDpUtilityFromBlobs, type DpUtilityResult } from '../../utils/dpUtility';
+import { buildDpUtilityColumnSpecs, computeDpUtilityFromBlobs, type DpUtilityColumnBudget, type DpUtilityResult } from '../../utils/dpUtility';
 import { buildKAnonymityConfig, buildDifferentialPrivacyConfig, wrapBackendConfigDocument, type DpStoreField, type KAnonymityPipelineSettings, type DifferentialPrivacyConfigInput } from '../../utils/pipelineConfig';
 import { isTransferInterrupted } from '../../api/asyncJobs';
 import { isApiRequestCanceled, isApiRequestTimeout, DEFAULT_API_TIMEOUT_MS, resolveApiTimeoutMs, type ApiRequestOptions, type KAnonymityQualityReport, type DpQualityReport, type AttackReport, type CapReport } from '../../api/apiService';
@@ -691,19 +692,11 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 if (currentPrivacyModeTypeStr === 'differential-privacy' && finalCsvBlobData && finalApiReportData) {
                     appendStepLog(translate('step4.log.step_dp_utility', '計算各欄位資料變化中…'));
                     try {
-                        const dpBudgetsForUtility = ((configObject as { differential_privacy?: { column_budgets?: Record<string, { clipping_bounds?: [number, number]; acceptable_error_percent?: number }> } }).differential_privacy?.column_budgets) ?? {};
+                        const dpBudgetsForUtility = ((configObject as { differential_privacy?: { column_budgets?: Record<string, DpUtilityColumnBudget> } }).differential_privacy?.column_budgets) ?? {};
                         generatedDpUtility = await computeDpUtilityFromBlobs({
                             originalCsvBlob: safeDataFile,
                             processedCsvBlob: finalCsvBlobData,
-                            columns: (finalApiReportData as DpQualityReport).per_column.map((columnDetail) => ({
-                                name: columnDetail.column,
-                                type: columnDetail.type,
-                                epsilon: columnDetail.epsilon,
-                                lowerBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[0] ?? null,
-                                upperBound: dpBudgetsForUtility[columnDetail.column]?.clipping_bounds?.[1] ?? null,
-                                // Step3 設的「可接受誤差」：超過才標紅（沒設用系統預設）
-                                acceptablePercent: dpBudgetsForUtility[columnDetail.column]?.acceptable_error_percent ?? null
-                            }))
+                            columns: buildDpUtilityColumnSpecs((finalApiReportData as DpQualityReport).per_column, dpBudgetsForUtility)
                         });
                     } catch (dpUtilityErrorPayload) {
                         console.error('計算差分隱私資料變化失敗:', dpUtilityErrorPayload);
@@ -835,7 +828,7 @@ export const usePipelineRunner = ({ actualProcessedColumnsList, getCalculatedRol
                 });
                 // ★ 2026-10-29：計算原始檔／輸出檔 SHA-256 後送後端，由伺服器簽章（見 utils/auditIntegrity.ts）；
                 //   存不進後端時提示使用者（這次的結果仍可下載，但換頁或重新整理後紀錄不會留下）
-                const fileFingerprints = await computeFileFingerprints({ inputFile: safeDataFile, outputFile: finalCsvBlobData });
+                const fileFingerprints = await computeFileFingerprints({ inputFile: safeDataFile, outputFile: finalCsvBlobData ? buildCsvDownloadBlob(finalCsvBlobData) : null });
                 // ★ 2026-11-02：已取消或已登出時不送處理紀錄（避免記到下一個登入者名下）
                 ensurePipelineStillActive();
                 const lastRunIdValue = takeLastProcessingRunId();

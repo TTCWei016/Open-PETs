@@ -27,6 +27,15 @@ describe('K-匿名報告「套用去識別化技術」依實際泛化策略顯�
         expect(resolveKAnonymityGeneralizationTechKey({ type: 'categorical', genStrategy: 'tree' }, false)).toBe('none');
     });
 
+    it('未套用泛化的間接識別欄位：說明已納入分組檢查，不寫成設定不完整', async () => {
+        await i18n.changeLanguage('zh_TW');
+        expect(getKAnonymityGeneralizationTechLabel('none', t)).toBe('保留原文（未套用泛化，已納入 K-匿名分組檢查）');
+        expect(getKAnonymityGeneralizationTechLabel('none', (_key, defaultValue) => defaultValue)).toBe('保留原文（未套用泛化，已納入 K-匿名分組檢查）');
+        await i18n.changeLanguage('en_US');
+        expect(getKAnonymityGeneralizationTechLabel('none', t)).toBe('Keep Original (not generalized; included in k-anonymity grouping check)');
+        await i18n.changeLanguage('zh_TW');
+    });
+
     it('舊憑證沒有快照 → 維持原本「區間/時間泛化」', () => {
         expect(getKAnonymityGeneralizationTechLabel(undefined, t)).toBe('區間/時間泛化');
     });

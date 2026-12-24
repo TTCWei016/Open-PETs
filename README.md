@@ -4,7 +4,7 @@
 
 安裝在一台電腦或主機上，以瀏覽器操作。**所有運算都在該主機進行，資料不會外傳。**
 
-> 映像檔版本：**`2.1.3`**（[Releases](https://github.com/TTCWei016/Open-PETs/releases)）　📖 **[完整手冊](https://ttcwei016.github.io/Open-PETs/)**
+> 映像檔版本：**`2.1.4`**（[Releases](https://github.com/TTCWei016/Open-PETs/releases)）　📖 **[完整手冊](https://ttcwei016.github.io/Open-PETs/)**
 
 **目錄：** [功能](#功能) ・ [安裝](#安裝windows) ・ [使用模式](#使用模式) ・ [日常指令](#日常指令) ・ [常見問題](#常見問題) ・ [文件索引](#文件索引) ・ [取得方式與驗證](#取得方式與驗證) ・ [開發者](#給資訊人員與開發者) ・ [授權與安全](#授權與安全)
 
@@ -70,7 +70,7 @@
    ```powershell
    New-Item -ItemType Directory -Force C:\open-pets-app | Out-Null
    cd C:\open-pets-app
-   $v = '2.1.3'
+   $v = '2.1.4'
    Invoke-WebRequest -UseBasicParsing "https://github.com/TTCWei016/Open-PETs/releases/download/v$v/open-pets.ps1" -OutFile open-pets.ps1
    Unblock-File .\open-pets.ps1
    ```

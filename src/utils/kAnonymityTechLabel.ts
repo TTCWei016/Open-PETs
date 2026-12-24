@@ -3,8 +3,11 @@
  *
  * ★ 2026-10-05 修正：Step4 合規報告與稽核憑證原本把所有間接識別欄位一律標為「區間/時間泛化」，
  *   不論 Step2 實際選的策略（例如字串型「婚姻」選「字串前後綴、保留前 3 字」，報告卻寫區間/時間泛化）。
- *   改為依欄位型態＋泛化策略（＋前後綴方向）顯示實際技術；參數未設定完整、實際不會送後端處理的欄位
- *   （判斷與 Step4 isColumnActuallyDeidentifiedFn 一致）顯示「保留原文（泛化未設定完整）」。
+ *   改為依欄位型態＋泛化策略（＋前後綴方向）顯示實際技術；未設定泛化或參數不完整、實際不會送後端處理的欄位
+ *   （判斷與 Step4 isColumnActuallyDeidentifiedFn 一致）顯示「保留原文（未套用泛化，已納入 K-匿名分組檢查）」。
+ *
+ * ★ 2026-12-24：原用語「泛化未設定完整」使刻意不泛化的欄位看似設定有誤；間接識別欄位不論是否泛化，
+ *   角色一律送後端並納入分組檢查（見 utils/pipelineConfig.ts），故改為現行用語。
  *
  * 稽核紀錄存「技術代碼」而非顯示文字，讓切換語系後歷史憑證仍可正確翻譯。
  */
@@ -63,7 +66,7 @@ const TECH_LABEL_DEFAULTS: Record<KAnonymityGeneralizationTechKey, string> = {
     keep_prefix: '字串保留前綴（其餘遮蔽）',
     keep_suffix: '字串保留後綴（其餘遮蔽）',
     length: '字串長度泛化',
-    none: '保留原文（泛化未設定完整）',
+    none: '保留原文（未套用泛化，已納入 K-匿名分組檢查）',
 };
 
 type TranslateLike = (key: string, defaultValue: string) => string;

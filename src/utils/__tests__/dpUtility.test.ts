@@ -2,7 +2,7 @@
  * 專家回饋 P-06：差分隱私的資料實用性——逐欄比較處理前後，抓得出薪資平均被拉高、年齡被加噪成 0 這類問題。
  */
 import { describe, expect, it } from 'vitest';
-import { computeDpUtilityFromRows, type DpUtilityColumnSpec } from '../dpUtility';
+import { buildDpUtilityColumnSpecs, computeDpUtilityFromRows, describeDpColumnUtility, type DpUtilityColumnSpec } from '../dpUtility';
 
 const rowsOf = (header: string[], body: Array<Array<string | number>>): string[][] => [header, ...body.map((row) => row.map(String))];
 
@@ -94,6 +94,40 @@ describe('日期欄', () => {
         expect(column.shiftPercentOfSpan!).toBeLessThan(1);
         expect(column.level).toBe(1);
     });
+
+    // 一筆 1901 年的異常日期把原始跨度拉到一百多年，平均位移 200 天仍被標成「小」
+    const outlierBefore = rowsOf(['就診日'], [['1901-01-01'], ...Array.from({ length: 399 }, () => ['2026-01-01'])]);
+    const outlierAfter = rowsOf(['就診日'], [['2026-01-01'], ...Array.from({ length: 399 }, () => ['2026-07-20'])]);
+
+    it('有設上下限：以上下限寬度為分母，異常日期不會讓偏差被低估', () => {
+        const column = computeDpUtilityFromRows(outlierBefore, outlierAfter, [
+            { name: '就診日', type: 'datetime', epsilon: 1, timeBounds: ['2026-01-01', '2026-12-31'] }
+        ])!.columns[0];
+        expect(column.shiftPercentOfSpan!).toBeCloseTo((column.meanShiftDays! / 364) * 100);
+        expect(column.level).toBe(3);
+        expect(describeDpColumnUtility(column)).toContain(`約為範圍的 ${column.shiftPercentOfSpan!.toFixed(1)}%`);
+    });
+
+    it('上下限可含時間；無法解析或上下限顛倒時退回原始資料跨度', () => {
+        const before = rowsOf(['就診日'], [['2026-01-01 00:00:00'], ['2026-01-01 10:00:00']]);
+        const after = rowsOf(['就診日'], [['2026-01-01 02:00:00'], ['2026-01-01 08:00:00']]);
+        const percentOf = (timeBounds: [string, string] | null) =>
+            computeDpUtilityFromRows(before, after, [{ name: '就診日', type: 'datetime', timeBounds }])!.columns[0].shiftPercentOfSpan!;
+        expect(percentOf(['2026-01-01 00:00:00', '2026-01-01 20:00:00'])).toBeCloseTo(10);
+        expect(percentOf(null)).toBeCloseTo(20);
+        expect(percentOf(['不是日期', '2026-01-01 20:00:00'])).toBeCloseTo(20);
+        expect(percentOf(['2026-01-02', '2026-01-01'])).toBeCloseTo(20);
+    });
+
+    it('從設定檔取上下限：數值欄取 clipping_bounds、日期欄取 time_clipping_bounds', () => {
+        const specs = buildDpUtilityColumnSpecs(
+            [{ column: '年齡', type: 'continuous', epsilon: 1 }, { column: '就診日', type: 'datetime', epsilon: 2 }, { column: '地區', type: 'categorical', epsilon: 3 }],
+            { 年齡: { clipping_bounds: [0, 120] }, 就診日: { time_clipping_bounds: ['2026-01-01', '2026-12-31'], acceptable_error_percent: 30 } }
+        );
+        expect(specs[0]).toMatchObject({ name: '年齡', lowerBound: 0, upperBound: 120, timeBounds: null, acceptablePercent: null });
+        expect(specs[1]).toMatchObject({ name: '就診日', epsilon: 2, lowerBound: null, timeBounds: ['2026-01-01', '2026-12-31'], acceptablePercent: 30 });
+        expect(specs[2]).toMatchObject({ name: '地區', lowerBound: null, timeBounds: null });
+    });
 });
 
 describe('整體', () => {
@@ -116,5 +150,26 @@ describe('整體', () => {
     it('欄位不在資料裡就略過；全部略過回傳 null', () => {
         const rows = rowsOf(['薪資'], [[1], [2]]);
         expect(computeDpUtilityFromRows(rows, rows, [{ name: '不存在', type: 'continuous' }])).toBeNull();
+    });
+});
+
+describe('大量資料（逐列展開成函式參數會 RangeError，整塊「各欄位資料變化」因此消失）', () => {
+    const rowCount = 300_000;
+
+    it('日期欄 30 萬列：仍算得出平均與最大位移', () => {
+        const before = [['生日'], ...Array.from({ length: rowCount }, () => ['2000-01-01'])];
+        const after = [['生日'], ...Array.from({ length: rowCount }, (_, index) => [index === 7 ? '2000-01-11' : '2000-01-02'])];
+        const spec: DpUtilityColumnSpec = { name: '生日', type: 'datetime', epsilon: 1, timeBounds: ['1999-12-01', '2000-02-01'] };
+        const column = computeDpUtilityFromRows(before, after, [spec])!.columns[0];
+        expect(column.evaluatedCount).toBe(rowCount);
+        expect(column.maxShiftDays).toBeCloseTo(10);
+        expect(column.meanShiftDays).toBeCloseTo(1, 3);
+    });
+
+    it('數值欄 30 萬列且未設上下限：以原始資料的最小與最大值為範圍', () => {
+        const before = [['次數'], ...Array.from({ length: rowCount }, (_, index) => [String(index % 101)])];
+        const after = [['次數'], ...Array.from({ length: rowCount }, (_, index) => [String((index % 101) + 5)])];
+        const column = computeDpUtilityFromRows(before, after, [{ name: '次數', type: 'continuous', epsilon: 1 }])!.columns[0];
+        expect(column.errorPercentOfRange!).toBeCloseTo(5);
     });
 });

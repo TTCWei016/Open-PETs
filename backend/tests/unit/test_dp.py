@@ -11,6 +11,8 @@ import pandas as pd
 from app.core.config import DPColumnConfig
 from app.engines.dp import run_dp
 from app.engines.dp.discretize import apply_bounds, match_unit_precision, to_units
+from app.engines.dp.mechanisms import DatetimeNoiser
+from app.engines.dp.sensitivity import SensitivityResolver
 
 
 def test_dp_consumes_declared_budget(sample_df):
@@ -1015,3 +1017,71 @@ def test_dp_datetime_warns_when_sensitivity_is_below_time_clipping_width(sample_
     _, report = run_dp(sample_df, config)
     effective = report.per_column[0].effective_epsilon
     assert effective is not None and effective > 90  # 1 × 35,429 ÷ 365 ≈ 97
+
+
+# ── 日期欄加噪前截斷：與數值欄同一套（界線外的值不得影響輸出分佈）──────────────────
+
+class _RecordingNoiser:
+    """不加噪、只記下收到的刻度數與敏感度，用來檢查「加噪前」的值。"""
+
+    def apply(self, series, epsilon, delta, sensitivity):
+        self.units = series.copy()
+        self.sensitivity = sensitivity
+        return series
+
+
+def _apply_datetime(values, bounds, declared=None, unit="day", step=1):
+    noiser = _RecordingNoiser()
+    result = DatetimeNoiser(noiser, SensitivityResolver()).apply(
+        pd.Series(values), 1.0, 0.0, declared, unit, step, bounds, "clamp"
+    )
+    return noiser, result
+
+
+def test_dp_datetime_clips_before_noise():
+    """界線外的日期須在加噪「前」就夾進範圍，加噪機制收到的值與落在界線上的值相同；空值維持空值。"""
+    bounds = ("1930-01-01", "2026-12-31")
+    outside, result = _apply_datetime(["1700-01-01", "2200-01-01", None], bounds)
+    on_bounds, _ = _apply_datetime(["1930-01-01", "2026-12-31", None], bounds)
+    pd.testing.assert_series_equal(outside.units, on_bounds.units)
+    assert pd.isna(result.series.iloc[2])
+
+
+def test_dp_datetime_clips_to_grid_points_inside_bounds():
+    """界線不在 noise_step 格子上時，夾到範圍「內」最近的格點（下界進位、上界捨去）。"""
+    noiser, _ = _apply_datetime(["1969-01-01", "1971-01-01"], ("1970-01-03", "1970-01-20"), step=7)
+    assert noiser.units.tolist() == [1, 2]  # 第 7 天、第 14 天
+    assert noiser.sensitivity == 1
+
+
+def test_dp_datetime_bounds_narrower_than_noise_step():
+    """範圍內沒有任何格點（範圍 2 天、刻度 7 天）：不中斷，全部值落在同一格、輸出仍在範圍內。"""
+    noiser, result = _apply_datetime(["1960-01-01", "1980-01-01"], ("1970-01-02", "1970-01-04"), step=7)
+    assert noiser.units.nunique() == 1
+    assert pd.to_datetime(result.series).between("1970-01-02", "1970-01-04").all()
+
+
+def test_dp_datetime_undeclared_sensitivity_uses_bounds_width_not_data_range():
+    """P-07 的日期版：沒申報 sensitivity 但有截斷範圍 → 取範圍寬度，與資料內容無關。"""
+    bounds = ("2000-01-01", "2000-04-10")  # 100 天
+    for values in (["2000-02-01", "2000-02-03"], ["1900-01-01", "2100-01-01"]):
+        noiser, result = _apply_datetime(values, bounds)
+        assert noiser.sensitivity == result.sensitivity == 100
+    stepped, _ = _apply_datetime(["2000-02-01"], ("1970-01-01", "1970-01-15"), step=7)
+    assert stepped.sensitivity == 2
+
+
+@pytest.mark.parametrize("budget, values", [
+    ({"type": "continuous", "clipping_bounds": [0, 120]}, [30, 40]),
+    ({"type": "datetime", "time_clipping_bounds": ["1930-01-01", "2026-12-31"]}, ["1990-01-01", "1999-01-01"]),
+])
+def test_dp_message_states_where_derived_sensitivity_comes_from(budget, values):
+    """有截斷範圍時敏感度取自範圍寬度，報告不得說成「以資料實際 max-min 推導」；沒有範圍時維持原警告。"""
+    with_bounds = DPColumnConfig(column_budgets={"欄": {"epsilon_budget": 1.0, **budget}})
+    _, report = run_dp(pd.DataFrame({"欄": values}), with_bounds)
+    assert "max-min" not in report.message
+    assert "截斷範圍寬度" in report.message
+
+    without = DPColumnConfig(column_budgets={"欄": {"epsilon_budget": 1.0, "type": budget["type"]}})
+    _, report = run_dp(pd.DataFrame({"欄": values}), without)
+    assert "max-min" in report.message

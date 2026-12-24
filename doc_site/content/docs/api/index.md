@@ -58,7 +58,7 @@ Authorization: Bearer <access_token>
 
 | 名稱 | 規則 |
 | --- | --- |
-| access_token | 有效 15 分鐘（`expires_in = 900` 秒）。沒帶或過期時回 401。 |
+| access_token | 有效 15 分鐘（`expires_in = 900` 秒）。沒帶或過期時回 401；帳號刪除後，即使重建同名帳號，舊憑證仍回 401。 |
 | refresh_token | 有效 7 天，每個只能用一次。 |
 | 換發憑證 | `POST /auth/refresh`，body 帶 `{"refresh_token": "…"}`，回傳一組新的憑證，舊的 refresh_token 隨即作廢。 |
 | 登出 | `POST /auth/logout`，body 帶 `{"refresh_token": "…"}`，作廢該 refresh_token。已發出的 access_token 會在到期前持續有效。 |
@@ -188,7 +188,7 @@ x-run-id: 9b17990e9bcb4e848a88c6d29c9eba68
 | --- | --- | --- |
 | `POST /preprocess` | `file`、`config`（`preprocess` 區塊） | 處理後檔案 `preprocessed_<原檔名>` |
 | `POST /dp` | `file`、`config`（`differential_privacy` 區塊） | 處理後檔案 `dp_<原檔名>`；預算報告在 `X-Budget-Report` 標頭 |
-| `POST /risk/k-anonymity` | `original`、`config`（`risk_attacks` ＋ `k_anonymity`） | JSON：`singling_out_risk`、`linkability_risk`、`inference_risk` 等 |
+| `POST /risk/k-anonymity` | `original`、`config`（`risk_attacks` ＋ `k_anonymity`） | JSON：`singling_out_risk`、`linkability_risk`、`inference_risk` 等。v2.1.4 起，原始資料會先依同一套泛化規則換算再比對，分數可能高於先前版本，兩者不宜直接比較 |
 | `POST /risk/dp` | `original`、`config`（`risk_attacks` ＋ `differential_privacy`） | JSON，格式同上 |
 | `POST /risk/cap` | `original`、`processed`、`config`（`risk_cap`） | JSON：CAP 前後對比 |
 | `POST /report` | JSON body：`{"task_id", "attack_report", "cap_report"}`（兩份報告至少給一份） | PDF 檔 |

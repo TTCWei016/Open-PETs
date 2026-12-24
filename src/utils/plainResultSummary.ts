@@ -150,6 +150,7 @@ const GENERALIZATION_PLAIN_TEXT_MAP: Record<string, string> = {
  * @param input.isActuallyDeidentified K-匿名：是否確實會被後端處理
  * @param input.generalizationTechKey K-匿名間接識別欄位的泛化技術代碼
  * @param input.isDpNoised 差分隱私：是否已加噪
+ * @param input.isDroppedByPreprocess 是否已於資料預先處理「刪除整欄」（輸出不含此欄位）
  */
 export const resolveColumnTreatment = (input: {
     columnName: string;
@@ -159,8 +160,13 @@ export const resolveColumnTreatment = (input: {
     isActuallyDeidentified: boolean;
     generalizationTechKey?: string;
     isDpNoised: boolean;
+    isDroppedByPreprocess?: boolean;
 }): ColumnTreatmentItem => {
     const { columnName } = input;
+    // ★ 2026-12-23：前處理已刪除整欄者，輸出沒有該欄，後續設定也不會執行；先前會被算成「保留原值」
+    if (input.isDroppedByPreprocess) {
+        return { columnName, bucket: 'removed', plainText: '已移除' };
+    }
     // 差分隱私只有「加噪／不加噪」（與合規報告欄位對照表一致）
     if (input.privacyMode === 'differential-privacy') {
         return input.isDpNoised
